@@ -17,6 +17,7 @@ use App\Http\Controllers\CashRegisterController;
 use App\Http\Controllers\PrintTemplateController;
 use App\Http\Controllers\ProductRecipeController;
 use App\Http\Controllers\SalesForecastController;
+use App\Http\Controllers\MenuAnalysisController;
 use App\Http\Controllers\InventoryHistoryController;
 use App\Http\Controllers\RawMaterialStockController;
 use App\Http\Controllers\RawMaterialPurchaseController;
@@ -178,6 +179,13 @@ Route::middleware('auth:sanctum')->group(function () {
             
             // Model accuracy
             Route::get('/accuracy', [SalesForecastController::class, 'accuracy']);
+        });
+
+        Route::prefix('menu-analysis')->group(function () {
+            Route::get('/basket-menus/{outletId}', [MenuAnalysisController::class, 'getMarketBasketAnalysis']);
+            Route::get('/favorite-menus', [MenuAnalysisController::class, 'getFavoriteMenus']);
+            Route::get('/dashboard', [MenuAnalysisController::class, 'getDashboardSummary']);
+            Route::post('/clear-cache', [MenuAnalysisController::class, 'clearCache']);
         });
     }); 
     
