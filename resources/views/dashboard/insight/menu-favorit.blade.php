@@ -114,8 +114,8 @@
                 <i data-lucide="package" class="w-5 h-5 text-green-600"></i>
                 <h4 class="font-semibold text-green-800">Manajemen Stok</h4>
             </div>
-            <p class="text-sm text-green-700">
-                Tingkatkan stok <strong>espresso</strong> dan <strong>susu segar</strong> untuk antisipasi peningkatan penjualan minuman kopi.
+            <p id="stockRecommendation" class="text-sm text-green-700">
+                Memuat rekomendasi stok...
             </p>
         </div>
         <div class="bg-blue-50 border border-blue-200 rounded-lg p-4">
@@ -123,8 +123,8 @@
                 <i data-lucide="megaphone" class="w-5 h-5 text-blue-600"></i>
                 <h4 class="font-semibold text-blue-800">Promosi</h4>
             </div>
-            <p class="text-sm text-blue-700">
-                Fokus promosi pada <strong>Caramel Macchiato</strong> dan <strong>Ice Coffee Latte</strong> untuk maksimalkan penjualan.
+            <p id="promoRecommendation" class="text-sm text-blue-700">
+                Memuat rekomendasi promosi...
             </p>
         </div>
     </div>
@@ -452,28 +452,126 @@
     }
 
     function updateAiRecommendations(rankings) {
-        if (!rankings || rankings.length === 0) return;
+        if (!rankings || rankings.length === 0) {
+            // Jika tidak ada data
+            document.getElementById('stockRecommendation').innerHTML = 
+                'Belum ada data untuk memberikan rekomendasi stok.';
+            document.getElementById('promoRecommendation').innerHTML = 
+                'Belum ada data untuk memberikan rekomendasi promosi.';
+            return;
+        }
+
+        // Ambil menu teratas
+        const topMenu = rankings[0];
+        const secondMenu = rankings[1];
+        const thirdMenu = rankings[2];
+        
+        // Filter menu dengan tren naik
+        const growingMenus = rankings.filter(m => m.trend === 'up' && m.trend_percentage > 5);
+        
+        // Ambil kategori dari top 3 menu
+        const topCategories = [...new Set(rankings.slice(0, 3).map(m => m.category))];
+        
+        // ===== UPDATE MANAJEMEN STOK =====
+        const stockElement = document.getElementById('stockRecommendation');
+        if (stockElement) {
+            // Buat daftar menu top untuk stok
+            const topMenusForStock = rankings.slice(0, 2).map(m => m.menu_name);
+            
+            stockElement.innerHTML = `
+                Tingkatkan stok bahan baku untuk <strong>${topMenusForStock[0]}</strong> 
+                ${topMenusForStock[1] ? `dan <strong>${topMenusForStock[1]}</strong>` : ''}
+                yang merupakan menu terlaris. 
+                Fokus pada kategori <strong>${topCategories.join(', ')}</strong> 
+                dengan total penjualan <strong>${topMenu.actual_sales.toLocaleString('id-ID')}</strong> unit.
+            `;
+        }
+
+        // ===== UPDATE PROMOSI =====
+        const promoElement = document.getElementById('promoRecommendation');
+        if (promoElement) {
+            if (growingMenus.length > 0) {
+                // Jika ada menu dengan tren naik, promosikan menu tersebut
+                const promoMenu1 = growingMenus[0];
+                const promoMenu2 = growingMenus[1] || rankings[1]; // Fallback ke menu ranking 2
+                
+                promoElement.innerHTML = `
+                    Fokus promosi pada <strong>${promoMenu1.menu_name}</strong> 
+                    ${promoMenu2 ? `dan <strong>${promoMenu2.menu_name}</strong>` : ''} 
+                    yang menunjukkan tren pertumbuhan 
+                    <strong>${promoMenu1.trend === 'up' ? '+' : ''}${promoMenu1.trend_percentage.toFixed(1)}%</strong> 
+                    untuk maksimalkan penjualan.
+                `;
+            } else {
+                // Jika tidak ada menu trending up, promosikan top menu
+                promoElement.innerHTML = `
+                    Fokus promosi pada <strong>${topMenu.menu_name}</strong> 
+                    ${secondMenu ? `dan <strong>${secondMenu.menu_name}</strong>` : ''} 
+                    sebagai menu terlaris dengan total penjualan 
+                    <strong>${topMenu.actual_sales.toLocaleString('id-ID')}</strong> unit 
+                    untuk mempertahankan dominasi pasar.
+                `;
+            }
+        }
+    }
+
+    function generateDetailedRecommendations(rankings) {
+        if (!rankings || rankings.length === 0) return null;
 
         const topMenu = rankings[0];
-        const growingMenus = rankings.filter(m => m.trend === 'up' && m.trend_percentage > 10);
+        const growingMenus = rankings.filter(m => m.trend === 'up' && m.trend_percentage > 5);
+        const decliningMenus = rankings.filter(m => m.trend === 'down' && m.trend_percentage < -5);
         
-        const stockRec = document.querySelector('.bg-green-50');
-        if (stockRec) {
-            const topCategories = [...new Set(rankings.slice(0, 3).map(m => m.category))];
-            stockRec.querySelector('p').innerHTML = `
-                Tingkatkan stok untuk kategori <strong>${topCategories.join(' dan ')}</strong>. 
-                Fokus pada <strong>${topMenu.menu_name}</strong> yang merupakan menu terlaris.
-            `;
-        }
+        // Hitung total revenue dari top 5 menu
+        const topRevenue = rankings.slice(0, 5).reduce((sum, m) => sum + (m.total_revenue || 0), 0);
+        
+        // Analisis kategori terlaris
+        const categoryStats = rankings.reduce((acc, menu) => {
+            if (!acc[menu.category]) {
+                acc[menu.category] = { count: 0, totalSales: 0, revenue: 0 };
+            }
+            acc[menu.category].count++;
+            acc[menu.category].totalSales += menu.actual_sales;
+            acc[menu.category].revenue += (menu.total_revenue || 0);
+            return acc;
+        }, {});
+        
+        const topCategory = Object.entries(categoryStats)
+            .sort((a, b) => b[1].totalSales - a[1].totalSales)[0];
 
-        const promoRec = document.querySelector('.bg-blue-50');
-        if (promoRec && growingMenus.length > 0) {
-            const promoMenus = growingMenus.slice(0, 2).map(m => m.menu_name).join(' dan ');
-            promoRec.querySelector('p').innerHTML = `
-                Fokus promosi pada <strong>${promoMenus}</strong> yang menunjukkan tren pertumbuhan positif 
-                (${growingMenus[0].trend_percentage.toFixed(1)}%).
-            `;
-        }
+        return {
+            stockManagement: {
+                primaryFocus: topMenu.menu_name,
+                secondaryFocus: rankings[1]?.menu_name,
+                category: topCategory[0],
+                estimatedDemand: topMenu.predicted_sales
+            },
+            promotion: {
+                growingMenus: growingMenus.slice(0, 2),
+                topPerformers: rankings.slice(0, 2),
+                shouldFocusOnGrowth: growingMenus.length > 0
+            },
+            warnings: {
+                decliningMenus: decliningMenus.slice(0, 2),
+                needsAttention: decliningMenus.length > 0
+            },
+            financialInsight: {
+                topRevenue: topRevenue,
+                bestPerformer: topMenu.menu_name,
+                revenueContribution: ((topMenu.total_revenue || 0) / topRevenue * 100).toFixed(1)
+            }
+        };
+    }
+
+    function displayDetailedInsights() {
+        if (!predictionData || !predictionData.menu_rankings) return;
+        
+        const insights = generateDetailedRecommendations(predictionData.menu_rankings);
+        
+        console.log('Detail Insights:', insights);
+        
+        // Bisa ditampilkan di modal atau section tambahan
+        return insights;
     }
 
     function filterPredictionData() {
