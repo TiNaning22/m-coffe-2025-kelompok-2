@@ -124,7 +124,7 @@
                 <h4 class="font-semibold text-blue-800">Promosi</h4>
             </div>
             <p id="promoRecommendation" class="text-sm text-blue-700">
-                Memuat rekomendasi promosi....
+                Memuat rekomendasi promosi...
             </p>
         </div>
     </div>
