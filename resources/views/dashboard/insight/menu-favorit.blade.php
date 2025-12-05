@@ -93,7 +93,7 @@
                     <th class="py-3 font-bold">Menu</th>
                     <th class="py-3 font-bold">Kategori</th>
                     <th class="py-3 font-bold text-right">Penjualan Aktual</th>
-                    <th class="py-3 font-bold text-right">Prediksi Bulan Depan</th>
+                    {{-- <th class="py-3 font-bold text-right">Prediksi Bulan Depan</th> --}}
                     <th class="py-3 font-bold text-center">Tren</th>
                     <th class="py-3 font-bold text-center">Aksi</th>
                 </tr>
@@ -114,8 +114,8 @@
                 <i data-lucide="package" class="w-5 h-5 text-green-600"></i>
                 <h4 class="font-semibold text-green-800">Manajemen Stok</h4>
             </div>
-            <p class="text-sm text-green-700">
-                Tingkatkan stok <strong>espresso</strong> dan <strong>susu segar</strong> untuk antisipasi peningkatan penjualan minuman kopi.
+            <p id="stockRecommendation" class="text-sm text-green-700">
+                Memuat rekomendasi stok...
             </p>
         </div>
         <div class="bg-blue-50 border border-blue-200 rounded-lg p-4">
@@ -123,159 +123,280 @@
                 <i data-lucide="megaphone" class="w-5 h-5 text-blue-600"></i>
                 <h4 class="font-semibold text-blue-800">Promosi</h4>
             </div>
-            <p class="text-sm text-blue-700">
-                Fokus promosi pada <strong>Caramel Macchiato</strong> dan <strong>Ice Coffee Latte</strong> untuk maksimalkan penjualan.
+            <p id="promoRecommendation" class="text-sm text-blue-700">
+                Memuat rekomendasi promosi....
             </p>
         </div>
     </div>
 </div>
 
 <script>
-    // Dummy data for predictions
-    const dummyPredictionData = {
-        summary: {
-            outlet_name: "MCoffee - Pusat",
-            today_transactions: 47,
-            today_comparison: "+12%",
-            monthly_sales: "Rp 12,8 Jt",
-            monthly_comparison: "+8%",
-            weekly_favorite: "Ice Coffee Latte",
-            weekly_favorite_sales: 89,
-            next_month_prediction: "Caramel Macchiato",
-            prediction_confidence: "85%"
-        },
-        menu_rankings: [
-            {
-                rank: 1,
-                menu_name: 'Ice Coffee Latte',
-                category: 'Minuman',
-                actual_sales: 350,
-                predicted_sales: 380,
-                trend: 'up',
-                trend_percentage: 8.6,
-                description: 'Konsisten menjadi favorit'
-            },
-            {
-                rank: 2,
-                menu_name: 'Americano',
-                category: 'Minuman',
-                actual_sales: 290,
-                predicted_sales: 250,
-                trend: 'down',
-                trend_percentage: -13.8,
-                description: 'Sedikit penurunan tren'
-            },
-            {
-                rank: 3,
-                menu_name: 'Cappuccino',
-                category: 'Minuman',
-                actual_sales: 240,
-                predicted_sales: 240,
-                trend: 'stable',
-                trend_percentage: 0,
-                description: 'Stabil'
-            },
-            {
-                rank: 4,
-                menu_name: 'Caramel Macchiato',
-                category: 'Minuman',
-                actual_sales: 220,
-                predicted_sales: 260,
-                trend: 'up',
-                trend_percentage: 18.2,
-                description: 'Tren naik signifikan'
-            },
-            {
-                rank: 5,
-                menu_name: 'Matcha Latte',
-                category: 'Minuman',
-                actual_sales: 200,
-                predicted_sales: 180,
-                trend: 'down',
-                trend_percentage: -10.0,
-                description: 'Musiman turun'
-            },
-            {
-                rank: 6,
-                menu_name: 'Croissant',
-                category: 'Makanan',
-                actual_sales: 180,
-                predicted_sales: 200,
-                trend: 'up',
-                trend_percentage: 11.1,
-                description: 'Tren breakfast naik'
-            },
-            {
-                rank: 7,
-                menu_name: 'Chocolate Cake',
-                category: 'Dessert',
-                actual_sales: 150,
-                predicted_sales: 170,
-                trend: 'up',
-                trend_percentage: 13.3,
-                description: 'Permintaan meningkat'
-            },
-            {
-                rank: 8,
-                menu_name: 'Sandwich',
-                category: 'Makanan',
-                actual_sales: 120,
-                predicted_sales: 110,
-                trend: 'down',
-                trend_percentage: -8.3,
-                description: 'Kompetisi menu baru'
-            }
-        ],
-        ai_insight: "Ice Coffee Latte menunjukkan pertumbuhan konsisten 15% per bulan selama 3 bulan terakhir. Caramel Macchiato diprediksi naik 18% bulan depan. Disarankan menambah stok bahan baku espresso dan susu segar."
-    };
-
     // Global variables
-    let predictionData = dummyPredictionData;
+    let predictionData = null;
+    let categories = [];
     let currentTimeRange = 'monthly';
     let currentCategory = 'all';
+    let currentOutletId = null;
 
     document.addEventListener('DOMContentLoaded', function() {
+        initializeOutletId();
         initializePage();
         setupEventListeners();
     });
 
-    function initializePage() {
-        updateOutletInfo();
-        updatePredictionTable(predictionData.menu_rankings);
+    function initializeOutletId() {
+        const urlParams = new URLSearchParams(window.location.search);
+        const outletIdFromUrl = urlParams.get('outlet_id');
+        
+        const outletElement = document.querySelector('[data-outlet-id]');
+        const outletIdFromData = outletElement ? outletElement.dataset.outletId : null;
+        
+        currentOutletId = outletIdFromUrl || outletIdFromData || 1;
+        
+        console.log('Outlet ID yang digunakan:', currentOutletId);
     }
 
-    function setupEventListeners() {
-        // Time range filter
-        document.getElementById('timeRange').addEventListener('change', function(e) {
-            currentTimeRange = e.target.value;
-            filterPredictionData();
-            showAlert('info', `Filter periode diubah ke: ${getTimeRangeText(currentTimeRange)}`);
+    async function initializePage() {
+    showAlert('info', '📊 Memuat data prediksi menu favorit...');
+        
+        try {
+            await fetchFavoriteMenus();
+        } catch (error) {
+            console.error('Gagal memuat data:', error);
+
+            // Hapus alert error agar tidak muncul tulisan yang ingin dihilangkan
+            // showAlert('error', 'Gagal memuat data prediksi. Menggunakan data dummy.');
+
+            predictionData = getDummyPredictionData();
+            updateOutletInfo();
+            updatePredictionTable(predictionData.menu_rankings);
+        }
+    }
+
+
+    async function fetchFavoriteMenus(days = 30, limit = 10) {
+        if (!currentOutletId) {
+            throw new Error('Outlet ID tidak ditemukan');
+        }
+
+        const baseUrl = window.location.origin;
+        const apiUrl = `${baseUrl}/api/menu-analysis/favorite-menus?outlet_id=${currentOutletId}&days=${days}&limit=${limit}`;
+        
+        console.log('Fetching from:', apiUrl);
+
+        try {
+            const response = await fetch(apiUrl, {
+                method: 'GET',
+                headers: {
+                    'Accept': 'application/json',
+                    'Content-Type': 'application/json',
+                    'Authorization': `Bearer ${localStorage.getItem('token')}`
+                },
+                credentials: 'include'
+            });
+
+            if (!response.ok) {
+                throw new Error(`HTTP error! status: ${response.status}`);
+            }
+
+            const result = await response.json();
+            
+            if (result.success && result.data) {
+                categories = result.data.favorite_menus.category_name || [];
+                populateCategoryFilter(categories);
+                
+                predictionData = transformApiData(result.data);
+                updateOutletInfo();
+                updatePredictionTable(predictionData.menu_rankings);
+                showAlert('success', '✅ Data berhasil dimuat!');
+                
+                return result.data;
+            } else {
+                throw new Error(result.message || 'Gagal mengambil data');
+            }
+        } catch (error) {
+            console.error('Error fetching data:', error);
+            throw error;
+        }
+    }
+
+    function populateCategoryFilter(categories) {
+        const categoryFilter = document.getElementById('categoryFilter');
+        
+        if (!categoryFilter) return;
+        
+        categoryFilter.innerHTML = '<option value="all">Semua Kategori</option>';
+        
+        categories.forEach(category => {
+            const option = document.createElement('option');
+            option.value = category.slug || category.name.toLowerCase();
+            option.textContent = category.name;
+            categoryFilter.appendChild(option);
+        });
+    }
+
+    function transformApiData(apiData) {
+        const menuRankings = apiData.favorite_menus.map((menu, index) => {
+            const predictedSales = calculatePrediction(menu.total_quantity, menu.order_frequency);
+            const categorySlug = menu.category_name 
+                ? menu.category_name.toLowerCase().replace(/\s+/g, '-')
+                : 'uncategorized';
+            
+            return {
+                rank: index + 1,
+                menu_name: menu.name,
+                category: menu.category_name || 'Uncategorized',
+                category_slug: categorySlug,
+                actual_sales: menu.total_quantity,
+                predicted_sales: predictedSales,
+                trend: determineTrend(menu.order_frequency),
+                trend_percentage: menu.order_frequency,
+                description: generateDescription(menu),
+                price: menu.price,
+                total_revenue: menu.total_revenue,
+                avg_quantity_per_order: menu.avg_quantity_per_order,
+                order_count: menu.order_count
+            };
         });
 
-        // Category filter
+        return {
+            summary: {
+                outlet_name: `Outlet ${currentOutletId}`,
+                period_days: apiData.period.days,
+                total_orders: apiData.total_orders,
+                start_date: apiData.period.start_date,
+                end_date: apiData.period.end_date
+            },
+            menu_rankings: menuRankings,
+            categories: apiData.categories || [],
+            ai_insight: generateAiInsight(apiData)
+        };
+    }
+
+    function calculatePrediction(totalQuantity, orderFrequency) {
+        const growthFactor = orderFrequency > 15 ? 1.1 : 1.0;
+        return Math.round(totalQuantity * growthFactor);
+    }
+
+    function determineTrend(orderFrequency) {
+        if (orderFrequency > 20) return 'up';
+        if (orderFrequency < 10) return 'down';
+        return 'stable';
+    }
+
+    function generateDescription(menu) {
+        const descParts = [];
+        
+        if (menu.total_quantity > 300) descParts.push('Penjualan sangat tinggi');
+        else if (menu.total_quantity > 150) descParts.push('Penjualan tinggi');
+        
+        if (menu.order_frequency > 20) descParts.push('Sering dipesan');
+        if (menu.avg_quantity_per_order > 2) descParts.push('Banyak pembelian per transaksi');
+        
+        return descParts.length > 0 ? descParts.join(', ') : 'Penjualan standar';
+    }
+
+    function generateAiInsight(apiData) {
+        if (!apiData.favorite_menus || apiData.favorite_menus.length === 0) {
+            return "Tidak ada data yang cukup untuk analisis AI.";
+        }
+
+        const topMenu = apiData.favorite_menus[0];
+        const totalRevenue = apiData.favorite_menus.reduce((sum, menu) => sum + menu.total_revenue, 0);
+        
+        return `${topMenu.name} merupakan menu terlaris dengan ${topMenu.total_quantity} terjual (${topMenu.order_frequency}% dari total pesanan). 
+                Total pendapatan dari ${apiData.favorite_menus.length} menu teratas: Rp ${totalRevenue.toLocaleString('id-ID')}. 
+                Disarankan fokus pada manajemen stok untuk menu-menu teratas.`;
+    }
+
+    // function getDummyPredictionData() {
+    //     return {
+    //         summary: {
+    //             outlet_name: "MCoffee - Pusat",
+    //             period_days: 30,
+    //             total_orders: 150,
+    //             start_date: new Date(Date.now() - 30 * 24 * 60 * 60 * 1000).toISOString().split('T')[0],
+    //             end_date: new Date().toISOString().split('T')[0]
+    //         },
+    //         menu_rankings: [
+    //             {
+    //                 rank: 1,
+    //                 menu_name: 'Ice Coffee Latte',
+    //                 category: 'Minuman',
+    //                 actual_sales: 350,
+    //                 predicted_sales: 380,
+    //                 trend: 'up',
+    //                 trend_percentage: 8.6,
+    //                 description: 'Konsisten menjadi favorit'
+    //             },
+    //             {
+    //                 rank: 2,
+    //                 menu_name: 'Americano',
+    //                 category: 'Minuman',
+    //                 actual_sales: 290,
+    //                 predicted_sales: 250,
+    //                 trend: 'down',
+    //                 trend_percentage: -13.8,
+    //                 description: 'Sedikit penurunan tren'
+    //             },
+    //         ],
+    //         categories: [
+    //             { name: 'Minuman', slug: 'minuman' },
+    //             { name: 'Makanan', slug: 'makanan' },
+    //             { name: 'Dessert', slug: 'dessert' }
+    //         ],
+    //         ai_insight: "Data dari API tidak tersedia. Menampilkan data contoh."
+    //     };
+    // }
+
+    function setupEventListeners() {
+        document.getElementById('timeRange').addEventListener('change', async function(e) {
+            currentTimeRange = e.target.value;
+            
+            const daysMap = {
+                'weekly': 7,
+                'monthly': 30,
+                'quarterly': 90
+            };
+            
+            const days = daysMap[currentTimeRange] || 30;
+            
+            showAlert('info', `Memuat data ${getTimeRangeText(currentTimeRange)}...`);
+            await fetchFavoriteMenus(days);
+        });
+
         document.getElementById('categoryFilter').addEventListener('change', function(e) {
             currentCategory = e.target.value;
             filterPredictionData();
-            showAlert('info', `Filter kategori diubah ke: ${getCategoryText(currentCategory)}`);
+            showAlert('info', `Filter kategori: ${getCategoryName(currentCategory)}`);
         });
     }
 
     function updateOutletInfo() {
-        // In real app, this would come from API
-        document.getElementById('outletName').textContent = predictionData.summary.outlet_name;
-        document.getElementById('outletNameSub').textContent = predictionData.summary.outlet_name;
+        if (predictionData && predictionData.summary) {
+            document.getElementById('outletName').textContent = predictionData.summary.outlet_name;
+            document.getElementById('outletNameSub').textContent = predictionData.summary.outlet_name;
+            
+            const outletCard = document.querySelector('.bg-white.rounded-md.p-4.shadow-md');
+            if (outletCard) {
+                const periodInfo = outletCard.querySelector('.text-sm.text-gray-600');
+                if (periodInfo) {
+                    periodInfo.innerHTML = `Data periode: ${predictionData.summary.start_date} hingga ${predictionData.summary.end_date} (${predictionData.summary.period_days} hari). Total: ${predictionData.summary.total_orders} transaksi.`;
+                }
+            }
+        }
     }
 
     function updatePredictionTable(rankings) {
         const tableBody = document.getElementById('predictionTableBody');
         tableBody.innerHTML = '';
 
-        if (rankings.length === 0) {
+        if (!rankings || rankings.length === 0) {
             tableBody.innerHTML = `
                 <tr>
                     <td colspan="7" class="py-8 text-center text-gray-500">
                         <i data-lucide="search" class="w-12 h-12 mx-auto mb-2 text-gray-300"></i>
-                        <p>Tidak ada data prediksi untuk filter yang dipilih</p>
+                        <p>Tidak ada data untuk kategori "${getCategoryName(currentCategory)}"</p>
                     </td>
                 </tr>
             `;
@@ -305,12 +426,11 @@
                         ${item.category}
                     </span>
                 </td>
-                <td class="py-4 text-right font-semibold">${item.actual_sales}</td>
-                <td class="py-4 text-right font-semibold">${item.predicted_sales}</td>
+                <td class="py-4 text-right font-semibold">${item.actual_sales.toLocaleString('id-ID')}</td>
                 <td class="py-4 text-center">
                     <div class="flex items-center justify-center gap-1 ${trendColor}">
                         ${trendIcon}
-                        <span class="text-xs font-medium">${item.trend_percentage > 0 ? '+' : ''}${item.trend_percentage}%</span>
+                        <span class="text-xs font-medium">${item.trend_percentage > 0 ? '+' : ''}${item.trend_percentage.toFixed(1)}%</span>
                     </div>
                 </td>
                 <td class="py-4 text-center">
@@ -324,40 +444,162 @@
             tableBody.appendChild(row);
         });
 
-        // Initialize Lucide icons for new content
+        updateAiRecommendations(rankings);
+
         if (window.lucide) {
             window.lucide.createIcons();
         }
     }
 
-    function filterPredictionData() {
-        let filteredData = [...predictionData.menu_rankings];
-
-        // Apply category filter
-        if (currentCategory !== 'all') {
-            filteredData = filteredData.filter(item => 
-                item.category.toLowerCase() === currentCategory.toLowerCase()
-            );
+    function updateAiRecommendations(rankings) {
+        if (!rankings || rankings.length === 0) {
+            // Jika tidak ada data
+            document.getElementById('stockRecommendation').innerHTML = 
+                'Belum ada data untuk memberikan rekomendasi stok.';
+            document.getElementById('promoRecommendation').innerHTML = 
+                'Belum ada data untuk memberikan rekomendasi promosi.';
+            return;
         }
 
-        // Apply time range adjustments (simplified for demo)
-        if (currentTimeRange === 'weekly') {
-            filteredData = filteredData.map(item => ({
-                ...item,
-                actual_sales: Math.round(item.actual_sales / 4),
-                predicted_sales: Math.round(item.predicted_sales / 4)
-            }));
-        } else if (currentTimeRange === 'quarterly') {
-            filteredData = filteredData.map(item => ({
-                ...item,
-                actual_sales: Math.round(item.actual_sales * 3),
-                predicted_sales: Math.round(item.predicted_sales * 3)
-            }));
+        // Ambil menu teratas
+        const topMenu = rankings[0];
+        const secondMenu = rankings[1];
+        const thirdMenu = rankings[2];
+        
+        // Filter menu dengan tren naik
+        const growingMenus = rankings.filter(m => m.trend === 'up' && m.trend_percentage > 5);
+        
+        // Ambil kategori dari top 3 menu
+        const topCategories = [...new Set(rankings.slice(0, 3).map(m => m.category))];
+        
+        // ===== UPDATE MANAJEMEN STOK =====
+        const stockElement = document.getElementById('stockRecommendation');
+        if (stockElement) {
+            // Buat daftar menu top untuk stok
+            const topMenusForStock = rankings.slice(0, 2).map(m => m.menu_name);
+            
+            stockElement.innerHTML = `
+                Tingkatkan stok bahan baku untuk <strong>${topMenusForStock[0]}</strong> 
+                ${topMenusForStock[1] ? `dan <strong>${topMenusForStock[1]}</strong>` : ''}
+                yang merupakan menu terlaris. 
+                Fokus pada kategori <strong>${topCategories.join(', ')}</strong> 
+                dengan total penjualan <strong>${topMenu.actual_sales.toLocaleString('id-ID')}</strong> unit.
+            `;
+        }
+
+        // ===== UPDATE PROMOSI =====
+        const promoElement = document.getElementById('promoRecommendation');
+        if (promoElement) {
+            if (growingMenus.length > 0) {
+                // Jika ada menu dengan tren naik, promosikan menu tersebut
+                const promoMenu1 = growingMenus[0];
+                const promoMenu2 = growingMenus[1] || rankings[1]; // Fallback ke menu ranking 2
+                
+                promoElement.innerHTML = `
+                    Fokus promosi pada <strong>${promoMenu1.menu_name}</strong> 
+                    ${promoMenu2 ? `dan <strong>${promoMenu2.menu_name}</strong>` : ''} 
+                    yang menunjukkan tren pertumbuhan 
+                    <strong>${promoMenu1.trend === 'up' ? '+' : ''}${promoMenu1.trend_percentage.toFixed(1)}%</strong> 
+                    untuk maksimalkan penjualan.
+                `;
+            } else {
+                // Jika tidak ada menu trending up, promosikan top menu
+                promoElement.innerHTML = `
+                    Fokus promosi pada <strong>${topMenu.menu_name}</strong> 
+                    ${secondMenu ? `dan <strong>${secondMenu.menu_name}</strong>` : ''} 
+                    sebagai menu terlaris dengan total penjualan 
+                    <strong>${topMenu.actual_sales.toLocaleString('id-ID')}</strong> unit 
+                    untuk mempertahankan dominasi pasar.
+                `;
+            }
+        }
+    }
+
+    function generateDetailedRecommendations(rankings) {
+        if (!rankings || rankings.length === 0) return null;
+
+        const topMenu = rankings[0];
+        const growingMenus = rankings.filter(m => m.trend === 'up' && m.trend_percentage > 5);
+        const decliningMenus = rankings.filter(m => m.trend === 'down' && m.trend_percentage < -5);
+        
+        // Hitung total revenue dari top 5 menu
+        const topRevenue = rankings.slice(0, 5).reduce((sum, m) => sum + (m.total_revenue || 0), 0);
+        
+        // Analisis kategori terlaris
+        const categoryStats = rankings.reduce((acc, menu) => {
+            if (!acc[menu.category]) {
+                acc[menu.category] = { count: 0, totalSales: 0, revenue: 0 };
+            }
+            acc[menu.category].count++;
+            acc[menu.category].totalSales += menu.actual_sales;
+            acc[menu.category].revenue += (menu.total_revenue || 0);
+            return acc;
+        }, {});
+        
+        const topCategory = Object.entries(categoryStats)
+            .sort((a, b) => b[1].totalSales - a[1].totalSales)[0];
+
+        return {
+            stockManagement: {
+                primaryFocus: topMenu.menu_name,
+                secondaryFocus: rankings[1]?.menu_name,
+                category: topCategory[0],
+                estimatedDemand: topMenu.predicted_sales
+            },
+            promotion: {
+                growingMenus: growingMenus.slice(0, 2),
+                topPerformers: rankings.slice(0, 2),
+                shouldFocusOnGrowth: growingMenus.length > 0
+            },
+            warnings: {
+                decliningMenus: decliningMenus.slice(0, 2),
+                needsAttention: decliningMenus.length > 0
+            },
+            financialInsight: {
+                topRevenue: topRevenue,
+                bestPerformer: topMenu.menu_name,
+                revenueContribution: ((topMenu.total_revenue || 0) / topRevenue * 100).toFixed(1)
+            }
+        };
+    }
+
+    function displayDetailedInsights() {
+        if (!predictionData || !predictionData.menu_rankings) return;
+        
+        const insights = generateDetailedRecommendations(predictionData.menu_rankings);
+        
+        console.log('Detail Insights:', insights);
+        
+        // Bisa ditampilkan di modal atau section tambahan
+        return insights;
+    }
+
+    function filterPredictionData() {
+        if (!predictionData || !predictionData.menu_rankings) return;
+        
+        let filteredData = [...predictionData.menu_rankings];
+
+        if (currentCategory !== 'all') {
+            filteredData = filteredData.filter(item => {
+                const itemSlug = item.category_slug || item.category.toLowerCase().replace(/\s+/g, '-');
+                return itemSlug === currentCategory;
+            });
         }
 
         updatePredictionTable(filteredData);
     }
 
+    function getCategoryName(slug) {
+        if (slug === 'all') return 'Semua Kategori';
+        
+        const category = categories.find(cat => 
+            (cat.slug === slug) || (cat.name.toLowerCase() === slug)
+        );
+        
+        return category ? category.name : slug;
+    }
+
+    // Helper functions
     function getTrendIcon(trend) {
         switch(trend) {
             case 'up': return '<i data-lucide="trending-up" class="w-4 h-4"></i>';
@@ -375,12 +617,17 @@
     }
 
     function getCategoryColor(category) {
-        switch(category.toLowerCase()) {
-            case 'minuman': return 'bg-blue-100 text-blue-700';
-            case 'makanan': return 'bg-orange-100 text-orange-700';
-            case 'dessert': return 'bg-purple-100 text-purple-700';
-            default: return 'bg-gray-100 text-gray-700';
-        }
+        const colorMap = {
+            'minuman': 'bg-blue-100 text-blue-700',
+            'makanan': 'bg-orange-100 text-orange-700',
+            'dessert': 'bg-purple-100 text-purple-700',
+            'snack': 'bg-yellow-100 text-yellow-700',
+            'kopi': 'bg-brown-100 text-brown-700',
+            'tea': 'bg-green-100 text-green-700'
+        };
+        
+        const key = category.toLowerCase();
+        return colorMap[key] || 'bg-gray-100 text-gray-700';
     }
 
     function getRankMedal(rank) {
@@ -401,43 +648,36 @@
         }
     }
 
-    function getCategoryText(category) {
-        switch(category) {
-            case 'all': return 'Semua Kategori';
-            case 'minuman': return 'Minuman';
-            case 'makanan': return 'Makanan';
-            case 'dessert': return 'Dessert';
-            default: return category;
+    async function refreshPredictions() {
+        showAlert('info', '🔄 Memperbarui analisis prediksi AI...');
+        
+        try {
+            const daysMap = {
+                'weekly': 7,
+                'monthly': 30,
+                'quarterly': 90
+            };
+            const days = daysMap[currentTimeRange] || 30;
+            
+            await fetchFavoriteMenus(days);
+        } catch (error) {
+            console.error('Gagal refresh:', error);
+            showAlert('error', 'Gagal memperbarui data. Coba lagi nanti.');
         }
     }
 
-    function refreshPredictions() {
-        showAlert('info', '🔄 Memperbarui analisis prediksi AI...');
-        
-        // Simulate API call delay
-        setTimeout(() => {
-            // In real app, this would fetch new data from API
-            showAlert('success', '✅ Prediksi berhasil diperbarui dengan data terbaru!');
-            
-            // Add some random variation to simulate fresh data
-            predictionData.menu_rankings.forEach(item => {
-                const variation = Math.random() * 20 - 10; // -10% to +10%
-                item.actual_sales = Math.max(50, Math.round(item.actual_sales * (1 + variation/100)));
-                item.predicted_sales = Math.max(50, Math.round(item.predicted_sales * (1 + variation/100)));
-            });
-            
-            updatePredictionTable(predictionData.menu_rankings);
-        }, 2000);
-    }
-
     function exportPredictions() {
+        if (!predictionData || !predictionData.menu_rankings) {
+            showAlert('error', 'Tidak ada data untuk diekspor');
+            return;
+        }
+        
         showAlert('info', '📊 Menyiapkan ekspor data prediksi...');
         
         setTimeout(() => {
             const outletName = document.getElementById('outletName').textContent;
             const date = new Date().toLocaleDateString('id-ID');
             
-            // Simple CSV export simulation
             const csvContent = generateCSVContent();
             const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
             const link = document.createElement('a');
@@ -456,27 +696,35 @@
     }
 
     function generateCSVContent() {
-        let csv = 'Rank,Menu,Kategori,Penjualan Aktual,Prediksi Bulan Depan,Tren,Persentase Tren\n';
+        if (!predictionData || !predictionData.menu_rankings) return '';
+        
+        let csv = 'Rank,Menu,Kategori,Penjualan Aktual,Prediksi Bulan Depan,Tren,Persentase Tren,Harga,Total Pendapatan\n';
         
         predictionData.menu_rankings.forEach(item => {
-            csv += `${item.rank},"${item.menu_name}","${item.category}",${item.actual_sales},${item.predicted_sales},${item.trend},${item.trend_percentage}%\n`;
+            csv += `${item.rank},"${item.menu_name}","${item.category}",${item.actual_sales},${item.predicted_sales},${item.trend},${item.trend_percentage}%,${item.price || 0},${item.total_revenue || 0}\n`;
         });
+        
+        csv += `\nPeriode:,${predictionData.summary.start_date} hingga ${predictionData.summary.end_date}\n`;
+        csv += `Total Transaksi:,${predictionData.summary.total_orders}\n`;
         
         return csv;
     }
 
     function viewMenuDetails(menuName) {
-        showAlert('info', `📈 Membuka analisis detail untuk: ${menuName}`);
+        if (!predictionData || !predictionData.menu_rankings) return;
         
-        // Simulate opening a detail modal
-        setTimeout(() => {
-            const menu = predictionData.menu_rankings.find(m => m.menu_name === menuName);
-            if (menu) {
-                showAlert('success', 
-                    `Analisis ${menuName}: ${menu.actual_sales} terjual (Prediksi: ${menu.predicted_sales}). ${menu.description}`
-                );
-            }
-        }, 500);
+        const menu = predictionData.menu_rankings.find(m => m.menu_name === menuName);
+        if (menu) {
+            showAlert('success', 
+                `📈 ${menu.menu_name}<br>
+                Kategori: ${menu.category}<br>
+                Terjual: ${menu.actual_sales} unit<br>
+                Prediksi: ${menu.predicted_sales} unit<br>
+                Tren: ${menu.trend} (${menu.trend_percentage > 0 ? '+' : ''}${menu.trend_percentage}%)<br>
+                Harga: Rp ${(menu.price || 0).toLocaleString('id-ID')}<br>
+                Pendapatan: Rp ${(menu.total_revenue || 0).toLocaleString('id-ID')}`
+            );
+        }
     }
 
     function showAlert(type, message) {

@@ -20,64 +20,79 @@ class MenuAnalysisService
      * @param int $limit - jumlah top menu yang ditampilkan
      * @return array
      */
-    public function getFavoriteMenus($outletId, $days = 30, $limit = 10)
-    {
-        $cacheKey = "favorite_menus_{$outletId}_{$days}_{$limit}";
+public function getFavoriteMenus($outletId, $days = 30, $limit = 10)
+{
+    $cacheKey = "favorite_menus_{$outletId}_{$days}_{$limit}";
+    
+    return Cache::remember($cacheKey, 3600, function () use ($outletId, $days, $limit) {
+        $startDate = Carbon::now()->subDays($days);
         
-        return Cache::remember($cacheKey, 3600, function () use ($outletId, $days, $limit) {
-            $startDate = Carbon::now()->subDays($days);
+        // Get favorite menus
+        $favoriteMenus = OrderItem::select(
+            'products.id',
+            'products.name',
+            'products.price',
+            'categories.id as category_id',
+            'categories.name as category_name',
+            DB::raw('COUNT(order_items.id) as order_count'),
+            DB::raw('SUM(order_items.quantity) as total_quantity'),
+            DB::raw('SUM(order_items.subtotal) as total_revenue'),
+            DB::raw('AVG(order_items.quantity) as avg_quantity_per_order'),
+            DB::raw('COUNT(DISTINCT order_items.order_id) as unique_orders')
+        )
+        ->join('orders', 'order_items.order_id', '=', 'orders.id')
+        ->join('products', 'order_items.product_id', '=', 'products.id')
+        ->join('categories', 'products.category_id', '=', 'categories.id')
+        ->where('orders.outlet_id', $outletId)
+        ->where('orders.status', 'completed')
+        ->where('orders.created_at', '>=', $startDate)
+        ->groupBy('products.id', 'products.name', 'products.price', 'categories.id', 'categories.name')
+        ->orderBy('total_quantity', 'DESC')
+        ->limit($limit)
+        ->get();
+
+        // Hitung total untuk persentase
+        $totalOrders = Order::where('outlet_id', $outletId)
+            ->where('status', 'completed')
+            ->where('created_at', '>=', $startDate)
+            ->count();
+
+        // Tambahkan metrik tambahan
+        $favoriteMenus = $favoriteMenus->map(function ($menu) use ($totalOrders) {
+            $menu->order_frequency = $totalOrders > 0 
+                ? round(($menu->unique_orders / $totalOrders) * 100, 2) 
+                : 0;
+            $menu->avg_revenue_per_order = $menu->unique_orders > 0 
+                ? round($menu->total_revenue / $menu->unique_orders, 2) 
+                : 0;
             
-            $favoriteMenus = OrderItem::select(
-                'products.id',
-                'products.name',
-                'products.price',
-                'categories.name as category_name',
-                DB::raw('COUNT(order_items.id) as order_count'),
-                DB::raw('SUM(order_items.quantity) as total_quantity'),
-                DB::raw('SUM(order_items.subtotal) as total_revenue'),
-                DB::raw('AVG(order_items.quantity) as avg_quantity_per_order'),
-                DB::raw('COUNT(DISTINCT order_items.order_id) as unique_orders')
-            )
-            ->join('orders', 'order_items.order_id', '=', 'orders.id')
-            ->join('products', 'order_items.product_id', '=', 'products.id')
-            ->join('categories', 'products.category_id', '=', 'categories.id')
-            ->where('orders.outlet_id', $outletId)
-            ->where('orders.status', 'completed')
-            ->where('orders.created_at', '>=', $startDate)
-            ->groupBy('products.id', 'products.name', 'products.price', 'categories.name')
-            ->orderBy('total_quantity', 'DESC')
-            ->limit($limit)
-            ->get();
+            return $menu;
+        });
 
-            // Hitung total untuk persentase
-            $totalOrders = Order::where('outlet_id', $outletId)
-                ->where('status', 'completed')
-                ->where('created_at', '>=', $startDate)
-                ->count();
-
-            // Tambahkan metrik tambahan
-            $favoriteMenus = $favoriteMenus->map(function ($menu) use ($totalOrders) {
-                $menu->order_frequency = $totalOrders > 0 
-                    ? round(($menu->unique_orders / $totalOrders) * 100, 2) 
-                    : 0;
-                $menu->avg_revenue_per_order = $menu->unique_orders > 0 
-                    ? round($menu->total_revenue / $menu->unique_orders, 2) 
-                    : 0;
-                
-                return $menu;
+        // Get ALL categories from database (tidak terikat dengan order)
+        $allCategories = \App\Models\Category::select('id', 'name')
+            ->orderBy('name')
+            ->get()
+            ->map(function ($category) {
+                return [
+                    'id' => $category->id,
+                    'name' => $category->name,
+                    'slug' => strtolower(str_replace(' ', '-', $category->name))
+                ];
             });
 
-            return [
-                'period' => [
-                    'start_date' => $startDate->format('Y-m-d'),
-                    'end_date' => Carbon::now()->format('Y-m-d'),
-                    'days' => $days
-                ],
-                'total_orders' => $totalOrders,
-                'favorite_menus' => $favoriteMenus
-            ];
-        });
-    }
+        return [
+            'period' => [
+                'start_date' => $startDate->format('Y-m-d'),
+                'end_date' => Carbon::now()->format('Y-m-d'),
+                'days' => $days
+            ],
+            'total_orders' => $totalOrders,
+            'categories' => $allCategories, // Semua kategori dari database
+            'favorite_menus' => $favoriteMenus
+        ];
+    });
+}
 
     /**
      * Market Basket Analysis - Identifikasi pola pembelian
