@@ -31,6 +31,48 @@ class MenuAnalysisController extends Controller
      * @param Request $request
      * @return JsonResponse
      */
+    public function getFavoriteMenusOld(Request $request): JsonResponse
+    {
+        try {
+            $validated = $request->validate([
+                'outlet_id' => 'required|integer|exists:outlets,id',
+                'days' => 'nullable|integer|min:1|max:365',
+                'limit' => 'nullable|integer|min:1|max:50'
+            ]);
+
+            $result = $this->menuAnalysisService->getFavoriteMenus(
+                $validated['outlet_id'],
+                $validated['days'] ?? 30,
+                $validated['limit'] ?? 10
+            );
+
+            return response()->json([
+                'success' => true,
+                'message' => 'Data menu favorit berhasil diambil',
+                'data' => $result
+            ], 200);
+
+        } catch (ValidationException $e) {
+            return response()->json([
+                'success' => false,
+                'message' => 'Validasi gagal',
+                'errors' => $e->errors()
+            ], 422);
+
+        } catch (\Exception $e) {
+            Log::error('Error getting favorite menus: ' . $e->getMessage(), [
+                'outlet_id' => $request->outlet_id,
+                'trace' => $e->getTraceAsString()
+            ]);
+
+            return response()->json([
+                'success' => false,
+                'message' => 'Gagal mengambil data menu favorit',
+                'error' => config('app.debug') ? $e->getMessage() : 'Internal server error'
+            ], 500);
+        }
+    }
+    
     public function getFavoriteMenus(Request $request): JsonResponse
     {
         try {

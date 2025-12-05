@@ -20,79 +20,173 @@ class MenuAnalysisService
      * @param int $limit - jumlah top menu yang ditampilkan
      * @return array
      */
-public function getFavoriteMenus($outletId, $days = 30, $limit = 10)
-{
-    $cacheKey = "favorite_menus_{$outletId}_{$days}_{$limit}";
-    
-    return Cache::remember($cacheKey, 3600, function () use ($outletId, $days, $limit) {
-        $startDate = Carbon::now()->subDays($days);
+    public function getFavoriteMenusOld($outletId, $days = 30, $limit = 10)
+    {
+        $cacheKey = "favorite_menus_{$outletId}_{$days}_{$limit}";
         
-        // Get favorite menus
-        $favoriteMenus = OrderItem::select(
-            'products.id',
-            'products.name',
-            'products.price',
-            'categories.id as category_id',
-            'categories.name as category_name',
-            DB::raw('COUNT(order_items.id) as order_count'),
-            DB::raw('SUM(order_items.quantity) as total_quantity'),
-            DB::raw('SUM(order_items.subtotal) as total_revenue'),
-            DB::raw('AVG(order_items.quantity) as avg_quantity_per_order'),
-            DB::raw('COUNT(DISTINCT order_items.order_id) as unique_orders')
-        )
-        ->join('orders', 'order_items.order_id', '=', 'orders.id')
-        ->join('products', 'order_items.product_id', '=', 'products.id')
-        ->join('categories', 'products.category_id', '=', 'categories.id')
-        ->where('orders.outlet_id', $outletId)
-        ->where('orders.status', 'completed')
-        ->where('orders.created_at', '>=', $startDate)
-        ->groupBy('products.id', 'products.name', 'products.price', 'categories.id', 'categories.name')
-        ->orderBy('total_quantity', 'DESC')
-        ->limit($limit)
-        ->get();
-
-        // Hitung total untuk persentase
-        $totalOrders = Order::where('outlet_id', $outletId)
-            ->where('status', 'completed')
-            ->where('created_at', '>=', $startDate)
-            ->count();
-
-        // Tambahkan metrik tambahan
-        $favoriteMenus = $favoriteMenus->map(function ($menu) use ($totalOrders) {
-            $menu->order_frequency = $totalOrders > 0 
-                ? round(($menu->unique_orders / $totalOrders) * 100, 2) 
-                : 0;
-            $menu->avg_revenue_per_order = $menu->unique_orders > 0 
-                ? round($menu->total_revenue / $menu->unique_orders, 2) 
-                : 0;
+        return Cache::remember($cacheKey, 3600, function () use ($outletId, $days, $limit) {
+            $startDate = Carbon::now()->subDays($days);
             
-            return $menu;
-        });
+            // Get favorite menus
+            $favoriteMenus = OrderItem::select(
+                'products.id',
+                'products.name',
+                'products.price',
+                'categories.id as category_id',
+                'categories.name as category_name',
+                DB::raw('COUNT(order_items.id) as order_count'),
+                DB::raw('SUM(order_items.quantity) as total_quantity'),
+                DB::raw('SUM(order_items.subtotal) as total_revenue'),
+                DB::raw('AVG(order_items.quantity) as avg_quantity_per_order'),
+                DB::raw('COUNT(DISTINCT order_items.order_id) as unique_orders')
+            )
+            ->join('orders', 'order_items.order_id', '=', 'orders.id')
+            ->join('products', 'order_items.product_id', '=', 'products.id')
+            ->join('categories', 'products.category_id', '=', 'categories.id')
+            ->where('orders.outlet_id', $outletId)
+            ->where('orders.status', 'completed')
+            ->where('orders.created_at', '>=', $startDate)
+            ->groupBy('products.id', 'products.name', 'products.price', 'categories.id', 'categories.name')
+            ->orderBy('total_quantity', 'DESC')
+            ->limit($limit)
+            ->get();
 
-        // Get ALL categories from database (tidak terikat dengan order)
-        $allCategories = \App\Models\Category::select('id', 'name')
-            ->orderBy('name')
-            ->get()
-            ->map(function ($category) {
-                return [
-                    'id' => $category->id,
-                    'name' => $category->name,
-                    'slug' => strtolower(str_replace(' ', '-', $category->name))
-                ];
+            // Hitung total untuk persentase
+            $totalOrders = Order::where('outlet_id', $outletId)
+                ->where('status', 'completed')
+                ->where('created_at', '>=', $startDate)
+                ->count();
+
+            // Tambahkan metrik tambahan
+            $favoriteMenus = $favoriteMenus->map(function ($menu) use ($totalOrders) {
+                $menu->order_frequency = $totalOrders > 0 
+                    ? round(($menu->unique_orders / $totalOrders) * 100, 2) 
+                    : 0;
+                $menu->avg_revenue_per_order = $menu->unique_orders > 0 
+                    ? round($menu->total_revenue / $menu->unique_orders, 2) 
+                    : 0;
+                
+                return $menu;
             });
 
-        return [
-            'period' => [
-                'start_date' => $startDate->format('Y-m-d'),
-                'end_date' => Carbon::now()->format('Y-m-d'),
-                'days' => $days
-            ],
-            'total_orders' => $totalOrders,
-            'categories' => $allCategories, // Semua kategori dari database
-            'favorite_menus' => $favoriteMenus
-        ];
-    });
-}
+            // Get ALL categories from database (tidak terikat dengan order)
+            $allCategories = \App\Models\Category::select('id', 'name')
+                ->orderBy('name')
+                ->get()
+                ->map(function ($category) {
+                    return [
+                        'id' => $category->id,
+                        'name' => $category->name,
+                        'slug' => strtolower(str_replace(' ', '-', $category->name))
+                    ];
+                });
+
+            return [
+                'period' => [
+                    'start_date' => $startDate->format('Y-m-d'),
+                    'end_date' => Carbon::now()->format('Y-m-d'),
+                    'days' => $days
+                ],
+                'total_orders' => $totalOrders,
+                'categories' => $allCategories, // Semua kategori dari database
+                'favorite_menus' => $favoriteMenus
+            ];
+        });
+    }
+
+    public function getFavoriteMenus($outletId, $days = 30, $limit = 10)
+    {
+        $cacheKey = "favorite_menus_{$outletId}_{$days}_{$limit}";
+        
+        return Cache::remember($cacheKey, 3600, function () use ($outletId, $days, $limit) {
+            $startDate = Carbon::now()->subDays($days);
+            
+            // Get favorite menus with recipe cost calculation
+            $favoriteMenus = OrderItem::select(
+                'products.id',
+                'products.name',
+                'products.price',
+                'categories.id as category_id',
+                'categories.name as category_name',
+                DB::raw('COUNT(order_items.id) as order_count'),
+                DB::raw('SUM(order_items.quantity) as total_quantity'),
+                DB::raw('SUM(order_items.subtotal) as total_revenue'),
+                DB::raw('AVG(order_items.quantity) as avg_quantity_per_order'),
+                DB::raw('COUNT(DISTINCT order_items.order_id) as unique_orders')
+            )
+            ->join('orders', 'order_items.order_id', '=', 'orders.id')
+            ->join('products', 'order_items.product_id', '=', 'products.id')
+            ->join('categories', 'products.category_id', '=', 'categories.id')
+            ->where('orders.outlet_id', $outletId)
+            ->where('orders.status', 'completed')
+            ->where('orders.created_at', '>=', $startDate)
+            ->groupBy('products.id', 'products.name', 'products.price', 'categories.id', 'categories.name')
+            ->orderBy('total_quantity', 'DESC')
+            ->limit($limit)
+            ->get();
+
+            // Hitung total untuk persentase
+            $totalOrders = Order::where('outlet_id', $outletId)
+                ->where('status', 'completed')
+                ->where('created_at', '>=', $startDate)
+                ->count();
+
+            // Tambahkan metrik tambahan + cost dari resep
+            $favoriteMenus = $favoriteMenus->map(function ($menu) use ($totalOrders) {
+                $menu->order_frequency = $totalOrders > 0 
+                    ? round(($menu->unique_orders / $totalOrders) * 100, 2) 
+                    : 0;
+                $menu->avg_revenue_per_order = $menu->unique_orders > 0 
+                    ? round($menu->total_revenue / $menu->unique_orders, 2) 
+                    : 0;
+                
+                // Hitung cost price dari resep bahan baku
+                $recipeCost = $this->calculateRecipeCost($menu->id);
+                $menu->cost_price = $recipeCost['total_cost'];
+                $menu->recipe_details = $recipeCost['details'];
+                
+                // Hitung profit margin
+                if ($menu->cost_price > 0) {
+                    $menu->profit_per_unit = $menu->price - $menu->cost_price;
+                    $menu->profit_margin = round(($menu->profit_per_unit / $menu->price) * 100, 2);
+                    $menu->total_profit = $menu->profit_per_unit * $menu->total_quantity;
+                } else {
+                    $menu->profit_per_unit = 0;
+                    $menu->profit_margin = 0;
+                    $menu->total_profit = 0;
+                }
+                
+                return $menu;
+            });
+
+            // Get ALL categories
+            $allCategories = \App\Models\Category::select('id', 'name')
+                ->orderBy('name')
+                ->get()
+                ->map(function ($category) {
+                    return [
+                        'id' => $category->id,
+                        'name' => $category->name,
+                        'slug' => strtolower(str_replace(' ', '-', $category->name))
+                    ];
+                });
+
+            // Generate recommendations
+            $recommendations = $this->generateRecommendations($favoriteMenus, $outletId, $days);
+
+            return [
+                'period' => [
+                    'start_date' => $startDate->format('Y-m-d'),
+                    'end_date' => Carbon::now()->format('Y-m-d'),
+                    'days' => $days
+                ],
+                'total_orders' => $totalOrders,
+                'categories' => $allCategories,
+                'favorite_menus' => $favoriteMenus,
+                'recommendations' => $recommendations
+            ];
+        });
+    }
 
     /**
      * Market Basket Analysis - Identifikasi pola pembelian
@@ -952,5 +1046,446 @@ public function getFavoriteMenus($outletId, $days = 30, $limit = 10)
             ($lift * 10 * 0.25), // Lift dikali 10 untuk normalisasi
             2
         );
+    }
+
+    private function calculateRecipeCost($productId)
+    {
+        $recipes = DB::table('product_recipes')
+            ->join('raw_materials', 'product_recipes.raw_material_id', '=', 'raw_materials.id')
+            ->where('product_recipes.product_id', $productId)
+            ->where('raw_materials.is_active', true)
+            ->select(
+                'raw_materials.id',
+                'raw_materials.name',
+                'raw_materials.unit',
+                'raw_materials.cost_per_unit',
+                'product_recipes.quantity'
+            )
+            ->get();
+
+        $totalCost = 0;
+        $details = [];
+
+        foreach ($recipes as $recipe) {
+            $cost = $recipe->cost_per_unit * $recipe->quantity;
+            $totalCost += $cost;
+            
+            $details[] = [
+                'raw_material_id' => $recipe->id,
+                'raw_material_name' => $recipe->name,
+                'quantity' => $recipe->quantity,
+                'unit' => $recipe->unit,
+                'cost_per_unit' => $recipe->cost_per_unit,
+                'subtotal_cost' => round($cost, 2)
+            ];
+        }
+
+        return [
+            'total_cost' => round($totalCost, 2),
+            'details' => $details,
+            'has_recipe' => count($details) > 0
+        ];
+    }
+
+    private function generateRecommendations($favoriteMenus, $outletId, $days)
+    {
+        $recommendations = [
+            'promotion' => [],
+            'stock_management' => [],
+            'raw_materials' => [],
+            'business_insights' => []
+        ];
+
+        // 1. REKOMENDASI PROMOSI
+        foreach ($favoriteMenus as $index => $menu) {
+            // Best Seller - Promosi Bundle
+            if ($index < 3) {
+                $recommendations['promotion'][] = [
+                    'type' => 'bundle_promo',
+                    'priority' => 'high',
+                    'product_id' => $menu->id,
+                    'product_name' => $menu->name,
+                    'reason' => "Best seller #{" . ($index + 1) . "} dengan {$menu->total_quantity} pesanan",
+                    'current_performance' => [
+                        'total_sold' => $menu->total_quantity,
+                        'revenue' => "Rp " . number_format($menu->total_revenue, 0, ',', '.'),
+                        'profit' => "Rp " . number_format($menu->total_profit, 0, ',', '.'),
+                        'margin' => "{$menu->profit_margin}%"
+                    ],
+                    'suggestion' => "Buat paket bundling dengan menu pelengkap untuk meningkatkan nilai transaksi",
+                    'estimated_impact' => "Potensi peningkatan revenue 15-25%",
+                    'action_items' => [
+                        "Identifikasi menu yang sering dipesan bersamaan",
+                        "Buat paket combo dengan diskon 10-15%",
+                        "Promosikan di jam ramai (peak hours)",
+                        "Target: +20% dari current revenue"
+                    ]
+                ];
+            }
+
+            // High Margin - Upselling
+            if ($menu->profit_margin > 60) {
+                $recommendations['promotion'][] = [
+                    'type' => 'upselling',
+                    'priority' => 'high',
+                    'product_id' => $menu->id,
+                    'product_name' => $menu->name,
+                    'reason' => "Profit margin sangat tinggi ({$menu->profit_margin}%)",
+                    'financial_data' => [
+                        'cost_price' => "Rp " . number_format($menu->cost_price, 0, ',', '.'),
+                        'selling_price' => "Rp " . number_format($menu->price, 0, ',', '.'),
+                        'profit_per_unit' => "Rp " . number_format($menu->profit_per_unit, 0, ',', '.'),
+                        'total_profit' => "Rp " . number_format($menu->total_profit, 0, ',', '.')
+                    ],
+                    'suggestion' => "Maksimalkan penjualan melalui upselling dan positioning premium",
+                    'estimated_impact' => "Potensi profit tambahan Rp " . number_format($menu->total_profit * 0.25, 0, ',', '.'),
+                    'action_items' => [
+                        "Latih staff untuk recommend produk ini",
+                        "Buat visual merchandising yang menarik",
+                        "Tampilkan di menu rekomendasi kasir",
+                        "Highlight sebagai 'Chef's Special'"
+                    ]
+                ];
+            }
+
+            // Medium Performance - Flash Sale
+            if ($index >= 5 && $menu->order_frequency < 30) {
+                $recommendations['promotion'][] = [
+                    'type' => 'flash_sale',
+                    'priority' => 'medium',
+                    'product_id' => $menu->id,
+                    'product_name' => $menu->name,
+                    'reason' => "Performa sedang, perlu boost awareness",
+                    'current_data' => [
+                        'order_frequency' => "{$menu->order_frequency}%",
+                        'daily_average' => round($menu->total_quantity / $days, 1) . " porsi/hari"
+                    ],
+                    'suggestion' => "Tingkatkan awareness melalui flash sale di jam sepi",
+                    'promo_recommendation' => [
+                        'discount_range' => '20-30%',
+                        'timing' => 'Jam sepi (14:00-17:00 atau 22:00-closing)',
+                        'duration' => '2-3 jam per hari',
+                        'max_profit_safe' => $menu->profit_margin > 40 ? '30% discount' : '20% discount'
+                    ],
+                    'estimated_impact' => "Potensi peningkatan order 30-50%",
+                    'action_items' => [
+                        "Jalankan promo flash sale 3x/minggu",
+                        "Promosikan via social media & WhatsApp",
+                        "Monitor response rate",
+                        "Adjust discount jika perlu"
+                    ]
+                ];
+            }
+
+            // Low Margin Warning
+            if ($menu->profit_margin > 0 && $menu->profit_margin < 30) {
+                $recommendations['promotion'][] = [
+                    'type' => 'margin_review',
+                    'priority' => 'urgent',
+                    'product_id' => $menu->id,
+                    'product_name' => $menu->name,
+                    'reason' => "⚠️ Profit margin sangat rendah ({$menu->profit_margin}%)",
+                    'financial_concern' => [
+                        'cost_price' => "Rp " . number_format($menu->cost_price, 0, ',', '.'),
+                        'selling_price' => "Rp " . number_format($menu->price, 0, ',', '.'),
+                        'profit_per_unit' => "Rp " . number_format($menu->profit_per_unit, 0, ',', '.'),
+                        'risk' => 'Margin tidak sustainable untuk operasional'
+                    ],
+                    'suggestion' => "Review pricing atau optimasi recipe untuk meningkatkan margin",
+                    'action_items' => [
+                        "URGENT: Review harga jual (naik 10-15%)",
+                        "Atau: Optimasi resep untuk kurangi cost",
+                        "Cari supplier alternatif dengan harga lebih baik",
+                        "Pertimbangkan discontinue jika tidak profitable"
+                    ]
+                ];
+            }
+        }
+
+        // 2. REKOMENDASI STOCK MANAGEMENT (Produk Level)
+        $stockRecommendations = $this->generateStockRecommendations($favoriteMenus, $days);
+        $recommendations['stock_management'] = $stockRecommendations;
+
+        // 3. REKOMENDASI RAW MATERIALS (Bahan Baku Level)
+        $rawMaterialRecommendations = $this->generateRawMaterialRecommendations($favoriteMenus, $days);
+        $recommendations['raw_materials'] = $rawMaterialRecommendations;
+
+        // 4. BUSINESS INSIGHTS
+        $recommendations['business_insights'] = $this->generateBusinessInsights($favoriteMenus, $days);
+
+        return $recommendations;
+    }
+
+    private function generateStockRecommendations($favoriteMenus, $days)
+    {
+        $stockRecommendations = [];
+
+        foreach ($favoriteMenus as $menu) {
+            $dailyAverage = round($menu->total_quantity / $days, 2);
+            $weeklyEstimate = round($dailyAverage * 7);
+            $monthlyEstimate = round($dailyAverage * 30);
+            $safetyStock = round($weeklyEstimate * 1.2);
+
+            $stockRecommendations[] = [
+                'product_id' => $menu->id,
+                'product_name' => $menu->name,
+                'category' => $menu->category_name,
+                'demand_analysis' => [
+                    'total_sold' => $menu->total_quantity,
+                    'daily_average' => $dailyAverage,
+                    'weekly_estimate' => $weeklyEstimate,
+                    'monthly_estimate' => $monthlyEstimate,
+                    'peak_demand' => round($dailyAverage * 1.5),
+                    'trend' => $dailyAverage > 20 ? 'High Demand' : ($dailyAverage > 10 ? 'Medium' : 'Normal')
+                ],
+                'stock_recommendation' => [
+                    'minimum_stock' => $weeklyEstimate,
+                    'safety_stock' => $safetyStock,
+                    'reorder_point' => round($weeklyEstimate * 0.5),
+                    'max_stock' => round($weeklyEstimate * 2),
+                    'order_frequency' => $dailyAverage > 20 ? 'Daily' : 'Weekly'
+                ],
+                'priority' => $this->calculateStockPriority($dailyAverage),
+                'financial_impact' => [
+                    'revenue_per_day' => "Rp " . number_format(($menu->total_revenue / $days), 0, ',', '.'),
+                    'profit_per_day' => "Rp " . number_format(($menu->total_profit / $days), 0, ',', '.'),
+                    'stockout_risk' => "Loss Rp " . number_format(($menu->total_revenue / $days) * 3, 0, ',', '.') . " jika out of stock 3 hari"
+                ],
+                'action_items' => [
+                    "Monitor stock setiap " . ($dailyAverage > 20 ? 'hari' : '2 hari'),
+                    "Prepare {$dailyAverage} porsi untuk besok",
+                    "Weekly prep: {$weeklyEstimate} porsi",
+                    $dailyAverage > 20 ? "⚠️ CRITICAL - Jangan sampai out of stock!" : "Normal monitoring"
+                ]
+            ];
+        }
+
+        // Summary
+        $totalDailyDemand = collect($stockRecommendations)->sum('demand_analysis.daily_average');
+        $criticalCount = collect($stockRecommendations)->where('priority', 'critical')->count();
+        
+        array_unshift($stockRecommendations, [
+            'summary' => [
+                'total_products' => count($stockRecommendations) - 1,
+                'total_daily_demand' => round($totalDailyDemand) . " porsi/hari",
+                'total_weekly_demand' => round($totalDailyDemand * 7) . " porsi/minggu",
+                'critical_products' => $criticalCount,
+                'high_priority_products' => collect($stockRecommendations)->where('priority', 'high')->count(),
+                'overall_status' => $totalDailyDemand > 100 ? '⚠️ HIGH VOLUME' : '✓ NORMAL VOLUME',
+                'recommendation' => $totalDailyDemand > 100 
+                    ? "High volume operations - backup supplier WAJIB, monitoring ketat daily" 
+                    : "Maintain current SOP, weekly monitoring sudah cukup"
+            ]
+        ]);
+
+        return $stockRecommendations;
+    }
+
+    private function generateRawMaterialRecommendations($favoriteMenus, $days)
+    {
+        $rawMaterialUsage = [];
+
+        // Aggregate semua bahan baku dari semua menu favorit
+        foreach ($favoriteMenus as $menu) {
+            if (!empty($menu->recipe_details)) {
+                $dailySales = $menu->total_quantity / $days;
+                
+                foreach ($menu->recipe_details as $ingredient) {
+                    $materialId = $ingredient['raw_material_id'];
+                    
+                    if (!isset($rawMaterialUsage[$materialId])) {
+                        $rawMaterialUsage[$materialId] = [
+                            'raw_material_id' => $materialId,
+                            'raw_material_name' => $ingredient['raw_material_name'],
+                            'unit' => $ingredient['unit'],
+                            'cost_per_unit' => $ingredient['cost_per_unit'],
+                            'daily_usage' => 0,
+                            'weekly_usage' => 0,
+                            'monthly_usage' => 0,
+                            'total_cost_per_day' => 0,
+                            'used_in_products' => []
+                        ];
+                    }
+
+                    $dailyQuantity = $ingredient['quantity'] * $dailySales;
+                    $rawMaterialUsage[$materialId]['daily_usage'] += $dailyQuantity;
+                    $rawMaterialUsage[$materialId]['weekly_usage'] = $rawMaterialUsage[$materialId]['daily_usage'] * 7;
+                    $rawMaterialUsage[$materialId]['monthly_usage'] = $rawMaterialUsage[$materialId]['daily_usage'] * 30;
+                    $rawMaterialUsage[$materialId]['total_cost_per_day'] += $ingredient['cost_per_unit'] * $dailyQuantity;
+                    
+                    $rawMaterialUsage[$materialId]['used_in_products'][] = [
+                        'product_name' => $menu->name,
+                        'quantity_per_portion' => $ingredient['quantity'],
+                        'daily_portions' => round($dailySales, 1)
+                    ];
+                }
+            }
+        }
+
+        // Sort by daily cost (most expensive first)
+        $rawMaterialUsage = collect($rawMaterialUsage)->sortByDesc('total_cost_per_day')->values();
+
+        // Get min_stock dari database
+        $recommendations = $rawMaterialUsage->map(function ($material) {
+            $dbMaterial = DB::table('raw_materials')->find($material['raw_material_id']);
+            $minStock = $dbMaterial ? $dbMaterial->min_stock : 0;
+            
+            $dailyUsage = $material['daily_usage'];
+            $weeklyUsage = $material['weekly_usage'];
+            $safetyStock = $weeklyUsage * 1.3; // 30% buffer
+            
+            return [
+                'raw_material_id' => $material['raw_material_id'],
+                'raw_material_name' => $material['raw_material_name'],
+                'unit' => $material['unit'],
+                'usage_forecast' => [
+                    'daily' => round($dailyUsage, 2),
+                    'weekly' => round($weeklyUsage, 2),
+                    'monthly' => round($material['monthly_usage'], 2),
+                    'unit' => $material['unit']
+                ],
+                'financial_impact' => [
+                    'cost_per_unit' => "Rp " . number_format($material['cost_per_unit'], 0, ',', '.'),
+                    'daily_cost' => "Rp " . number_format($material['total_cost_per_day'], 0, ',', '.'),
+                    'weekly_cost' => "Rp " . number_format($material['total_cost_per_day'] * 7, 0, ',', '.'),
+                    'monthly_cost' => "Rp " . number_format($material['total_cost_per_day'] * 30, 0, ',', '.')
+                ],
+                'stock_recommendation' => [
+                    'current_min_stock' => $minStock,
+                    'recommended_min_stock' => round($weeklyUsage),
+                    'safety_stock' => round($safetyStock),
+                    'reorder_point' => round($weeklyUsage * 0.6),
+                    'order_quantity' => round($weeklyUsage * 2),
+                    'status' => $minStock < $weeklyUsage ? '⚠️ Min stock terlalu rendah' : '✓ Min stock adequate'
+                ],
+                'priority' => $this->calculateRawMaterialPriority($dailyUsage, $material['total_cost_per_day']),
+                'used_in_products' => $material['used_in_products'],
+                'products_count' => count($material['used_in_products']),
+                'action_items' => $this->generateRawMaterialActions($dailyUsage, $weeklyUsage, $material['total_cost_per_day'])
+            ];
+        });
+
+        // Summary
+        $totalDailyCost = $recommendations->sum(function ($item) {
+            return floatval(str_replace(['Rp ', '.', ','], '', $item['financial_impact']['daily_cost']));
+        });
+
+        $summary = [
+            'summary' => [
+                'total_raw_materials' => $recommendations->count(),
+                'critical_materials' => $recommendations->where('priority', 'critical')->count(),
+                'high_priority_materials' => $recommendations->where('priority', 'high')->count(),
+                'total_daily_cost' => "Rp " . number_format($totalDailyCost, 0, ',', '.'),
+                'total_weekly_cost' => "Rp " . number_format($totalDailyCost * 7, 0, ',', '.'),
+                'total_monthly_cost' => "Rp " . number_format($totalDailyCost * 30, 0, ',', '.'),
+                'recommendations' => [
+                    "Review supplier pricing untuk top 5 bahan baku termahal",
+                    "Set up automated reorder points di sistem",
+                    "Backup supplier WAJIB untuk critical materials",
+                    "Weekly stock audit untuk high-priority materials"
+                ]
+            ]
+        ];
+
+        return array_merge([$summary], $recommendations->toArray());
+    }
+
+    private function generateBusinessInsights($favoriteMenus, $days)
+    {
+        $totalRevenue = $favoriteMenus->sum('total_revenue');
+        $totalProfit = $favoriteMenus->sum('total_profit');
+        $avgMargin = $favoriteMenus->avg('profit_margin');
+        $top3Revenue = $favoriteMenus->take(3)->sum('total_revenue');
+
+        return [
+            [
+                'category' => 'Revenue Concentration',
+                'metric' => round(($top3Revenue / $totalRevenue) * 100, 1) . "%",
+                'insight' => "Top 3 menu menghasilkan " . round(($top3Revenue / $totalRevenue) * 100, 1) . "% dari total revenue",
+                'status' => $top3Revenue / $totalRevenue > 0.5 ? 'warning' : 'good',
+                'recommendation' => $top3Revenue / $totalRevenue > 0.5 
+                    ? "⚠️ Terlalu bergantung pada few products - diversifikasi menu recommended"
+                    : "✓ Revenue distribution sehat"
+            ],
+            [
+                'category' => 'Profitability',
+                'metric' => "Rp " . number_format($totalProfit, 0, ',', '.'),
+                'insight' => "Total profit dari menu favorit dengan average margin " . round($avgMargin, 1) . "%",
+                'status' => $avgMargin > 50 ? 'excellent' : ($avgMargin > 35 ? 'good' : 'concern'),
+                'recommendation' => $avgMargin < 35 
+                    ? "⚠️ Average margin rendah - review pricing atau optimasi cost"
+                    : "✓ Margin sehat - maintain current strategy"
+            ],
+            [
+                'category' => 'Product Mix',
+                'metric' => $favoriteMenus->unique('category_id')->count() . " kategori",
+                'insight' => "Menu favorit tersebar di " . $favoriteMenus->unique('category_id')->count() . " kategori",
+                'recommendation' => "Pastikan stock dan bahan baku merata untuk semua kategori populer"
+            ],
+            [
+                'category' => 'Recipe Completeness',
+                'metric' => $favoriteMenus->where('recipe_details', '!=', [])->count() . "/" . $favoriteMenus->count(),
+                'insight' => $favoriteMenus->where('recipe_details', '!=', [])->count() . " dari " . $favoriteMenus->count() . " menu punya resep lengkap",
+                'status' => $favoriteMenus->where('recipe_details', '=', [])->count() > 0 ? 'warning' : 'good',
+                'recommendation' => $favoriteMenus->where('recipe_details', '=', [])->count() > 0
+                    ? "⚠️ Lengkapi resep untuk semua menu agar cost tracking akurat"
+                    : "✓ Semua menu punya resep - cost tracking optimal"
+            ],
+            [
+                'category' => 'Daily Operations',
+                'metric' => round($favoriteMenus->sum('total_quantity') / $days, 1) . " porsi/hari",
+                'insight' => "Average " . round($favoriteMenus->sum('total_quantity') / $days, 1) . " porsi menu favorit terjual per hari",
+                'recommendation' => "Gunakan data ini untuk production planning harian"
+            ]
+        ];
+    }
+
+    private function calculateStockPriority($dailyAverage)
+    {
+        if ($dailyAverage > 30) return 'critical';
+        if ($dailyAverage > 15) return 'high';
+        if ($dailyAverage > 5) return 'medium';
+        return 'low';
+    }
+
+    private function calculateRawMaterialPriority($dailyUsage, $dailyCost)
+    {
+        // Critical: High usage AND high cost
+        if ($dailyUsage > 500 || $dailyCost > 100000) {
+            return 'critical';
+        }
+        
+        // High: Medium-high usage or medium-high cost
+        if ($dailyUsage > 200 || $dailyCost > 50000) {
+            return 'high';
+        }
+        
+        // Medium
+        if ($dailyUsage > 50 || $dailyCost > 20000) {
+            return 'medium';
+        }
+        
+        return 'low';
+    }
+
+    private function generateRawMaterialActions($dailyUsage, $weeklyUsage, $dailyCost)
+    {
+        $actions = [];
+        
+        if ($dailyUsage > 500 || $dailyCost > 100000) {
+            $actions[] = "⚠️ CRITICAL - Monitor stock HARIAN";
+            $actions[] = "Wajib punya backup supplier";
+            $actions[] = "Set automated alert saat stock < reorder point";
+        } elseif ($dailyUsage > 200 || $dailyCost > 50000) {
+            $actions[] = "HIGH Priority - Check stock setiap 2 hari";
+            $actions[] = "Maintain safety stock minimum";
+        } else {
+            $actions[] = "Normal monitoring - weekly check sudah cukup";
+        }
+        
+        $actions[] = "Order quantity: " . round($weeklyUsage * 2) . " {unit}";
+        $actions[] = "Budget allocation: Rp " . number_format($dailyCost * 30, 0, ',', '.') . "/bulan";
+        
+        return $actions;
     }
 }

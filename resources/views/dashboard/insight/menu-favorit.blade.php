@@ -305,45 +305,45 @@
                 Disarankan fokus pada manajemen stok untuk menu-menu teratas.`;
     }
 
-    function getDummyPredictionData() {
-        return {
-            summary: {
-                outlet_name: "MCoffee - Pusat",
-                period_days: 30,
-                total_orders: 150,
-                start_date: new Date(Date.now() - 30 * 24 * 60 * 60 * 1000).toISOString().split('T')[0],
-                end_date: new Date().toISOString().split('T')[0]
-            },
-            menu_rankings: [
-                {
-                    rank: 1,
-                    menu_name: 'Ice Coffee Latte',
-                    category: 'Minuman',
-                    actual_sales: 350,
-                    predicted_sales: 380,
-                    trend: 'up',
-                    trend_percentage: 8.6,
-                    description: 'Konsisten menjadi favorit'
-                },
-                {
-                    rank: 2,
-                    menu_name: 'Americano',
-                    category: 'Minuman',
-                    actual_sales: 290,
-                    predicted_sales: 250,
-                    trend: 'down',
-                    trend_percentage: -13.8,
-                    description: 'Sedikit penurunan tren'
-                },
-            ],
-            categories: [
-                { name: 'Minuman', slug: 'minuman' },
-                { name: 'Makanan', slug: 'makanan' },
-                { name: 'Dessert', slug: 'dessert' }
-            ],
-            ai_insight: "Data dari API tidak tersedia. Menampilkan data contoh."
-        };
-    }
+    // function getDummyPredictionData() {
+    //     return {
+    //         summary: {
+    //             outlet_name: "MCoffee - Pusat",
+    //             period_days: 30,
+    //             total_orders: 150,
+    //             start_date: new Date(Date.now() - 30 * 24 * 60 * 60 * 1000).toISOString().split('T')[0],
+    //             end_date: new Date().toISOString().split('T')[0]
+    //         },
+    //         menu_rankings: [
+    //             {
+    //                 rank: 1,
+    //                 menu_name: 'Ice Coffee Latte',
+    //                 category: 'Minuman',
+    //                 actual_sales: 350,
+    //                 predicted_sales: 380,
+    //                 trend: 'up',
+    //                 trend_percentage: 8.6,
+    //                 description: 'Konsisten menjadi favorit'
+    //             },
+    //             {
+    //                 rank: 2,
+    //                 menu_name: 'Americano',
+    //                 category: 'Minuman',
+    //                 actual_sales: 290,
+    //                 predicted_sales: 250,
+    //                 trend: 'down',
+    //                 trend_percentage: -13.8,
+    //                 description: 'Sedikit penurunan tren'
+    //             },
+    //         ],
+    //         categories: [
+    //             { name: 'Minuman', slug: 'minuman' },
+    //             { name: 'Makanan', slug: 'makanan' },
+    //             { name: 'Dessert', slug: 'dessert' }
+    //         ],
+    //         ai_insight: "Data dari API tidak tersedia. Menampilkan data contoh."
+    //     };
+    // }
 
     function setupEventListeners() {
         document.getElementById('timeRange').addEventListener('change', async function(e) {
