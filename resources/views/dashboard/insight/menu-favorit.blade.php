@@ -4,6 +4,8 @@
 
 @section('content')
 
+@include('partials.menuFavorit.detailMenuFavorit')
+
 <!-- Alert Notification -->
 <div id="alertContainer" class="fixed top-4 right-4 z-50 space-y-3 w-80">
     <!-- Alert will appear here dynamically -->
@@ -151,8 +153,6 @@
         const outletIdFromData = outletElement ? outletElement.dataset.outletId : null;
         
         currentOutletId = outletIdFromUrl || outletIdFromData || 1;
-        
-        console.log('Outlet ID yang digunakan:', currentOutletId);
     }
 
     async function initializePage() {
@@ -162,18 +162,18 @@
             await fetchFavoriteMenus();
         } catch (error) {
             console.error('Gagal memuat data:', error);
+            showAlert('error', 'Gagal memuat data prediksi');
         }
     }
 
     async function fetchFavoriteMenus(days = 30, limit = 10) {
         if (!currentOutletId) {
-            throw new Error('Outlet ID tidak ditemukan');
+            showAlert('error', 'Outlet ID tidak ditemukan');
+            return;
         }
 
         const baseUrl = window.location.origin;
         const apiUrl = `${baseUrl}/api/menu-analysis/favorite-menus?outlet_id=${currentOutletId}&days=${days}&limit=${limit}`;
-        
-        console.log('Fetching from:', apiUrl);
 
         try {
             const response = await fetch(apiUrl, {
@@ -207,9 +207,134 @@
             }
         } catch (error) {
             console.error('Error fetching data:', error);
+            showAlert('error', 'Gagal mengambil data dari server');
             throw error;
         }
     }
+
+function showMenuDetail(menuData) {
+    // Jika menuData adalah string, parse dulu
+    if (typeof menuData === 'string') {
+        try {
+            menuData = JSON.parse(menuData);
+        } catch (e) {
+            console.error('Error parsing menuData:', e);
+            return;
+        }
+    }
+    
+    console.log('showMenuDetail called with:', menuData); // Debug
+    
+    // Populate modal dengan data menu
+    document.getElementById('detailMenuName').textContent = menuData.menu_name || 'N/A';
+    document.getElementById('detailMenuCategory').textContent = menuData.category || 'Uncategorized';
+    document.getElementById('detailMenuRank').textContent = `Rank #${menuData.rank || 0}`;
+    
+    // Performance Overview - KONVERSI KE NUMBER
+    document.getElementById('detailActualSales').textContent = 
+        parseFloat(menuData.actual_sales || 0).toLocaleString('id-ID');
+    document.getElementById('detailPredictedSales').textContent = 
+        parseFloat(menuData.predicted_sales || 0).toLocaleString('id-ID');
+    
+    // Detailed Statistics - KONVERSI KE NUMBER
+    document.getElementById('detailOrderCount').textContent = 
+        parseFloat(menuData.order_count || 0).toLocaleString('id-ID');
+    document.getElementById('detailAvgPerOrder').textContent = 
+        `${parseFloat(menuData.avg_quantity_per_order || 0).toFixed(2)} unit`;
+    
+    // Trend dengan warna - KONVERSI KE NUMBER
+    const trendElement = document.getElementById('detailTrend');
+    const trend = menuData.trend || 'stable';
+    const trendPercentage = parseFloat(menuData.trend_percentage || 0);
+    const trendText = trend === 'up' ? 'Naik' : trend === 'down' ? 'Turun' : 'Stabil';
+    const trendColor = trend === 'up' ? 'text-green-600' : 
+                    trend === 'down' ? 'text-red-600' : 'text-gray-600';
+    
+    trendElement.textContent = `${trendText} (${trendPercentage > 0 ? '+' : ''}${trendPercentage.toFixed(1)}%)`;
+    trendElement.className = `font-semibold ${trendColor}`;
+    
+    // Revenue Share - KONVERSI KE NUMBER
+    const totalRevenue = predictionData?.menu_rankings?.reduce((sum, m) => sum + parseFloat(m.total_revenue || 0), 0) || 1;
+    const revenueShare = ((parseFloat(menuData.total_revenue || 0) / totalRevenue) * 100).toFixed(1);
+    document.getElementById('detailRevenueShare').textContent = `${revenueShare}%`;
+    
+    // Financial Information - KONVERSI KE NUMBER
+    document.getElementById('detailMenuPrice').textContent = 
+        `Rp ${parseFloat(menuData.price || 0).toLocaleString('id-ID')}`;
+    document.getElementById('detailTotalRevenue').textContent = 
+        `Rp ${parseFloat(menuData.total_revenue || 0).toLocaleString('id-ID')}`;
+    
+    // Analysis Period
+    if (predictionData && predictionData.summary) {
+        document.getElementById('detailPeriod').textContent = 
+            `${predictionData.summary.start_date} - ${predictionData.summary.end_date} (${predictionData.summary.period_days} hari)`;
+        document.getElementById('detailTotalTransactions').textContent = 
+            predictionData.summary.total_orders.toLocaleString('id-ID');
+    }
+    
+    // AI Insights
+    const aiInsight = generateDetailedInsight(menuData);
+    document.getElementById('detailDescription').textContent = aiInsight;
+    
+    // Update category color
+    const categoryBadge = document.getElementById('detailMenuCategory');
+    const categoryColor = getCategoryColor(menuData.category || '');
+    categoryBadge.className = `px-2 py-1 text-xs rounded-full ${categoryColor}`;
+    
+    // Show modal
+    const modal = document.getElementById('detailMenuModal');
+    if (modal) {
+        console.log('Showing modal...'); // Debug
+        modal.classList.remove('hidden');
+        modal.classList.add('flex');
+        
+        // Reinitialize Lucide icons
+        if (window.lucide) {
+            window.lucide.createIcons();
+        }
+    } else {
+        console.error('Modal element not found!'); // Debug
+    }
+}
+
+function generateDetailedInsight(menuData) {
+    let insights = [];
+    
+    // Konversi ke number
+    const actualSales = parseFloat(menuData.actual_sales || 0);
+    const predictedSales = parseFloat(menuData.predicted_sales || 0);
+    const trendPercentage = parseFloat(menuData.trend_percentage || 0);
+    const totalRevenue = parseFloat(menuData.total_revenue || 0);
+    
+    if (actualSales > 300) {
+        insights.push(`Menu ini adalah salah satu best seller dengan ${actualSales} unit terjual.`);
+    } else if (actualSales > 150) {
+        insights.push(`Menu ini menunjukkan performa penjualan yang baik dengan ${actualSales} unit terjual.`);
+    } else {
+        insights.push(`Menu ini memiliki penjualan sebanyak ${actualSales} unit.`);
+    }
+    
+    if (menuData.trend === 'up') {
+        insights.push(`Tren penjualan menunjukkan pertumbuhan positif sebesar ${trendPercentage.toFixed(1)}%, ini adalah sinyal bagus untuk meningkatkan stok.`);
+    } else if (menuData.trend === 'down') {
+        insights.push(`Tren penjualan menurun ${trendPercentage.toFixed(1)}%. Pertimbangkan strategi promosi atau evaluasi menu.`);
+    } else {
+        insights.push(`Penjualan stabil dengan fluktuasi minimal.`);
+    }
+    
+    const predictedGrowth = ((predictedSales - actualSales) / actualSales * 100).toFixed(1);
+    if (predictedGrowth > 5) {
+        insights.push(`AI memprediksi pertumbuhan ${predictedGrowth}% bulan depan. Siapkan stok tambahan.`);
+    } else if (predictedGrowth < -5) {
+        insights.push(`AI memprediksi penurunan ${Math.abs(predictedGrowth)}% bulan depan. Monitor performa dengan cermat.`);
+    }
+    
+    if (totalRevenue > 1000000) {
+        insights.push(`Menu ini berkontribusi besar terhadap pendapatan dengan total Rp ${totalRevenue.toLocaleString('id-ID')}.`);
+    }
+    
+    return insights.join(' ');
+}
 
     function populateCategoryFilter(categories) {
         const categoryFilter = document.getElementById('categoryFilter');
@@ -362,37 +487,44 @@
             const row = document.createElement('tr');
             row.className = 'hover:bg-gray-50 transition-colors duration-200';
             row.innerHTML = `
-                <td class="py-4 text-center">
-                    <div class="flex items-center justify-center">
-                        ${medal}
-                        <span class="font-bold ${medal ? 'text-white text-sm' : 'text-gray-700'}">${item.rank}</span>
-                    </div>
-                </td>
-                <td class="py-4">
-                    <div class="font-medium">${item.menu_name}</div>
-                    <div class="text-xs text-gray-500">${item.description}</div>
-                </td>
-                <td class="py-4">
-                    <span class="px-2 py-1 text-xs rounded-full ${getCategoryColor(item.category)}">
-                        ${item.category}
-                    </span>
-                </td>
-                <td class="py-4 text-right font-semibold">${item.actual_sales.toLocaleString('id-ID')}</td>
-                <td class="py-4 text-center">
-                    <div class="flex items-center justify-center gap-1 ${trendColor}">
-                        ${trendIcon}
-                        <span class="text-xs font-medium">${item.trend_percentage > 0 ? '+' : ''}${item.trend_percentage.toFixed(1)}%</span>
-                    </div>
-                </td>
-                <td class="py-4 text-center">
-                    <button onclick="viewMenuDetails('${item.menu_name}')" 
-                            class="px-3 py-1 text-xs bg-[#3b6b0d] text-white rounded-lg hover:bg-[#2d550a] transition-colors flex items-center gap-1">
-                        <i data-lucide="bar-chart-3" class="w-3 h-3"></i>
-                        Detail
-                    </button>
-                </td>
-            `;
+            <td class="py-4 text-center">
+                <div class="flex items-center justify-center">
+                    ${medal}
+                    <span class="font-bold ${medal ? 'text-white text-sm' : 'text-gray-700'}">${item.rank}</span>
+                </div>
+            </td>
+            <td class="py-4">
+                <div class="font-medium">${item.menu_name}</div>
+                <div class="text-xs text-gray-500">${item.description}</div>
+            </td>
+            <td class="py-4">
+                <span class="px-2 py-1 text-xs rounded-full ${getCategoryColor(item.category)}">
+                    ${item.category}
+                </span>
+            </td>
+            <td class="py-4 text-right font-semibold">${item.actual_sales.toLocaleString('id-ID')}</td>
+            <td class="py-4 text-center">
+                <div class="flex items-center justify-center gap-1 ${trendColor}">
+                    ${trendIcon}
+                    <span class="text-xs font-medium">${item.trend_percentage > 0 ? '+' : ''}${item.trend_percentage.toFixed(1)}%</span>
+                </div>
+            </td>
+            <td class="py-4 text-center">
+                <button data-rank="${item.rank}" 
+                        class="detail-button px-3 py-1 text-xs bg-[#3b6b0d] text-white rounded-lg hover:bg-[#2d550a] transition-colors flex items-center gap-1">
+                    <i data-lucide="bar-chart-3" class="w-3 h-3"></i>
+                    Detail
+                </button>
+            </td>
+        `;
             tableBody.appendChild(row);
+
+            const detailButton = row.querySelector('.detail-button');
+            if (detailButton) {
+                detailButton.addEventListener('click', function() {
+                    showMenuDetail(item);
+                });
+            }
         });
 
         updateAiRecommendations(rankings);
@@ -413,8 +545,6 @@
 
         const topMenu = rankings[0];
         const secondMenu = rankings[1];
-        const thirdMenu = rankings[2];
-        
         const growingMenus = rankings.filter(m => m.trend === 'up' && m.trend_percentage > 5);
         const topCategories = [...new Set(rankings.slice(0, 3).map(m => m.category))];
         
@@ -588,23 +718,6 @@
         csv += `Total Transaksi:,${predictionData.summary.total_orders}\n`;
         
         return csv;
-    }
-
-    function viewMenuDetails(menuName) {
-        if (!predictionData || !predictionData.menu_rankings) return;
-        
-        const menu = predictionData.menu_rankings.find(m => m.menu_name === menuName);
-        if (menu) {
-            showAlert('success', 
-                `📈 ${menu.menu_name}<br>
-                Kategori: ${menu.category}<br>
-                Terjual: ${menu.actual_sales} unit<br>
-                Prediksi: ${menu.predicted_sales} unit<br>
-                Tren: ${menu.trend} (${menu.trend_percentage > 0 ? '+' : ''}${menu.trend_percentage}%)<br>
-                Harga: Rp ${(menu.price || 0).toLocaleString('id-ID')}<br>
-                Pendapatan: Rp ${(menu.total_revenue || 0).toLocaleString('id-ID')}`
-            );
-        }
     }
 
     function showAlert(type, message) {
