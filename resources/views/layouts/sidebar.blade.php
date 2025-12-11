@@ -620,111 +620,286 @@
         }
 
     // Load outlets function
-    async function loadOutletsFromAPI() {
-        const outletListContainer = document.getElementById('outletListContainer');
-        const outletNameDisplay = document.querySelector('#outletDropdownButton span');
-        const outletDropdownButton = document.getElementById('outletDropdownButton');
-        const outletDropdown = document.getElementById('outletDropdown');
-        const outletDropdownArrow = document.getElementById('outletDropdownArrow');
+async function loadOutletsFromAPI() {
+    const outletListContainer = document.getElementById('outletListContainer');
+    const outletNameDisplay = document.querySelector('#outletDropdownButton span');
+    const outletDropdownButton = document.getElementById('outletDropdownButton');
+    const outletDropdown = document.getElementById('outletDropdown');
+    const outletDropdownArrow = document.getElementById('outletDropdownArrow');
 
-        try {
-            const response = await fetch('/api/outlets', {
-                headers: {
-                    'Authorization': `Bearer ${localStorage.getItem('token')}`,
-                    'Accept': 'application/json'
-                }
-            });
-
-            const result = await response.json();
-
-            if (!result.success) throw new Error('Gagal memuat outlet');
-
-            // Clear existing list
-            outletListContainer.innerHTML = '';
-
-            // Cek apakah ada outlet yang aktif
-            const hasActiveOutlet = result.data.some(outlet => outlet.is_active);
-            const userRole = "{{ auth()->user()->role }}"; // Ambil role user dari Laravel
-
-            if (!hasActiveOutlet) {
-                outletListContainer.innerHTML = `
-                    <li class="no-outlet-message">
-                        Tidak ada outlet aktif. Silakan aktifkan outlet terlebih dahulu.
-                    </li>
-                `;
-                if (outletNameDisplay) {
-                    outletNameDisplay.textContent = 'Tidak Ada Outlet Aktif';
-                }
-                return;
-            }
-
-            // Jika role supervisor, langsung pilih outlet pertama yang aktif
-            if (userRole === 'supervisor') {
-                const activeOutlets = result.data.filter(o => o.is_active);
-                if (activeOutlets.length > 0) {
-                    const defaultOutlet = activeOutlets[0];
-                    if (outletNameDisplay) {
-                        outletNameDisplay.textContent = defaultOutlet.name;
+    try {
+        // Ambil user data dari Laravel
+        const userRole = "{{ auth()->user()->role }}";
+        const userOutletId = "{{ auth()->user()->outlet_id }}"; // Asumsi user memiliki outlet_id
+        
+        // Jika user adalah admin dan memiliki outlet_id, langsung pilih outlet tersebut
+        if (userRole === 'admin' && userOutletId) {
+            // Fetch detail outlet untuk admin
+            try {
+                const response = await fetch(`/api/outlets/${userOutletId}`, {
+                    headers: {
+                        'Authorization': `Bearer ${localStorage.getItem('token')}`,
+                        'Accept': 'application/json'
                     }
-                    localStorage.setItem('selectedOutletId', defaultOutlet.id);
+                });
+
+                const result = await response.json();
+
+                if (result.success) {
+                    // Tampilkan hanya outlet admin
+                    if (outletNameDisplay) {
+                        outletNameDisplay.textContent = result.data.name;
+                    }
                     
-                    // Nonaktifkan dropdown untuk supervisor
+                    // Simpan outlet yang dipilih
+                    localStorage.setItem('selectedOutletId', result.data.id);
+                    localStorage.setItem('selectedOutletName', result.data.name);
+                    
+                    // Nonaktifkan dropdown untuk admin
                     if (outletDropdownButton) {
                         outletDropdownButton.style.pointerEvents = 'none';
                         outletDropdownButton.style.cursor = 'default';
+                        outletDropdownButton.classList.add('opacity-75');
+                        outletDropdownButton.title = 'Outlet Anda: ' + result.data.name;
                     }
+                    
                     if (outletDropdownArrow) {
                         outletDropdownArrow.style.display = 'none';
                     }
-                }
-                return; // Keluar dari fungsi setelah memilih outlet untuk supervisor
-            }
-
-            // Untuk role selain supervisor, tampilkan dropdown seperti biasa
-            result.data.forEach(outlet => {
-                // Hanya tampilkan outlet yang aktif
-                if (outlet.is_active) {
-                    const li = document.createElement('li');
-                    li.className = 'px-4 py-2 hover:bg-orange-50 cursor-pointer text-sm flex items-center gap-2';
-                    li.innerHTML = `<i data-lucide="store" class="w-4 h-4 text-orange-500"></i> <span>${outlet.name}</span>`;
                     
-                    li.addEventListener('click', () => {
-                        outletNameDisplay.textContent = outlet.name;
-                        outletDropdown.classList.add('hidden');
-                        outletDropdownArrow.classList.remove('rotate-180');
-                        localStorage.setItem('selectedOutletId', outlet.id);
-                    });
-
-                    outletListContainer.appendChild(li);
+                    // Kosongkan dropdown list karena admin hanya punya 1 outlet
+                    outletListContainer.innerHTML = `
+                        <li class="px-4 py-2 text-sm text-gray-600">
+                            <div class="flex items-center gap-2">
+                                <i data-lucide="store" class="w-4 h-4 text-green-500"></i>
+                                <span>${result.data.name}</span>
+                            </div>
+                        </li>
+                        <li class="px-4 py-2 text-xs text-gray-500 border-t">
+                            Hanya dapat mengakses outlet ini
+                        </li>
+                    `;
+                    
+                    // Re-initialize Lucide icons
+                    lucide.createIcons();
+                    return; // Keluar dari fungsi
                 }
-            });
+            } catch (err) {
+                console.error('Failed to load admin outlet:', err);
+            }
+        }
 
-            // Re-initialize Lucide icons
-            lucide.createIcons();
-            
-            // Set outlet aktif sebagai default
-            const savedOutletId = localStorage.getItem('selectedOutletId');
+        // Untuk non-admin, load semua outlet seperti biasa
+        const response = await fetch('/api/outlets', {
+            headers: {
+                'Authorization': `Bearer ${localStorage.getItem('token')}`,
+                'Accept': 'application/json'
+            }
+        });
+
+        const result = await response.json();
+
+        if (!result.success) throw new Error('Gagal memuat outlet');
+
+        // Clear existing list
+        outletListContainer.innerHTML = '';
+
+        // Cek apakah ada outlet yang aktif
+        const hasActiveOutlet = result.data.some(outlet => outlet.is_active);
+
+        if (!hasActiveOutlet) {
+            outletListContainer.innerHTML = `
+                <li class="no-outlet-message px-4 py-2 text-sm text-gray-500">
+                    Tidak ada outlet aktif. Silakan aktifkan outlet terlebih dahulu.
+                </li>
+            `;
+            if (outletNameDisplay) {
+                outletNameDisplay.textContent = 'Tidak Ada Outlet Aktif';
+            }
+            localStorage.removeItem('selectedOutletId');
+            return;
+        }
+
+        // Untuk role supervisor, langsung pilih outlet pertama yang aktif
+        if (userRole === 'supervisor') {
             const activeOutlets = result.data.filter(o => o.is_active);
             if (activeOutlets.length > 0) {
-                const defaultOutlet = activeOutlets.find(o => o.id.toString() === savedOutletId) || activeOutlets[0];
+                const defaultOutlet = activeOutlets[0];
                 if (outletNameDisplay) {
                     outletNameDisplay.textContent = defaultOutlet.name;
                 }
+                localStorage.setItem('selectedOutletId', defaultOutlet.id);
+                
+                // Nonaktifkan dropdown untuk supervisor
+                if (outletDropdownButton) {
+                    outletDropdownButton.style.pointerEvents = 'none';
+                    outletDropdownButton.style.cursor = 'default';
+                }
+                if (outletDropdownArrow) {
+                    outletDropdownArrow.style.display = 'none';
+                }
             }
-            
-        } catch (err) {
-            console.error('Failed to load outlets:', err);
-            outletListContainer.innerHTML = '<li class="px-4 py-2 text-sm text-red-500">Gagal memuat outlet</li>';
+            return;
+        }
+
+        // Untuk superadmin dan role lainnya, tampilkan dropdown seperti biasa
+        result.data.forEach(outlet => {
+            // Hanya tampilkan outlet yang aktif
+            if (outlet.is_active) {
+                const li = document.createElement('li');
+                li.className = 'px-4 py-2 hover:bg-green-50 cursor-pointer text-sm flex items-center gap-2';
+                li.innerHTML = `<i data-lucide="store" class="w-4 h-4 text-green-500"></i> <span>${outlet.name}</span>`;
+                
+                li.addEventListener('click', () => {
+                    outletNameDisplay.textContent = outlet.name;
+                    outletDropdown.classList.add('hidden');
+                    outletDropdownArrow.classList.remove('rotate-180');
+                    localStorage.setItem('selectedOutletId', outlet.id);
+                    localStorage.setItem('selectedOutletName', outlet.name);
+                    
+                    // Refresh halaman untuk menerapkan filter outlet
+                    window.location.reload();
+                });
+
+                outletListContainer.appendChild(li);
+            }
+        });
+
+        // Re-initialize Lucide icons
+        lucide.createIcons();
+        
+        // Set outlet aktif sebagai default
+        const savedOutletId = localStorage.getItem('selectedOutletId');
+        const activeOutlets = result.data.filter(o => o.is_active);
+        if (activeOutlets.length > 0) {
+            const defaultOutlet = activeOutlets.find(o => o.id.toString() === savedOutletId) || activeOutlets[0];
             if (outletNameDisplay) {
-                outletNameDisplay.textContent = 'Pilih Outlet';
+                outletNameDisplay.textContent = defaultOutlet.name;
+                localStorage.setItem('selectedOutletId', defaultOutlet.id);
+                localStorage.setItem('selectedOutletName', defaultOutlet.name);
             }
         }
+        
+    } catch (err) {
+        console.error('Failed to load outlets:', err);
+        outletListContainer.innerHTML = '<li class="px-4 py-2 text-sm text-red-500">Gagal memuat outlet</li>';
+        if (outletNameDisplay) {
+            outletNameDisplay.textContent = 'Pilih Outlet';
+        }
     }
+}
 
         // Initialize active menu and load outlets
         setActiveMenu();
         loadOutletsFromAPI();
     });
+
+    function ensureOutletFilter() {
+    const userRole = "{{ auth()->user()->role }}";
+    
+    // Override fetch untuk menambahkan outlet_id ke request
+    const originalFetch = window.fetch;
+    
+    window.fetch = async function(...args) {
+        const [url, options = {}] = args;
+        
+        // Hanya untuk endpoint API tertentu dan jika user adalah admin
+        if (typeof url === 'string' && url.includes('/api/') && userRole === 'admin') {
+            const userOutletId = "{{ auth()->user()->outlet_id }}";
+            
+            if (userOutletId) {
+                // Untuk GET request, tambahkan sebagai query parameter
+                if (options.method === 'GET' || !options.method) {
+                    const separator = url.includes('?') ? '&' : '?';
+                    const newUrl = `${url}${separator}outlet_id=${userOutletId}`;
+                    args[0] = newUrl;
+                }
+                // Untuk POST/PUT/PATCH, tambahkan ke body
+                else if (options.method === 'POST' || options.method === 'PUT' || options.method === 'PATCH') {
+                    if (options.body) {
+                        try {
+                            const bodyObj = JSON.parse(options.body);
+                            bodyObj.outlet_id = userOutletId;
+                            options.body = JSON.stringify(bodyObj);
+                        } catch (e) {
+                            // Jika body bukan JSON, kita skip
+                            console.warn('Cannot parse request body:', e);
+                        }
+                    } else {
+                        options.body = JSON.stringify({ outlet_id: userOutletId });
+                    }
+                }
+            }
+        }
+        
+        return originalFetch.apply(this, args);
+    };
+}
+
+document.addEventListener('DOMContentLoaded', function() {
+    ensureOutletFilter();
+    
+    // Tambahkan event listener untuk form submissions
+    document.querySelectorAll('form').forEach(form => {
+        form.addEventListener('submit', function(e) {
+            const userRole = "{{ auth()->user()->role }}";
+            const userOutletId = "{{ auth()->user()->outlet_id }}";
+            
+            if (userRole === 'admin' && userOutletId) {
+                // Tambahkan hidden input untuk outlet_id
+                let outletInput = form.querySelector('input[name="outlet_id"]');
+                
+                if (!outletInput) {
+                    outletInput = document.createElement('input');
+                    outletInput.type = 'hidden';
+                    outletInput.name = 'outlet_id';
+                    outletInput.value = userOutletId;
+                    form.appendChild(outletInput);
+                } else {
+                    outletInput.value = userOutletId;
+                }
+            }
+        });
+    });
+    
+    // Tambahkan notifikasi untuk admin
+    function showAdminOutletNotification() {
+        const userRole = "{{ auth()->user()->role }}";
+        const userOutletName = localStorage.getItem('selectedOutletName');
+        
+        if (userRole === 'admin' && userOutletName) {
+            // Cek apakah notifikasi sudah ada
+            if (!document.getElementById('adminOutletNotification')) {
+                const notification = document.createElement('div');
+                notification.id = 'adminOutletNotification';
+                notification.className = 'fixed bottom-4 right-4 bg-blue-100 border-l-4 border-blue-500 text-blue-700 p-3 rounded shadow-lg z-50 max-w-sm';
+                notification.innerHTML = `
+                    <div class="flex items-start">
+                        <i data-lucide="info" class="w-5 h-5 mr-2 mt-0.5 flex-shrink-0"></i>
+                        <div>
+                            <p class="font-medium">Outlet Terbatas</p>
+                            <p class="text-sm">Anda hanya dapat mengakses outlet: <strong>${userOutletName}</strong></p>
+                        </div>
+                    </div>
+                `;
+                document.body.appendChild(notification);
+                
+                // Hilangkan notifikasi setelah 10 detik
+                setTimeout(() => {
+                    if (notification.parentNode) {
+                        notification.remove();
+                    }
+                }, 10000);
+                
+                lucide.createIcons();
+            }
+        }
+    }
+    
+    // Tampilkan notifikasi setelah beberapa detik
+    setTimeout(showAdminOutletNotification, 1000);
+});
+
 
     function updateSidebarVisibility() {
         const hasActiveOutlet = localStorage.getItem('hasActiveOutlet') === 'true';
