@@ -182,8 +182,8 @@ Route::middleware('auth:sanctum')->group(function () {
         });
 
         Route::prefix('menu-analysis')->group(function () {
-            Route::get('/basket-menus', [MenuAnalysisController::class, 'getMarketBasketAnalysis']);
-            Route::get('/favorite-menus', [MenuAnalysisController::class, 'getFavoriteMenus']);
+            Route::get('/basket-menus', [MenuAnalysisController::class, 'purchasePattern']);
+            Route::get('/favorite-menus', [MenuAnalysisController::class, 'favoriteMenu']);
             Route::get('/dashboard', [MenuAnalysisController::class, 'getDashboardSummary']);
             Route::post('/clear-cache', [MenuAnalysisController::class, 'clearCache']);
         });
