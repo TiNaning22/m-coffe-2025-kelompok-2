@@ -34,20 +34,96 @@
     </div>
 </div>
 
-<!-- Card: Outlet Info -->
+<!-- Date Range Selector -->
 <div class="bg-white rounded-md p-4 shadow-md mb-4">
-    <div class="flex items-start gap-2">
-        <i data-lucide="store" class="w-5 h-5 text-gray-600 mt-1"></i>
-        <div>
-            <h4 class="text-lg font-semibold text-gray-800">Menampilkan laporan untuk: MCoffee - Pusat</h4>
-            <p class="text-sm text-gray-600">Data yang ditampilkan adalah khusus untuk outlet MCoffee - Pusat.</p>
+    <div class="flex flex-col md:flex-row md:items-center gap-4">
+        <div class="flex items-start gap-3">
+            <div class="bg-green-100 p-2 rounded-lg">
+                <i data-lucide="calendar" class="w-6 h-6 text-green-600"></i>
+            </div>
+            <div>
+                <h4 class="text-lg font-semibold text-gray-800 mb-1">Pilih Periode Analisis</h4>
+                <p class="text-sm text-gray-600">Pilih rentang tanggal untuk analisis prediksi</p>
+            </div>
+        </div>
+        
+        <div class="flex-1 flex flex-col sm:flex-row gap-3">
+            <div class="flex-1">
+                <label class="block text-sm font-medium text-gray-700 mb-1">Tanggal Mulai</label>
+                <div class="relative">
+                    <input type="date" id="startDate" class="w-full px-4 py-2 border rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-[#3b6b0d]">
+                    <span class="absolute inset-y-0 right-0 pr-3 flex items-center pointer-events-none">
+                        <i data-lucide="calendar" class="w-4 h-4 text-gray-400"></i>
+                    </span>
+                </div>
+            </div>
+            
+            <div class="flex-1">
+                <label class="block text-sm font-medium text-gray-700 mb-1">Tanggal Akhir</label>
+                <div class="relative">
+                    <input type="date" id="endDate" class="w-full px-4 py-2 border rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-[#3b6b0d]">
+                    <span class="absolute inset-y-0 right-0 pr-3 flex items-center pointer-events-none">
+                        <i data-lucide="calendar" class="w-4 h-4 text-gray-400"></i>
+                    </span>
+                </div>
+            </div>
+            
+            <div class="flex items-end">
+                <button onclick="fetchDataWithDates()" class="px-4 py-2 bg-[#3b6b0d] text-white rounded-lg hover:bg-[#2d550a] flex items-center gap-2">
+                    <i data-lucide="filter" class="w-4 h-4"></i>
+                    Terapkan
+                </button>
+            </div>
         </div>
     </div>
 </div>
 
-<!-- Insights Cards -->
-<div id="insightsContainer" class="grid grid-cols-1 md:grid-cols-2 gap-4 mb-6">
-    <!-- Insights will be loaded here -->
+<!-- Product Info Card -->
+<div id="productInfoCard" class="bg-white rounded-md p-4 shadow-md mb-4 hidden">
+    <!-- Product info will be loaded here -->
+</div>
+
+<!-- Summary Statistics -->
+<div class="grid grid-cols-1 md:grid-cols-4 gap-4 mb-6">
+    <div class="bg-white rounded-lg shadow p-4">
+        <div class="flex items-center justify-between">
+            <div>
+                <p class="text-sm text-gray-600">Produk</p>
+                <p id="productName" class="text-lg font-bold text-gray-800">-</p>
+            </div>
+            <i data-lucide="package" class="w-8 h-8 text-green-600"></i>
+        </div>
+    </div>
+    
+    <div class="bg-white rounded-lg shadow p-4">
+        <div class="flex items-center justify-between">
+            <div>
+                <p class="text-sm text-gray-600">Rata-rata Harian</p>
+                <p id="meanDailySales" class="text-lg font-bold text-gray-800">-</p>
+            </div>
+            <i data-lucide="trending-up" class="w-8 h-8 text-blue-600"></i>
+        </div>
+    </div>
+    
+    <div class="bg-white rounded-lg shadow p-4">
+        <div class="flex items-center justify-between">
+            <div>
+                <p class="text-sm text-gray-600">Maksimal Harian</p>
+                <p id="maxDailySales" class="text-lg font-bold text-gray-800">-</p>
+            </div>
+            <i data-lucide="arrow-up" class="w-8 h-8 text-red-600"></i>
+        </div>
+    </div>
+    
+    <div class="bg-white rounded-lg shadow p-4">
+        <div class="flex items-center justify-between">
+            <div>
+                <p class="text-sm text-gray-600">Total Hari Data</p>
+                <p id="totalDays" class="text-lg font-bold text-gray-800">-</p>
+            </div>
+            <i data-lucide="calendar" class="w-8 h-8 text-orange-600"></i>
+        </div>
+    </div>
 </div>
 
 <!-- Main Content -->
@@ -55,79 +131,194 @@
     <!-- Header + Filter -->
     <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4 mb-6">
         <div class="flex-1">
-            <h2 class="text-2xl font-bold text-gray-800 mb-2">📊 Grafik Prediksi Tren Penjualan</h2>
-            <p class="text-sm text-gray-600">Berdasarkan analisis data penjualan historis</p>
+            <h2 class="text-2xl font-bold text-gray-800 mb-2">📊 Grafik Prediksi Kuantitas Penjualan</h2>
+            <p class="text-sm text-gray-600" id="chartSubtitle">Pilih periode tanggal untuk melihat prediksi</p>
         </div>
         
-        <!-- Filter Controls -->
-        <div class="flex flex-col sm:flex-row gap-3">
-            <!-- Time Range Filter -->
-            <div class="relative">
-                <select id="timeRange" onchange="changePeriod()" class="pl-10 pr-8 py-2 border rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-[#3b6b0d] appearance-none bg-white">
-                    <option value="daily">Harian</option>
-                    <option value="weekly">Mingguan</option>
-                    <option value="monthly" selected>Bulanan</option>
-                </select>
-                <span class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
-                    <i data-lucide="calendar" class="w-4 h-4 text-gray-400"></i>
-                </span>
-            </div>
+        <!-- Model Info -->
+        <div class="flex items-center gap-2 bg-gray-100 text-gray-700 px-4 py-2 rounded-lg border">
+            <i data-lucide="brain" class="w-5 h-5 text-[#3b6b0d]"></i>
+            <span id="modelMethod" class="text-sm font-medium">-</span>
+            <div class="w-2 h-2 bg-green-400 rounded-full animate-pulse"></div>
         </div>
     </div>
 
     <!-- Chart Container -->
     <div class="h-96 bg-gray-50 rounded-lg p-4 mb-6">
-        <canvas id="salesTrendChart"></canvas>
+        <canvas id="forecastChart"></canvas>
+        <div id="chartNoData" class="hidden h-full flex flex-col items-center justify-center">
+            <i data-lucide="bar-chart-3" class="w-12 h-12 text-gray-400 mb-3"></i>
+            <p class="text-gray-500 text-center">Pilih periode tanggal untuk melihat grafik prediksi</p>
+        </div>
     </div>
 
-    <!-- Prediction Table -->
-    <div class="overflow-x-auto">
+    <!-- Forecast Table -->
+    <div class="overflow-x-auto rounded-lg border border-gray-200">
         <table class="w-full text-sm">
-            <thead class="text-left text-gray-700 border-b-2">
+            <thead class="text-left text-gray-700 bg-gray-50">
                 <tr>
-                    <th class="py-3 font-bold">Periode</th>
-                    <th class="py-3 font-bold text-right">Prediksi Pendapatan</th>
-                    <th class="py-3 font-bold text-right">Prediksi Transaksi</th>
-                    <th class="py-3 font-bold text-right">Confidence Score</th>
-                    <th class="py-3 font-bold text-center">Tren</th>
+                    <th class="py-3 px-4 font-bold border-b">Tanggal</th>
+                    <th class="py-3 px-4 font-bold border-b text-center">Prediksi Kuantitas</th>
+                    <th class="py-3 px-4 font-bold border-b text-center">Interval Keyakinan (Bawah)</th>
+                    <th class="py-3 px-4 font-bold border-b text-center">Interval Keyakinan (Atas)</th>
+                    <th class="py-3 px-4 font-bold border-b text-center">Rentang</th>
+                    <th class="py-3 px-4 font-bold border-b text-center">Aksi</th>
                 </tr>
             </thead>
-            <tbody id="predictionTableBody" class="text-gray-700 divide-y">
-                <!-- Table rows will be loaded here -->
+            <tbody id="forecastTableBody" class="text-gray-700 divide-y divide-gray-200">
+                <tr id="loadingRow">
+                    <td colspan="6" class="py-8 text-center text-gray-500">
+                        <div class="flex flex-col items-center gap-2">
+                            <div class="animate-spin rounded-full h-8 w-8 border-b-2 border-green-600"></div>
+                            <span>Pilih periode tanggal terlebih dahulu</span>
+                        </div>
+                    </td>
+                </tr>
             </tbody>
         </table>
     </div>
 </div>
 
-<!-- Historical Data Chart -->
+<!-- Model Information -->
 <div class="bg-white rounded-lg shadow-lg p-6 mb-6">
-    <h3 class="text-lg font-bold text-gray-800 mb-4">📈 Data Historis Penjualan</h3>
-    <div class="h-96 bg-gray-50 rounded-lg p-4">
-        <canvas id="historicalChart"></canvas>
+    <h3 class="text-lg font-bold text-gray-800 mb-4">ℹ️ Informasi Model Prediksi</h3>
+    
+    <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+        <div class="bg-blue-50 border border-blue-200 rounded-lg p-4">
+            <div class="flex items-center gap-2 mb-2">
+                <i data-lucide="cpu" class="w-5 h-5 text-blue-600"></i>
+                <h4 class="font-semibold text-blue-800">Metode</h4>
+            </div>
+            <p id="modelMethodDetail" class="text-sm text-blue-700">-</p>
+        </div>
+        
+        <div class="bg-green-50 border border-green-200 rounded-lg p-4">
+            <div class="flex items-center gap-2 mb-2">
+                <i data-lucide="bar-chart-3" class="w-5 h-5 text-green-600"></i>
+                <h4 class="font-semibold text-green-800">AIC Score</h4>
+            </div>
+            <p id="aicScore" class="text-sm text-green-700">-</p>
+        </div>
+        
+        <div class="bg-purple-50 border border-purple-200 rounded-lg p-4">
+            <div class="flex items-center gap-2 mb-2">
+                <i data-lucide="activity" class="w-5 h-5 text-purple-600"></i>
+                <h4 class="font-semibold text-purple-800">BIC Score</h4>
+            </div>
+            <p id="bicScore" class="text-sm text-purple-700">-</p>
+        </div>
     </div>
 </div>
 
-<!-- Today's Prediction -->
-<div id="todayPrediction" class="bg-white rounded-lg shadow-lg p-6 mb-6">
-    <!-- Today's prediction will be loaded here -->
+<!-- Insights & Recommendations -->
+<div class="bg-white rounded-lg shadow-lg p-6 mb-6">
+    <h3 class="text-lg font-bold text-gray-800 mb-4">💡 Insights & Rekomendasi</h3>
+    
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+        <div class="bg-green-50 border border-green-200 rounded-xl p-5">
+            <h4 class="font-bold text-lg text-green-800 mb-3 flex items-center gap-2">
+                <i data-lucide="lightbulb" class="w-5 h-5"></i>
+                Analisis Prediksi
+            </h4>
+            <div class="space-y-3" id="predictionInsights">
+                <div class="text-center py-4 text-gray-500">
+                    <i data-lucide="calendar" class="w-8 h-8 text-gray-400 mx-auto mb-2"></i>
+                    <p class="text-sm font-medium">Pilih periode tanggal terlebih dahulu</p>
+                </div>
+            </div>
+        </div>
+        
+        <div class="bg-blue-50 border border-blue-200 rounded-xl p-5">
+            <h4 class="font-bold text-lg text-blue-800 mb-3 flex items-center gap-2">
+                <i data-lucide="package" class="w-5 h-5"></i>
+                Rekomendasi Stok
+            </h4>
+            <div class="space-y-3" id="stockRecommendations">
+                <div class="text-center py-4 text-gray-500">
+                    <i data-lucide="calendar" class="w-8 h-8 text-gray-400 mx-auto mb-2"></i>
+                    <p class="text-sm font-medium">Pilih periode tanggal terlebih dahulu</p>
+                </div>
+            </div>
+        </div>
+    </div>
 </div>
 
 <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
 <script>
     let forecastData = null;
-    let salesTrendChart = null;
-    let historicalChart = null;
-    let currentPeriod = 'monthly';
+    let forecastChart = null;
+    let currentOutletId = 1;
 
     // Initialize on page load
     document.addEventListener('DOMContentLoaded', function() {
-        loadForecastData();
+        // Initialize Lucide icons
+        if (window.lucide) {
+            lucide.createIcons();
+        }
+        
+        // Set default dates (last 30 days)
+        const endDate = new Date();
+        const startDate = new Date();
+        startDate.setDate(startDate.getDate() - 30);
+        
+        document.getElementById('startDate').value = formatDateForInput(startDate);
+        document.getElementById('endDate').value = formatDateForInput(endDate);
+        
+        setupEventListeners();
     });
 
-    // Load forecast data from API
-    async function loadForecastData() {
-        showLoading(true);
+    // Format date for input field (YYYY-MM-DD)
+    function formatDateForInput(date) {
+        const year = date.getFullYear();
+        const month = String(date.getMonth() + 1).padStart(2, '0');
+        const day = String(date.getDate()).padStart(2, '0');
+        return `${year}-${month}-${day}`;
+    }
+
+    // Format date for display
+    function formatDateDisplay(dateString) {
+        if (!dateString) return '-';
+        try {
+            const date = new Date(dateString);
+            return date.toLocaleDateString('id-ID', {
+                day: '2-digit',
+                month: 'short',
+                year: 'numeric'
+            });
+        } catch (e) {
+            return dateString;
+        }
+    }
+
+    // Fetch data with selected dates
+    async function fetchDataWithDates() {
+        const startDate = document.getElementById('startDate').value;
+        const endDate = document.getElementById('endDate').value;
         
+        if (!startDate || !endDate) {
+            showAlert('error', 'Harap pilih tanggal mulai dan tanggal akhir');
+            return;
+        }
+        
+        if (new Date(startDate) > new Date(endDate)) {
+            showAlert('error', 'Tanggal mulai tidak boleh lebih besar dari tanggal akhir');
+            return;
+        }
+        
+        showLoading(true);
+        showAlert('info', 'Memuat data prediksi tren penjualan...');
+        
+        try {
+            await loadForecastData(startDate, endDate);
+        } catch (error) {
+            console.error('Gagal memuat data:', error);
+            showAlert('error', 'Gagal memuat data prediksi');
+            showLoading(false);
+        }
+    }
+
+    // Load forecast data from API
+    async function loadForecastData(startDate, endDate) {
         try {
             const token = localStorage.getItem('token');
             if (!token) {
@@ -136,7 +327,10 @@
                 return;
             }
 
-            const response = await fetch('http://127.0.0.1:8000/api/forecasts/dashboard', {
+            // Build URL with parameters
+            const url = `/api/menu-analysis/forecast?outlet_id=${currentOutletId}&start_date=${startDate}&end_date=${endDate}`;
+            
+            const response = await fetch(url, {
                 method: 'GET',
                 headers: {
                     'Authorization': `Bearer ${token}`,
@@ -153,17 +347,15 @@
             }
 
             if (!response.ok) {
-                throw new Error(`HTTP error! status: ${response.status}`);
+                const errorData = await response.json();
+                throw new Error(errorData.message || `HTTP error! status: ${response.status}`);
             }
 
             const result = await response.json();
             
             if (result.success) {
-                forecastData = result.data;
-                renderInsights();
-                renderTodayPrediction();
-                renderCharts();
-                renderPredictionTable();
+                forecastData = result;
+                updateUI();
                 showAlert('success', '✅ Data prediksi berhasil dimuat!');
             } else {
                 throw new Error(result.message || 'Gagal memuat data');
@@ -171,140 +363,177 @@
         } catch (error) {
             console.error('Error loading forecast data:', error);
             showAlert('error', 'Gagal memuat data prediksi: ' + error.message);
+            showEmptyStates();
         } finally {
             showLoading(false);
         }
     }
 
-    // Render insights cards
-    function renderInsights() {
-        const container = document.getElementById('insightsContainer');
-        if (!forecastData.insights || forecastData.insights.length === 0) {
-            container.innerHTML = '';
+    // Update UI with forecast data
+    function updateUI() {
+        if (!forecastData) {
+            showEmptyStates();
             return;
         }
 
-        container.innerHTML = forecastData.insights.map(insight => {
-            const bgColor = insight.type === 'positive' ? 'bg-green-50' : 
-                           insight.type === 'negative' ? 'bg-red-50' : 'bg-blue-50';
-            const textColor = insight.type === 'positive' ? 'text-green-700' : 
-                             insight.type === 'negative' ? 'text-red-700' : 'text-blue-700';
-            const icon = insight.type === 'positive' ? 'trending-up' : 
-                        insight.type === 'negative' ? 'trending-down' : 'info';
+        // Update product info
+        updateProductInfo();
+        
+        // Update statistics
+        updateStatistics();
+        
+        // Update model info
+        updateModelInfo();
+        
+        // Render forecast chart
+        renderForecastChart();
+        
+        // Render forecast table
+        renderForecastTable();
+        
+        // Render insights
+        renderInsights();
+    }
+
+    // Update product info
+    function updateProductInfo() {
+        const productInfo = forecastData.product_info;
+        
+        if (productInfo && productInfo.product_name) {
+            document.getElementById('productName').textContent = productInfo.product_name;
             
-            return `
-                <div class="${bgColor} rounded-lg p-4 shadow">
-                    <div class="flex items-start gap-3">
-                        <i data-lucide="${icon}" class="w-5 h-5 ${textColor} mt-1"></i>
-                        <p class="${textColor} text-sm font-medium">${insight.message}</p>
+            const unit = productInfo.unit || 'unit';
+            const productId = productInfo.product_id || 'N/A';
+            
+            const productCard = document.getElementById('productInfoCard');
+            productCard.innerHTML = `
+                <div class="flex items-start gap-3">
+                    <div class="bg-green-100 p-2 rounded-lg">
+                        <i data-lucide="package" class="w-6 h-6 text-green-600"></i>
+                    </div>
+                    <div class="flex-1">
+                        <h4 class="text-lg font-semibold text-gray-800 mb-1">${productInfo.product_name}</h4>
+                        <div class="flex flex-col md:flex-row md:items-center gap-2 md:gap-6 text-sm text-gray-600">
+                            <div class="flex items-center gap-2">
+                                <i data-lucide="hash" class="w-4 h-4"></i>
+                                <span>ID: ${productId}</span>
+                            </div>
+                            <div class="flex items-center gap-2">
+                                <i data-lucide="ruler" class="w-4 h-4"></i>
+                                <span>Unit: ${unit}</span>
+                            </div>
+                            <div class="flex items-center gap-2">
+                                <i data-lucide="calendar" class="w-4 h-4"></i>
+                                <span>Periode Prediksi: ${forecastData.forecast_period} hari</span>
+                            </div>
+                        </div>
                     </div>
                 </div>
             `;
-        }).join('');
-
-        // Re-initialize lucide icons
-        if (typeof lucide !== 'undefined') {
-            lucide.createIcons();
+            productCard.classList.remove('hidden');
         }
     }
 
-    // Render today's prediction
-    function renderTodayPrediction() {
-        const container = document.getElementById('todayPrediction');
-        const today = forecastData.today;
+    // Update statistics
+    function updateStatistics() {
+        const stats = forecastData.historical_stats;
         
-        if (!today || !today.predicted) {
-            container.innerHTML = '<p class="text-gray-500">Data prediksi hari ini tidak tersedia.</p>';
+        if (stats) {
+            document.getElementById('meanDailySales').textContent = 
+                `${stats.mean_daily_sales.toFixed(2)} unit`;
+            document.getElementById('maxDailySales').textContent = 
+                `${stats.max_daily_sales} unit`;
+            document.getElementById('totalDays').textContent = 
+                `${stats.total_days} hari`;
+        }
+        
+        // Update chart subtitle
+        const startDate = document.getElementById('startDate').value;
+        const endDate = document.getElementById('endDate').value;
+        document.getElementById('chartSubtitle').textContent = 
+            `Prediksi kuantitas penjualan untuk ${formatDateDisplay(startDate)} hingga ${formatDateDisplay(endDate)}`;
+    }
+
+    // Update model information
+    function updateModelInfo() {
+        const modelInfo = forecastData.model_info;
+        
+        if (modelInfo) {
+            document.getElementById('modelMethod').textContent = modelInfo.method;
+            document.getElementById('modelMethodDetail').textContent = 
+                `Menggunakan metode ${modelInfo.method} untuk prediksi time series`;
+            document.getElementById('aicScore').textContent = 
+                `AIC: ${modelInfo.aic.toFixed(1)} (semakin kecil semakin baik)`;
+            document.getElementById('bicScore').textContent = 
+                `BIC: ${modelInfo.bic.toFixed(1)} (semakin kecil semakin baik)`;
+        }
+    }
+
+    // Render forecast chart
+    function renderForecastChart() {
+        const ctx = document.getElementById('forecastChart');
+        const noDataElement = document.getElementById('chartNoData');
+        
+        if (!forecastData?.data || forecastData.data.length === 0) {
+            ctx.closest('div').classList.add('hidden');
+            noDataElement.classList.remove('hidden');
             return;
         }
 
-        const predicted = today.predicted;
-        const actual = today.actual;
-        const hasActual = actual && actual.revenue !== null;
-
-        container.innerHTML = `
-            <h3 class="text-lg font-bold text-gray-800 mb-4">📅 Prediksi Hari Ini</h3>
-            <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
-                <div class="bg-blue-50 rounded-lg p-4">
-                    <p class="text-sm text-blue-600 mb-1">Prediksi Pendapatan</p>
-                    <p class="text-2xl font-bold text-blue-700">${formatCurrency(predicted.predicted_revenue)}</p>
-                    <p class="text-xs text-blue-500 mt-1">Transaksi: ${parseFloat(predicted.predicted_transactions).toFixed(0)}</p>
-                </div>
-                <div class="bg-gray-50 rounded-lg p-4">
-                    <p class="text-sm text-gray-600 mb-1">Confidence Score</p>
-                    <p class="text-2xl font-bold text-gray-700">${(parseFloat(predicted.confidence_score) * 100).toFixed(1)}%</p>
-                    <p class="text-xs text-gray-500 mt-1">Range: ${formatCurrency(predicted.lower_bound)} - ${formatCurrency(predicted.upper_bound)}</p>
-                </div>
-                ${hasActual ? `
-                <div class="bg-green-50 rounded-lg p-4">
-                    <p class="text-sm text-green-600 mb-1">Realisasi Aktual</p>
-                    <p class="text-2xl font-bold text-green-700">${formatCurrency(actual.revenue)}</p>
-                    <p class="text-xs text-green-500 mt-1">Transaksi: ${actual.transactions}</p>
-                </div>
-                ` : `
-                <div class="bg-gray-50 rounded-lg p-4">
-                    <p class="text-sm text-gray-600 mb-1">Realisasi Aktual</p>
-                    <p class="text-2xl font-bold text-gray-700">Belum Ada Data</p>
-                    <p class="text-xs text-gray-500 mt-1">Menunggu data transaksi hari ini</p>
-                </div>
-                `}
-            </div>
-        `;
-    }
-
-    // Render charts
-    function renderCharts() {
-        renderSalesTrendChart();
-        renderHistoricalChart();
-    }
-
-    // Render sales trend chart
-    function renderSalesTrendChart() {
-        const ctx = document.getElementById('salesTrendChart').getContext('2d');
+        const forecasts = forecastData.data;
         
-        if (salesTrendChart) {
-            salesTrendChart.destroy();
+        // Destroy existing chart if exists
+        if (forecastChart) {
+            forecastChart.destroy();
         }
 
-        const forecasts = forecastData.forecasts[currentPeriod];
-        const historical = forecastData.historical;
-
+        ctx.closest('div').classList.remove('hidden');
+        noDataElement.classList.add('hidden');
+        
         // Prepare data
-        const allDates = [
-            ...historical.map(h => h.date),
-            ...forecasts.map(f => formatDate(f.forecast_date))
-        ];
-
-        const historicalData = historical.map(h => parseFloat(h.revenue));
-        const forecastDataPoints = Array(historical.length).fill(null).concat(
-            forecasts.map(f => parseFloat(f.predicted_revenue))
-        );
-
-        salesTrendChart = new Chart(ctx, {
+        const labels = forecasts.map(f => formatDateDisplay(f.date));
+        const predictedData = forecasts.map(f => parseFloat(f.predicted_quantity));
+        const lowerBound = forecasts.map(f => parseFloat(f.confidence_interval_lower));
+        const upperBound = forecasts.map(f => parseFloat(f.confidence_interval_upper));
+        
+        const chartCtx = ctx.getContext('2d');
+        forecastChart = new Chart(chartCtx, {
             type: 'line',
             data: {
-                labels: allDates,
+                labels: labels,
                 datasets: [
                     {
-                        label: 'Penjualan Historis',
-                        data: [...historicalData, ...Array(forecasts.length).fill(null)],
-                        borderColor: '#3b82f6',
-                        backgroundColor: 'rgba(59, 130, 246, 0.1)',
-                        borderWidth: 3,
-                        fill: true,
-                        tension: 0.4,
-                        pointRadius: 3
-                    },
-                    {
-                        label: 'Prediksi',
-                        data: forecastDataPoints,
+                        label: 'Prediksi Kuantitas',
+                        data: predictedData,
                         borderColor: '#10b981',
                         backgroundColor: 'rgba(16, 185, 129, 0.1)',
                         borderWidth: 3,
-                        borderDash: [5, 5],
-                        fill: true,
+                        fill: false,
                         tension: 0.4,
-                        pointRadius: 4
+                        pointRadius: 4,
+                        pointHoverRadius: 6
+                    },
+                    {
+                        label: 'Interval Keyakinan (Bawah)',
+                        data: lowerBound,
+                        borderColor: 'rgba(59, 130, 246, 0.5)',
+                        backgroundColor: 'rgba(59, 130, 246, 0.1)',
+                        borderWidth: 2,
+                        borderDash: [5, 5],
+                        fill: false,
+                        tension: 0.4,
+                        pointRadius: 2
+                    },
+                    {
+                        label: 'Interval Keyakinan (Atas)',
+                        data: upperBound,
+                        borderColor: 'rgba(239, 68, 68, 0.5)',
+                        backgroundColor: 'rgba(239, 68, 68, 0.1)',
+                        borderWidth: 2,
+                        borderDash: [5, 5],
+                        fill: false,
+                        tension: 0.4,
+                        pointRadius: 2
                     }
                 ]
             },
@@ -314,6 +543,9 @@
                 plugins: {
                     legend: {
                         position: 'top',
+                        labels: {
+                            usePointStyle: true,
+                        }
                     },
                     tooltip: {
                         callbacks: {
@@ -323,70 +555,9 @@
                                     label += ': ';
                                 }
                                 if (context.parsed.y !== null) {
-                                    label += formatCurrency(context.parsed.y);
+                                    label += `${context.parsed.y.toFixed(2)} unit`;
                                 }
                                 return label;
-                            }
-                        }
-                    }
-                },
-                scales: {
-                    y: {
-                        beginAtZero: false,
-                        title: {
-                            display: true,
-                            text: 'Pendapatan (Rp)'
-                        },
-                        ticks: {
-                            callback: function(value) {
-                                return formatCurrencyShort(value);
-                            }
-                        }
-                    },
-                    x: {
-                        title: {
-                            display: true,
-                            text: 'Periode'
-                        }
-                    }
-                }
-            }
-        });
-    }
-
-    // Render historical chart
-    function renderHistoricalChart() {
-        const ctx = document.getElementById('historicalChart').getContext('2d');
-        
-        if (historicalChart) {
-            historicalChart.destroy();
-        }
-
-        const historical = forecastData.historical;
-
-        historicalChart = new Chart(ctx, {
-            type: 'bar',
-            data: {
-                labels: historical.map(h => h.date),
-                datasets: [{
-                    label: 'Pendapatan Harian',
-                    data: historical.map(h => parseFloat(h.revenue)),
-                    backgroundColor: 'rgba(59, 130, 246, 0.7)',
-                    borderColor: '#3b82f6',
-                    borderWidth: 2
-                }]
-            },
-            options: {
-                responsive: true,
-                maintainAspectRatio: false,
-                plugins: {
-                    legend: {
-                        display: false
-                    },
-                    tooltip: {
-                        callbacks: {
-                            label: function(context) {
-                                return `Pendapatan: ${formatCurrency(context.parsed.y)}`;
                             }
                         }
                     }
@@ -396,18 +567,28 @@
                         beginAtZero: true,
                         title: {
                             display: true,
-                            text: 'Pendapatan (Rp)'
+                            text: 'Kuantitas (unit)',
+                            font: {
+                                weight: 'bold'
+                            }
                         },
                         ticks: {
                             callback: function(value) {
-                                return formatCurrencyShort(value);
+                                return `${value} unit`;
                             }
                         }
                     },
                     x: {
                         title: {
                             display: true,
-                            text: 'Tanggal'
+                            text: 'Tanggal Prediksi',
+                            font: {
+                                weight: 'bold'
+                            }
+                        },
+                        ticks: {
+                            maxRotation: 45,
+                            minRotation: 45
                         }
                     }
                 }
@@ -415,74 +596,330 @@
         });
     }
 
-    // Render prediction table
-    function renderPredictionTable() {
-        const tbody = document.getElementById('predictionTableBody');
-        const forecasts = forecastData.forecasts[currentPeriod];
-
-        tbody.innerHTML = forecasts.map((forecast, index) => {
-            const growth = index > 0 ? 
-                ((parseFloat(forecast.predicted_revenue) - parseFloat(forecasts[index-1].predicted_revenue)) / 
-                parseFloat(forecasts[index-1].predicted_revenue) * 100) : 0;
+    // Render forecast table
+    function renderForecastTable() {
+        const tbody = document.getElementById('forecastTableBody');
+        const loadingRow = document.getElementById('loadingRow');
+        const forecasts = forecastData.data;
+        
+        if (!forecasts || forecasts.length === 0) {
+            if (loadingRow) loadingRow.remove();
             
-            const isPositive = growth >= 0;
-            const trendColor = isPositive ? 'text-green-500' : 'text-red-500';
-            const trendIcon = isPositive ? 'trending-up' : 'trending-down';
-
-            return `
-                <tr class="hover:bg-gray-50 transition-colors duration-200 bg-green-50">
-                    <td class="py-4 font-medium">${formatDate(forecast.forecast_date)}</td>
-                    <td class="py-4 text-right font-semibold">${formatCurrency(forecast.predicted_revenue)}</td>
-                    <td class="py-4 text-right font-semibold">${parseFloat(forecast.predicted_transactions).toFixed(0)}</td>
-                    <td class="py-4 text-right font-semibold">${(parseFloat(forecast.confidence_score) * 100).toFixed(1)}%</td>
-                    <td class="py-4 text-center">
-                        <div class="flex items-center justify-center gap-1 ${trendColor}">
-                            <i data-lucide="${trendIcon}" class="w-4 h-4"></i>
-                            <span class="text-xs">${Math.abs(growth).toFixed(1)}%</span>
+            tbody.innerHTML = `
+                <tr>
+                    <td colspan="6" class="py-8 text-center text-gray-500">
+                        <div class="flex flex-col items-center gap-2">
+                            <i data-lucide="alert-circle" class="w-8 h-8 text-gray-400"></i>
+                            <span class="font-medium">Tidak ada data prediksi</span>
                         </div>
                     </td>
                 </tr>
             `;
-        }).join('');
+            return;
+        }
 
-        // Re-initialize lucide icons
-        if (typeof lucide !== 'undefined') {
+        if (loadingRow) loadingRow.remove();
+        
+        tbody.innerHTML = forecasts.map((forecast, index) => {
+            const predictedQty = parseFloat(forecast.predicted_quantity);
+            const lowerBound = parseFloat(forecast.confidence_interval_lower);
+            const upperBound = parseFloat(forecast.confidence_interval_upper);
+            const range = upperBound - lowerBound;
+            
+            // Determine confidence level based on range
+            let confidenceColor = 'bg-green-100 text-green-700';
+            let confidenceText = 'Tinggi';
+            
+            if (range > 30) {
+                confidenceColor = 'bg-red-100 text-red-700';
+                confidenceText = 'Rendah';
+            } else if (range > 20) {
+                confidenceColor = 'bg-yellow-100 text-yellow-700';
+                confidenceText = 'Sedang';
+            }
+            
+            // Check if today's date
+            const today = new Date().toISOString().split('T')[0];
+            const isToday = forecast.date === today;
+            const rowClass = isToday ? 'bg-blue-50' : 'hover:bg-gray-50';
+
+            return `
+                <tr class="${rowClass} transition-colors duration-200">
+                    <td class="py-4 px-4">
+                        <div class="font-medium text-gray-800">${formatDateDisplay(forecast.date)}</div>
+                        ${isToday ? '<span class="text-xs bg-blue-100 text-blue-700 px-2 py-1 rounded">Hari Ini</span>' : ''}
+                    </td>
+                    <td class="py-4 px-4 text-center">
+                        <div class="font-bold text-lg text-gray-800">${predictedQty.toFixed(2)}</div>
+                        <div class="text-xs text-gray-500">unit</div>
+                    </td>
+                    <td class="py-4 px-4 text-center">
+                        <span class="px-3 py-1 bg-blue-100 text-blue-700 rounded-full text-xs font-medium">
+                            ${lowerBound.toFixed(2)} unit
+                        </span>
+                    </td>
+                    <td class="py-4 px-4 text-center">
+                        <span class="px-3 py-1 bg-red-100 text-red-700 rounded-full text-xs font-medium">
+                            ${upperBound.toFixed(2)} unit
+                        </span>
+                    </td>
+                    <td class="py-4 px-4 text-center">
+                        <span class="px-3 py-1 ${confidenceColor} rounded-full text-xs font-medium">
+                            ${range.toFixed(2)} unit (${confidenceText})
+                        </span>
+                    </td>
+                    <td class="py-4 px-4 text-center">
+                        <button onclick="setStockReminder('${forecast.date}', ${predictedQty.toFixed(2)})" 
+                                class="px-3 py-1 text-xs bg-[#3b6b0d] text-white rounded-lg hover:bg-[#2d550a] flex items-center gap-1">
+                            <i data-lucide="bell" class="w-3 h-3"></i>
+                            Set Reminder
+                        </button>
+                    </td>
+                </tr>
+            `;
+        }).join('');
+        
+        // Reinitialize icons
+        if (window.lucide) {
             lucide.createIcons();
         }
     }
 
-    // Change period filter
-    function changePeriod() {
-        const select = document.getElementById('timeRange');
-        currentPeriod = select.value;
-        renderCharts();
-        renderPredictionTable();
-        showAlert('info', `Menampilkan data periode: ${select.options[select.selectedIndex].text}`);
+    // Render insights
+    function renderInsights() {
+        const insightsContainer = document.getElementById('predictionInsights');
+        const stockContainer = document.getElementById('stockRecommendations');
+        const forecasts = forecastData.data;
+        const stats = forecastData.historical_stats;
+        
+        if (!forecasts || forecasts.length === 0 || !stats) {
+            insightsContainer.innerHTML = `
+                <div class="text-center py-4 text-gray-500">
+                    <i data-lucide="alert-circle" class="w-8 h-8 text-gray-400 mx-auto mb-2"></i>
+                    <p class="text-sm font-medium">Tidak ada data untuk analisis</p>
+                </div>
+            `;
+            stockContainer.innerHTML = `
+                <div class="text-center py-4 text-gray-500">
+                    <i data-lucide="alert-circle" class="w-8 h-8 text-gray-400 mx-auto mb-2"></i>
+                    <p class="text-sm font-medium">Tidak ada data untuk rekomendasi</p>
+                </div>
+            `;
+            return;
+        }
+
+        // Calculate insights
+        const firstPrediction = parseFloat(forecasts[0].predicted_quantity);
+        const lastPrediction = parseFloat(forecasts[forecasts.length - 1].predicted_quantity);
+        const trend = lastPrediction - firstPrediction;
+        const trendPercent = (trend / firstPrediction * 100).toFixed(1);
+        
+        const avgPrediction = forecasts.reduce((sum, f) => sum + parseFloat(f.predicted_quantity), 0) / forecasts.length;
+        const maxPrediction = Math.max(...forecasts.map(f => parseFloat(f.predicted_quantity)));
+        
+        // Generate insights HTML
+        let insightsHtml = '';
+        
+        if (trend > 0) {
+            insightsHtml += `
+                <div class="flex items-start gap-3">
+                    <div class="bg-green-100 p-2 rounded-lg flex-shrink-0">
+                        <i data-lucide="trending-up" class="w-4 h-4 text-green-600"></i>
+                    </div>
+                    <div>
+                        <div class="font-medium text-green-800 mb-1">Tren Positif</div>
+                        <div class="text-sm text-green-700">
+                            Prediksi menunjukkan kenaikan ${Math.abs(trendPercent)}% dalam ${forecasts.length} hari ke depan
+                        </div>
+                    </div>
+                </div>
+            `;
+        } else if (trend < 0) {
+            insightsHtml += `
+                <div class="flex items-start gap-3">
+                    <div class="bg-red-100 p-2 rounded-lg flex-shrink-0">
+                        <i data-lucide="trending-down" class="w-4 h-4 text-red-600"></i>
+                    </div>
+                    <div>
+                        <div class="font-medium text-red-800 mb-1">Tren Negatif</div>
+                        <div class="text-sm text-red-700">
+                            Prediksi menunjukkan penurunan ${Math.abs(trendPercent)}% dalam ${forecasts.length} hari ke depan
+                        </div>
+                    </div>
+                </div>
+            `;
+        } else {
+            insightsHtml += `
+                <div class="flex items-start gap-3">
+                    <div class="bg-gray-100 p-2 rounded-lg flex-shrink-0">
+                        <i data-lucide="minus" class="w-4 h-4 text-gray-600"></i>
+                    </div>
+                    <div>
+                        <div class="font-medium text-gray-800 mb-1">Tren Stabil</div>
+                        <div class="text-sm text-gray-700">
+                            Prediksi menunjukkan tren yang stabil dalam ${forecasts.length} hari ke depan
+                        </div>
+                    </div>
+                </div>
+            `;
+        }
+        
+        insightsHtml += `
+            <div class="flex items-start gap-3">
+                <div class="bg-blue-100 p-2 rounded-lg flex-shrink-0">
+                    <i data-lucide="bar-chart-3" class="w-4 h-4 text-blue-600"></i>
+                </div>
+                <div>
+                    <div class="font-medium text-blue-800 mb-1">Rata-rata Prediksi</div>
+                    <div class="text-sm text-blue-700">
+                        Rata-rata prediksi ${avgPrediction.toFixed(2)} unit/hari (maks: ${maxPrediction.toFixed(2)} unit)
+                    </div>
+                </div>
+            </div>
+            
+            <div class="flex items-start gap-3">
+                <div class="bg-purple-100 p-2 rounded-lg flex-shrink-0">
+                    <i data-lucide="history" class="w-4 h-4 text-purple-600"></i>
+                </div>
+                <div>
+                    <div class="font-medium text-purple-800 mb-1">Data Historis</div>
+                    <div class="text-sm text-purple-700">
+                        Berdasarkan ${stats.total_days} hari data historis (rata-rata: ${stats.mean_daily_sales.toFixed(2)} unit/hari)
+                    </div>
+                </div>
+            </div>
+        `;
+        
+        insightsContainer.innerHTML = insightsHtml;
+        
+        // Generate stock recommendations
+        const productInfo = forecastData.product_info;
+        const unit = productInfo?.unit || 'unit';
+        
+        let stockHtml = '';
+        
+        stockHtml += `
+            <div class="flex items-start gap-3">
+                <div class="bg-orange-100 p-2 rounded-lg flex-shrink-0">
+                    <i data-lucide="package" class="w-4 h-4 text-orange-600"></i>
+                </div>
+                <div>
+                    <div class="font-medium text-orange-800 mb-1">Persediaan Harian</div>
+                    <div class="text-sm text-orange-700">
+                        Siapkan stok rata-rata ${Math.ceil(avgPrediction)} ${unit} per hari
+                    </div>
+                </div>
+            </div>
+            
+            <div class="flex items-start gap-3">
+                <div class="bg-red-100 p-2 rounded-lg flex-shrink-0">
+                    <i data-lucide="alert-triangle" class="w-4 h-4 text-red-600"></i>
+                </div>
+                <div>
+                    <div class="font-medium text-red-800 mb-1">Stok Puncak</div>
+                    <div class="text-sm text-red-700">
+                        Persiapkan untuk permintaan puncak hingga ${Math.ceil(maxPrediction)} ${unit}
+                    </div>
+                </div>
+            </div>
+            
+            <div class="flex items-start gap-3">
+                <div class="bg-green-100 p-2 rounded-lg flex-shrink-0">
+                    <i data-lucide="truck" class="w-4 h-4 text-green-600"></i>
+                </div>
+                <div>
+                    <div class="font-medium text-green-800 mb-1">Pemesanan</div>
+                    <div class="text-sm text-green-700">
+                        Reorder point: ${Math.ceil(avgPrediction * 3)} ${unit} (untuk 3 hari ke depan)
+                    </div>
+                </div>
+            </div>
+        `;
+        
+        stockContainer.innerHTML = stockHtml;
+        
+        // Reinitialize icons
+        if (window.lucide) {
+            lucide.createIcons();
+        }
     }
 
-    // Refresh predictions
+    // Set stock reminder
+    function setStockReminder(date, predictedQuantity) {
+        const productName = forecastData.product_info?.product_name || 'Produk';
+        const formattedDate = formatDateDisplay(date);
+        
+        showAlert('success', `🔔 Reminder stok diset untuk ${formattedDate}: ${predictedQuantity} unit`);
+        
+        // You can implement actual reminder functionality here
+        setTimeout(() => {
+            showAlert('info', `Ingatkan stok ${productName} untuk ${formattedDate} - Prediksi: ${predictedQuantity} unit`);
+        }, 1500);
+    }
+
+    function setupEventListeners() {
+        // Add any event listeners if needed
+    }
+
     function refreshPredictions() {
-        loadForecastData();
+        const startDate = document.getElementById('startDate').value;
+        const endDate = document.getElementById('endDate').value;
+        
+        if (!startDate || !endDate) {
+            showAlert('error', 'Harap pilih tanggal mulai dan tanggal akhir terlebih dahulu');
+            return;
+        }
+        
+        fetchDataWithDates();
     }
 
-    // Export predictions
     function exportPredictions() {
+        if (!forecastData || !forecastData.data) {
+            showAlert('error', '❌ Tidak ada data untuk diekspor');
+            return;
+        }
+
         showAlert('info', '📊 Menyiapkan ekspor data prediksi...');
         
         setTimeout(() => {
-            const forecasts = forecastData.forecasts[currentPeriod];
-            let csv = 'Periode,Prediksi Pendapatan,Prediksi Transaksi,Confidence Score,Lower Bound,Upper Bound\n';
+            const productName = forecastData.product_info?.product_name || 'Produk';
+            const forecasts = forecastData.data;
+            
+            let csv = `PREDIKSI TREN PENJUALAN - ${productName}\n\n`;
+            csv += 'Tanggal Ekspor,' + new Date().toLocaleDateString('id-ID') + '\n';
+            csv += 'Model,' + (forecastData.model_info?.method || 'ARIMA') + '\n';
+            csv += 'Periode Prediksi,' + forecastData.forecast_period + ' hari\n';
+            csv += 'Rata-rata Historis,' + forecastData.historical_stats?.mean_daily_sales + ' unit/hari\n';
+            csv += 'Total Data Historis,' + forecastData.historical_stats?.total_days + ' hari\n\n';
+            
+            csv += 'PREDIKSI HARIAN\n';
+            csv += 'Tanggal,Prediksi Kuantitas,Interval Keyakinan (Bawah),Interval Keyakinan (Atas),Rentang\n';
             
             forecasts.forEach(f => {
-                csv += `"${formatDate(f.forecast_date)}","${f.predicted_revenue}","${f.predicted_transactions}","${f.confidence_score}","${f.lower_bound}","${f.upper_bound}"\n`;
+                const predictedQty = parseFloat(f.predicted_quantity);
+                const lowerBound = parseFloat(f.confidence_interval_lower);
+                const upperBound = parseFloat(f.confidence_interval_upper);
+                const range = upperBound - lowerBound;
+                
+                csv += `"${formatDateDisplay(f.date)}",${predictedQty.toFixed(2)},${lowerBound.toFixed(2)},${upperBound.toFixed(2)},${range.toFixed(2)}\n`;
             });
             
+            csv += '\nSTATISTIK MODEL\n';
+            csv += 'Metrik,Nilai\n';
+            csv += 'AIC,' + forecastData.model_info?.aic + '\n';
+            csv += 'BIC,' + forecastData.model_info?.bic + '\n';
+            
+            // Create and download CSV
             const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
             const link = document.createElement('a');
             const url = URL.createObjectURL(blob);
             
+            const startDate = document.getElementById('startDate').value;
+            const endDate = document.getElementById('endDate').value;
+            const safeProductName = productName.replace(/\s+/g, '-');
+            
             link.setAttribute('href', url);
-            link.setAttribute('download', `prediksi-${currentPeriod}-${new Date().toISOString().split('T')[0]}.csv`);
+            link.setAttribute('download', `prediksi-${safeProductName}-${startDate}-${endDate}.csv`);
             link.style.visibility = 'hidden';
             
             document.body.appendChild(link);
@@ -493,30 +930,58 @@
         }, 1000);
     }
 
-    // Utility functions
-    function formatCurrency(value) {
-        if (!value || value === null) return 'Rp 0';
-        return 'Rp ' + parseFloat(value).toLocaleString('id-ID', { 
-            minimumFractionDigits: 0,
-            maximumFractionDigits: 0 
-        });
-    }
-
-    function formatCurrencyShort(value) {
-        if (!value || value === null) return 'Rp 0';
-        const num = parseFloat(value);
-        if (num >= 1000000) {
-            return 'Rp ' + (num / 1000000).toFixed(1) + ' Jt';
-        } else if (num >= 1000) {
-            return 'Rp ' + (num / 1000).toFixed(0) + ' Rb';
+    function showEmptyStates() {
+        document.getElementById('productName').textContent = '-';
+        document.getElementById('meanDailySales').textContent = '-';
+        document.getElementById('maxDailySales').textContent = '-';
+        document.getElementById('totalDays').textContent = '-';
+        
+        document.getElementById('productInfoCard').classList.add('hidden');
+        
+        document.getElementById('modelMethod').textContent = '-';
+        document.getElementById('modelMethodDetail').textContent = '-';
+        document.getElementById('aicScore').textContent = '-';
+        document.getElementById('bicScore').textContent = '-';
+        
+        const tbody = document.getElementById('forecastTableBody');
+        const loadingRow = document.getElementById('loadingRow');
+        if (loadingRow) loadingRow.remove();
+        
+        tbody.innerHTML = `
+            <tr>
+                <td colspan="6" class="py-8 text-center text-gray-500">
+                    <div class="flex flex-col items-center gap-2">
+                        <i data-lucide="alert-circle" class="w-8 h-8 text-gray-400"></i>
+                        <span class="font-medium">Tidak ada data yang tersedia</span>
+                        <p class="text-sm text-gray-400">Pilih periode tanggal dan tekan "Terapkan"</p>
+                    </div>
+                </td>
+            </tr>
+        `;
+        
+        document.getElementById('predictionInsights').innerHTML = `
+            <div class="text-center py-4 text-gray-500">
+                <i data-lucide="alert-circle" class="w-8 h-8 text-gray-400 mx-auto mb-2"></i>
+                <p class="text-sm font-medium">Tidak ada data untuk analisis</p>
+            </div>
+        `;
+        
+        document.getElementById('stockRecommendations').innerHTML = `
+            <div class="text-center py-4 text-gray-500">
+                <i data-lucide="alert-circle" class="w-8 h-8 text-gray-400 mx-auto mb-2"></i>
+                <p class="text-sm font-medium">Tidak ada data untuk rekomendasi</p>
+            </div>
+        `;
+        
+        // Hide chart and show no data message
+        const chartDiv = document.getElementById('forecastChart').closest('div');
+        chartDiv.classList.add('hidden');
+        document.getElementById('chartNoData').classList.remove('hidden');
+        
+        // Reinitialize icons
+        if (window.lucide) {
+            lucide.createIcons();
         }
-        return 'Rp ' + num.toFixed(0);
-    }
-
-    function formatDate(dateString) {
-        const date = new Date(dateString);
-        const options = { year: 'numeric', month: 'short', day: 'numeric' };
-        return date.toLocaleDateString('id-ID', options);
     }
 
     function showLoading(show) {
@@ -530,30 +995,75 @@
 
     function showAlert(type, message) {
         const alertContainer = document.getElementById('alertContainer');
+        
+        // Remove existing alerts after 5 seconds
+        const alerts = alertContainer.querySelectorAll('div');
+        if (alerts.length > 3) {
+            alerts[0].remove();
+        }
+        
         const alert = document.createElement('div');
-        alert.className = `px-4 py-3 rounded-lg shadow-md ${
-            type === 'error' ? 'bg-red-100 text-red-700' : 
-            type === 'success' ? 'bg-green-100 text-green-700' : 
-            'bg-orange-100 text-orange-700'
+        alert.className = `px-4 py-3 rounded-lg shadow-lg transform transition-all duration-300 animate-slideIn ${
+            type === 'error' ? 'bg-red-50 text-red-800 border-l-4 border-red-500' : 
+            type === 'success' ? 'bg-green-50 text-green-800 border-l-4 border-green-500' : 
+            'bg-orange-50 text-orange-800 border-l-4 border-orange-500'
         }`;
+        
+        const icon = type === 'error' ? 'alert-circle' : 
+                    type === 'success' ? 'check-circle' : 'info';
+        
         alert.innerHTML = `
-            <div class="flex items-center justify-between">
-                <div class="flex items-center gap-2">
-                    <span>${message}</span>
+            <div class="flex items-start gap-3">
+                <i data-lucide="${icon}" class="w-5 h-5 mt-0.5 flex-shrink-0"></i>
+                <div class="flex-1">
+                    <div class="font-medium">${message}</div>
                 </div>
-                <button onclick="this.parentElement.parentElement.remove()" class="hover:opacity-70 text-xl leading-none">
-                    ×
+                <button onclick="this.parentElement.parentElement.remove()" 
+                        class="text-gray-400 hover:text-gray-600 transition-colors">
+                    <i data-lucide="x" class="w-4 h-4"></i>
                 </button>
             </div>
         `;
+        
         alertContainer.appendChild(alert);
         
+        // Initialize icons in alert
+        if (window.lucide) {
+            lucide.createIcons();
+        }
+        
+        // Auto remove after 5 seconds
         setTimeout(() => {
             if (alert.parentNode) {
-                alert.remove();
+                alert.style.opacity = '0';
+                alert.style.transform = 'translateX(100%)';
+                setTimeout(() => {
+                    if (alert.parentNode) {
+                        alert.remove();
+                    }
+                }, 300);
             }
         }, 5000);
     }
+
+    // Add CSS animation for alerts
+    const style = document.createElement('style');
+    style.textContent = `
+        @keyframes slideIn {
+            from {
+                transform: translateX(100%);
+                opacity: 0;
+            }
+            to {
+                transform: translateX(0);
+                opacity: 1;
+            }
+        }
+        .animate-slideIn {
+            animation: slideIn 0.3s ease-out;
+        }
+    `;
+    document.head.appendChild(style);
 </script>
 
 @endsection

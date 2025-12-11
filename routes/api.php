@@ -12,12 +12,13 @@ use App\Http\Controllers\ProductController;
 use App\Http\Controllers\CategoryController;
 use App\Http\Controllers\LabaRugiController;
 use App\Http\Controllers\InventoryController;
+use App\Http\Controllers\MLAnalyticsController;
 use App\Http\Controllers\RawMaterialController;
 use App\Http\Controllers\CashRegisterController;
+use App\Http\Controllers\MenuAnalysisController;
 use App\Http\Controllers\PrintTemplateController;
 use App\Http\Controllers\ProductRecipeController;
 use App\Http\Controllers\SalesForecastController;
-use App\Http\Controllers\MenuAnalysisController;
 use App\Http\Controllers\InventoryHistoryController;
 use App\Http\Controllers\RawMaterialStockController;
 use App\Http\Controllers\RawMaterialPurchaseController;
@@ -182,9 +183,9 @@ Route::middleware('auth:sanctum')->group(function () {
         });
 
         Route::prefix('menu-analysis')->group(function () {
-            Route::get('/basket-menus', [MenuAnalysisController::class, 'purchasePattern']);
-            Route::get('/favorite-menus', [MenuAnalysisController::class, 'favoriteMenu']);
-            Route::get('/dashboard', [MenuAnalysisController::class, 'getDashboardSummary']);
+            Route::get('/basket-menus', [MLAnalyticsController::class, 'purchasePattern']);
+            Route::get('/favorite-menus', [MLAnalyticsController::class, 'favoriteMenu']);
+            Route::get('/forecast', [MLAnalyticsController::class, 'salesForecast']);
             Route::post('/clear-cache', [MenuAnalysisController::class, 'clearCache']);
         });
     }); 
