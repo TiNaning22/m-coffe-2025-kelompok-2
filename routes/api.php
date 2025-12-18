@@ -14,6 +14,7 @@ use App\Http\Controllers\LabaRugiController;
 use App\Http\Controllers\InventoryController;
 use App\Http\Controllers\MLAnalyticsController;
 use App\Http\Controllers\RawMaterialController;
+use App\Http\Controllers\MLAnalyticsController;
 use App\Http\Controllers\CashRegisterController;
 use App\Http\Controllers\MenuAnalysisController;
 use App\Http\Controllers\PrintTemplateController;
@@ -187,6 +188,18 @@ Route::middleware('auth:sanctum')->group(function () {
             Route::get('/favorite-menus', [MLAnalyticsController::class, 'favoriteMenu']);
             Route::get('/forecast', [MLAnalyticsController::class, 'salesForecast']);
             Route::post('/clear-cache', [MenuAnalysisController::class, 'clearCache']);
+        });
+
+        Route::prefix('face')->group(function () {
+            // Public routes (untuk login)
+            Route::post('/authenticate', [FaceRecognitionController::class, 'authenticate']);
+            
+            // Protected routes (butuh authentication)
+            Route::middleware('auth:sanctum')->group(function () {
+                Route::post('/register', [FaceRecognitionController::class, 'register']);
+                Route::get('/check/{user_id}', [FaceRecognitionController::class, 'check']);
+                Route::delete('/delete', [FaceRecognitionController::class, 'delete']);
+            });
         });
     }); 
     
