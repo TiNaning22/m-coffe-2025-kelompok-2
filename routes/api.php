@@ -14,7 +14,7 @@ use App\Http\Controllers\LabaRugiController;
 use App\Http\Controllers\InventoryController;
 use App\Http\Controllers\MLAnalyticsController;
 use App\Http\Controllers\RawMaterialController;
-use App\Http\Controllers\MLAnalyticsController;
+// use App\Http\Controllers\MLAnalyticsController;
 use App\Http\Controllers\CashRegisterController;
 use App\Http\Controllers\MenuAnalysisController;
 use App\Http\Controllers\PrintTemplateController;
@@ -22,10 +22,12 @@ use App\Http\Controllers\ProductRecipeController;
 use App\Http\Controllers\SalesForecastController;
 use App\Http\Controllers\InventoryHistoryController;
 use App\Http\Controllers\RawMaterialStockController;
+use App\Http\Controllers\FaceRecognitionController;
 use App\Http\Controllers\RawMaterialPurchaseController;
 use App\Http\Controllers\CashRegisterTransactionController;
 
 Route::post('/login', [AuthController::class, 'login']);
+Route::post('/authenticate', [FaceRecognitionController::class, 'authenticate']);
 Route::middleware('auth:sanctum')->group(function () {
     
     Route::controller(AuthController::class)->group(function () {
@@ -190,16 +192,10 @@ Route::middleware('auth:sanctum')->group(function () {
             Route::post('/clear-cache', [MenuAnalysisController::class, 'clearCache']);
         });
 
-        Route::prefix('face')->group(function () {
-            // Public routes (untuk login)
-            Route::post('/authenticate', [FaceRecognitionController::class, 'authenticate']);
-            
-            // Protected routes (butuh authentication)
-            Route::middleware('auth:sanctum')->group(function () {
-                Route::post('/register', [FaceRecognitionController::class, 'register']);
-                Route::get('/check/{user_id}', [FaceRecognitionController::class, 'check']);
-                Route::delete('/delete', [FaceRecognitionController::class, 'delete']);
-            });
+        Route::prefix('face')->group(function () {            
+            Route::post('/register', [FaceRecognitionController::class, 'register']);
+            Route::get('/check/{user_id}', [FaceRecognitionController::class, 'check']);
+            Route::delete('/delete', [FaceRecognitionController::class, 'delete']);
         });
     }); 
     

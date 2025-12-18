@@ -69,12 +69,12 @@
           <p id="errorOutletStaff" class="text-red-500 text-xs mt-1 hidden">Outlet wajib dipilih</p>
         </div>
 
-        <!-- Face ID Registration -->
+        <!-- Face ID Registration (Wajib) -->
         <div class="border-t pt-6 mt-6">
           <div class="flex items-center justify-between mb-4">
             <div>
-              <label class="block font-medium mb-1 text-gray-700">Registrasi Wajah untuk Face ID</label>
-              <p class="text-sm text-gray-500">Scan wajah staff untuk login dengan Face ID</p>
+              <label class="block font-medium mb-1 text-gray-700">Registrasi Wajah untuk Face ID <span class="text-red-500">*</span></label>
+              <p class="text-sm text-gray-500">Scan wajah staff untuk login dengan Face ID (Wajib diisi)</p>
             </div>
             <div class="flex items-center">
               <span id="faceRegistrationStatus" class="text-xs px-2 py-1 rounded-full bg-gray-100 text-gray-600">Belum direkam</span>
@@ -111,6 +111,7 @@
                 <!-- Status Message -->
                 <div id="faceCaptureStatus" class="mt-3 text-sm">
                   <p class="text-gray-600">Klik "Mulai Kamera" untuk memulai registrasi wajah</p>
+                  <p id="errorFaceCapture" class="text-red-500 text-xs mt-1 hidden">Wajah harus direkam untuk Face ID</p>
                 </div>
               </div>
             </div>
@@ -143,7 +144,7 @@
       <button id="btnBatalModalTambahStaff" class="px-4 py-2 border border-gray-300 rounded-lg hover:bg-gray-50 transition-colors text-gray-700">Batal</button>
       <button id="btnTambahStaff" class="px-4 py-2 bg-[#3b6b0d] text-white rounded-lg hover:bg-[#335e0c] transition-colors flex items-center gap-2">
         <i data-lucide="user-plus" class="w-4 h-4"></i>
-        <span id="btnTambahStaff">Simpan Staff</span>
+        <span>Simpan Staff</span>
       </button>
     </div>
 
@@ -156,6 +157,7 @@ let faceStream = null;
 let capturedFaceData = null;
 
 document.addEventListener('DOMContentLoaded', function() {
+    // Face ID Elements
     const startCameraBtn = document.getElementById('btnStartCamera');
     const captureFaceBtn = document.getElementById('btnCaptureFace');
     const retryCaptureBtn = document.getElementById('btnRetryCapture');
@@ -166,6 +168,7 @@ document.addEventListener('DOMContentLoaded', function() {
     const faceCaptureStatus = document.getElementById('faceCaptureStatus');
     const capturedFacePreview = document.getElementById('capturedFacePreview');
     const faceRegistrationStatus = document.getElementById('faceRegistrationStatus');
+    const errorFaceCapture = document.getElementById('errorFaceCapture');
 
     // Start Camera
     startCameraBtn.addEventListener('click', async function() {
@@ -201,7 +204,7 @@ document.addEventListener('DOMContentLoaded', function() {
         faceCanvas.height = facePreview.videoHeight;
         context.drawImage(facePreview, 0, 0, faceCanvas.width, faceCanvas.height);
 
-        // Simulate face detection (in real implementation, send to backend)
+        // Simulate face detection (2 seconds)
         setTimeout(() => {
             faceScanningOverlay.classList.add('hidden');
             
@@ -216,6 +219,7 @@ document.addEventListener('DOMContentLoaded', function() {
                 faceRegistrationStatus.textContent = 'Telah direkam';
                 faceRegistrationStatus.className = 'text-xs px-2 py-1 rounded-full bg-green-100 text-green-600';
                 faceCaptureStatus.innerHTML = '<p class="text-green-600">Wajah berhasil direkam dan siap digunakan untuk Face ID login</p>';
+                errorFaceCapture.classList.add('hidden');
                 
                 // Stop camera
                 if (faceStream) {
@@ -234,6 +238,12 @@ document.addEventListener('DOMContentLoaded', function() {
         faceRegistrationStatus.textContent = 'Belum direkam';
         faceRegistrationStatus.className = 'text-xs px-2 py-1 rounded-full bg-gray-100 text-gray-600';
         faceCaptureStatus.innerHTML = '<p class="text-gray-600">Klik "Mulai Kamera" untuk memulai registrasi wajah</p>';
+        
+        // Restart camera
+        if (faceStream) {
+            faceStream.getTracks().forEach(track => track.stop());
+            startCameraBtn.click();
+        }
     });
 
     // Remove Face
@@ -246,6 +256,13 @@ document.addEventListener('DOMContentLoaded', function() {
         faceCaptureStatus.innerHTML = '<p class="text-gray-600">Klik "Mulai Kamera" untuk memulai registrasi wajah</p>';
     });
 
+    // Clean up camera when modal closes
+    document.getElementById('btnBatalModalTambahStaff').addEventListener('click', function() {
+        if (faceStream) {
+            faceStream.getTracks().forEach(track => track.stop());
+        }
+    });
+
     // Form Submission
     // document.getElementById('btnTambahStaff').addEventListener('click', async function() {
     //     // Validate form
@@ -253,19 +270,19 @@ document.addEventListener('DOMContentLoaded', function() {
     //         return;
     //     }
 
-    //     // Prepare form data
-    //     const formData = new FormData();
-    //     formData.append('name', document.getElementById('namaStaff').value);
-    //     formData.append('email', document.getElementById('emailStaff').value);
-    //     formData.append('password', document.getElementById('passwordStaff').value);
-    //     formData.append('role', document.getElementById('peranStaff').value);
-    //     formData.append('shift_start', document.getElementById('waktuMulai').value);
-    //     formData.append('shift_end', document.getElementById('waktuSelesai').value);
-    //     formData.append('outlet_id', document.getElementById('outletStaff').value);
-        
-    //     // Add face data if captured
-    //     if (capturedFaceData) {
-    //         formData.append('face_image', capturedFaceData, 'face.jpg');
+    //     // Validate shift times
+    //     const waktuMulai = document.getElementById('waktuMulai').value;
+    //     const waktuSelesai = document.getElementById('waktuSelesai').value;
+    //     if (waktuMulai && waktuSelesai && waktuMulai >= waktuSelesai) {
+    //         document.getElementById('errorWaktuSelesai').textContent = 'Waktu selesai harus lebih besar dari waktu mulai';
+    //         document.getElementById('errorWaktuSelesai').classList.remove('hidden');
+    //         return;
+    //     }
+
+    //     // Validate face capture
+    //     if (!capturedFaceData) {
+    //         errorFaceCapture.classList.remove('hidden');
+    //         return;
     //     }
 
     //     try {
@@ -275,64 +292,387 @@ document.addEventListener('DOMContentLoaded', function() {
     //         btn.innerHTML = '<i data-lucide="loader-2" class="w-4 h-4 animate-spin"></i><span>Menyimpan...</span>';
     //         btn.disabled = true;
 
-    //         // Send to backend
-    //         const response = await fetch('/api/staff', {
+    //         // Convert face data to base64
+    //         const base64FaceData = await blobToBase64(capturedFaceData);
+            
+    //         // Prepare data to send
+    //         const staffData = {
+    //             name: document.getElementById('namaStaff').value.trim(),
+    //             email: document.getElementById('emailStaff').value.trim(),
+    //             password: document.getElementById('passwordStaff').value,
+    //             role: document.getElementById('peranStaff').value,
+    //             start_time: waktuMulai,
+    //             end_time: waktuSelesai,
+    //             outlet_id: document.getElementById('outletStaff').value,
+    //             face_image: base64FaceData // Send face image as base64
+    //         };
+
+    //         console.log('Sending staff data:', {
+    //             ...staffData,
+    //             face_image: base64FaceData.substring(0, 100) + '...' // Truncate for logging
+    //         });
+
+    //         // Send to backend to create staff with face data
+    //         const response = await fetch('/api/user/register', {
     //             method: 'POST',
     //             headers: {
-    //                 'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]').getAttribute('content')
+    //                 'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]').getAttribute('content'),
+    //                 'Content-Type': 'application/json',
+    //                 'Accept': 'application/json'
     //             },
-    //             body: formData
+    //             body: JSON.stringify(staffData)
     //         });
 
     //         const data = await response.json();
+    //         console.log('Response from server:', data);
 
-    //         if (response.ok) {
+    //         if (response.ok && data.success) {
     //             // Success
-    //             showNotification('success', 'Staff berhasil ditambahkan!');
+    //             showNotification('success', 'Staff berhasil ditambahkan dengan Face ID!');
     //             closeModalTambahStaff();
-    //             // Refresh staff list or redirect
-    //             window.location.reload();
+                
+    //             // Optionally reload or update staff list
+    //             if (window.refreshStaffList) {
+    //                 window.refreshStaffList();
+    //             } else {
+    //                 // Simple reload if function not available
+    //                 setTimeout(() => {
+    //                     window.location.reload();
+    //                 }, 1000);
+    //             }
     //         } else {
     //             // Error
     //             showNotification('error', data.message || 'Gagal menambahkan staff');
+    //             // Show validation errors if any
+    //             if (data.errors) {
+    //                 for (const [field, errors] of Object.entries(data.errors)) {
+    //                     const errorElement = document.getElementById(`error${field.charAt(0).toUpperCase() + field.slice(1)}`);
+    //                     if (errorElement) {
+    //                         errorElement.textContent = errors[0];
+    //                         errorElement.classList.remove('hidden');
+    //                     }
+    //                 }
+    //             }
     //         }
 
     //     } catch (error) {
     //         console.error('Error adding staff:', error);
-    //         showNotification('error', 'Terjadi kesalahan saat menambahkan staff');
+    //         showNotification('error', 'Terjadi kesalahan saat menambahkan staff: ' + error.message);
     //     } finally {
     //         // Reset button state
     //         btn.innerHTML = originalText;
     //         btn.disabled = false;
-    //         lucide.createIcons();
+    //         if (window.lucide && window.lucide.createIcons) {
+    //             window.lucide.createIcons();
+    //         }
     //     }
     // });
-
-    // Form validation function
-    // function validateForm() {
-    //     let isValid = true;
-        
-    //     // Add your form validation logic here
-    //     const requiredFields = [
-    //         'namaStaff', 'emailStaff', 'passwordStaff', 
-    //         'peranStaff', 'waktuMulai', 'waktuSelesai', 'outletStaff'
-    //     ];
-        
-    //     requiredFields.forEach(fieldId => {
-    //         const field = document.getElementById(fieldId);
-    //         const errorElement = document.getElementById(`error${fieldId.charAt(0).toUpperCase() + fieldId.slice(1)}`);
-            
-    //         if (!field.value) {
-    //             errorElement.classList.remove('hidden');
-    //             isValid = false;
-    //         } else {
-    //             errorElement.classList.add('hidden');
-    //         }
-    //     });
-        
-    //     return isValid;
-    // }
 });
+
+// Helper function to convert blob to base64
+function blobToBase64(blob) {
+    return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onloadend = () => resolve(reader.result);
+        reader.onerror = reject;
+        reader.readAsDataURL(blob);
+    });
+}
+
+// Form validation function
+function validateForm() {
+    let isValid = true;
+    
+    const requiredFields = [
+        'namaStaff', 'emailStaff', 'passwordStaff', 
+        'peranStaff', 'waktuMulai', 'waktuSelesai', 'outletStaff'
+    ];
+    
+    // Email validation regex
+    const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+    const emailField = document.getElementById('emailStaff');
+    const emailError = document.getElementById('errorEmailStaff');
+    if (emailField.value && !emailRegex.test(emailField.value)) {
+        emailError.textContent = 'Format email tidak valid';
+        emailError.classList.remove('hidden');
+        isValid = false;
+    }
+    
+    // Password validation
+    const passwordField = document.getElementById('passwordStaff');
+    const passwordError = document.getElementById('errorPasswordStaff');
+    if (passwordField.value && passwordField.value.length < 8) {
+        passwordError.textContent = 'Password minimal 8 karakter';
+        passwordError.classList.remove('hidden');
+        isValid = false;
+    }
+    
+    requiredFields.forEach(fieldId => {
+        const field = document.getElementById(fieldId);
+        const errorElement = document.getElementById(`error${fieldId.charAt(0).toUpperCase() + fieldId.slice(1)}`);
+        
+        if (!field.value) {
+            errorElement.classList.remove('hidden');
+            isValid = false;
+        } else {
+            errorElement.classList.add('hidden');
+        }
+    });
+    
+    return isValid;
+}
+
+// Close modal function
+function closeModalTambahStaff() {
+    document.getElementById('modalTambahStaff').classList.add('hidden');
+    resetForm();
+    
+    // Clean up camera
+    if (faceStream) {
+        faceStream.getTracks().forEach(track => track.stop());
+    }
+}
+
+// Reset form function
+function resetForm() {
+    // Reset form fields
+    document.getElementById('namaStaff').value = '';
+    document.getElementById('emailStaff').value = '';
+    document.getElementById('passwordStaff').value = '';
+    document.getElementById('peranStaff').selectedIndex = 0;
+    document.getElementById('waktuMulai').value = '';
+    document.getElementById('waktuSelesai').value = '';
+    document.getElementById('outletStaff').selectedIndex = 0;
+    
+    // Reset face capture
+    capturedFaceData = null;
+    document.getElementById('capturedFacePreview').classList.add('hidden');
+    document.getElementById('btnStartCamera').classList.remove('hidden');
+    document.getElementById('btnCaptureFace').classList.add('hidden');
+    document.getElementById('btnRetryCapture').classList.add('hidden');
+    document.getElementById('faceRegistrationStatus').textContent = 'Belum direkam';
+    document.getElementById('faceRegistrationStatus').className = 'text-xs px-2 py-1 rounded-full bg-gray-100 text-gray-600';
+    document.getElementById('faceCaptureStatus').innerHTML = '<p class="text-gray-600">Klik "Mulai Kamera" untuk memulai registrasi wajah</p>';
+    document.getElementById('errorFaceCapture').classList.add('hidden');
+    
+    // Hide all errors
+    document.querySelectorAll('[id^="error"]').forEach(el => {
+        el.classList.add('hidden');
+    });
+}
+
+// Notification function
+function showNotification(type, message) {
+    // Check if notification system exists
+    if (window.showToast) {
+        window.showToast(message, type);
+    } else {
+        // Simple fallback notification
+        const notification = document.createElement('div');
+        notification.className = `fixed top-4 right-4 z-50 px-6 py-3 rounded-lg shadow-lg ${
+            type === 'success' ? 'bg-green-100 text-green-800 border-l-4 border-green-500' :
+            'bg-red-100 text-red-800 border-l-4 border-red-500'
+        }`;
+        notification.textContent = message;
+        
+        document.body.appendChild(notification);
+        
+        // Auto remove after 5 seconds
+        setTimeout(() => {
+            notification.remove();
+        }, 5000);
+    }
+}
+
+// Profile Image Handling
+const profileImageInput = document.getElementById('profileImage');
+const profileImagePreview = document.getElementById('profileImagePreview');
+const btnRemoveProfileImage = document.getElementById('btnRemoveProfileImage');
+let profileImageData = null;
+
+profileImageInput.addEventListener('change', function(e) {
+    const file = e.target.files[0];
+    if (file) {
+        // Validate file
+        if (!file.type.match('image/jpeg') && !file.type.match('image/png') && !file.type.match('image/jpg')) {
+            document.getElementById('errorProfileImage').textContent = 'Hanya format JPG, PNG yang diizinkan';
+            document.getElementById('errorProfileImage').classList.remove('hidden');
+            return;
+        }
+        
+        if (file.size > 2 * 1024 * 1024) { // 2MB
+            document.getElementById('errorProfileImage').textContent = 'Ukuran file maksimal 2MB';
+            document.getElementById('errorProfileImage').classList.remove('hidden');
+            return;
+        }
+        
+        // Hide error
+        document.getElementById('errorProfileImage').classList.add('hidden');
+        
+        // Preview image
+        const reader = new FileReader();
+        reader.onload = function(e) {
+            profileImagePreview.src = e.target.result;
+            profileImageData = file; // Store file object
+            btnRemoveProfileImage.classList.remove('hidden');
+        };
+        reader.readAsDataURL(file);
+    }
+});
+
+// Remove profile image
+btnRemoveProfileImage.addEventListener('click', function() {
+    profileImageData = null;
+    profileImageInput.value = '';
+    profileImagePreview.src = '/images/default-avatar.png';
+    btnRemoveProfileImage.classList.add('hidden');
+});
+
+// Form Submission
+// document.getElementById('btnTambahStaff').addEventListener('click', async function() {
+//     // Validate form
+//     if (!validateForm()) {
+//         return;
+//     }
+
+//     // Validate shift times
+//     const waktuMulai = document.getElementById('waktuMulai').value;
+//     const waktuSelesai = document.getElementById('waktuSelesai').value;
+//     if (waktuMulai && waktuSelesai && waktuMulai >= waktuSelesai) {
+//         document.getElementById('errorWaktuSelesai').textContent = 'Waktu selesai harus lebih besar dari waktu mulai';
+//         document.getElementById('errorWaktuSelesai').classList.remove('hidden');
+//         return;
+//     }
+
+//     // Prepare form data
+//     const formData = new FormData();
+//     formData.append('name', document.getElementById('namaStaff').value.trim());
+//     formData.append('email', document.getElementById('emailStaff').value.trim());
+//     formData.append('password', document.getElementById('passwordStaff').value);
+//     formData.append('role', document.getElementById('peranStaff').value);
+//     formData.append('start_time', waktuMulai);
+//     formData.append('end_time', waktuSelesai);
+//     formData.append('outlet_id', document.getElementById('outletStaff').value);
+
+    
+//     // Add profile image if selected
+//     if (profileImageData) {
+//         formData.append('profile_image', profileImageData);
+//     }
+
+//     try {
+//         // Show loading state
+//         const btn = this;
+//         const originalText = btn.innerHTML;
+//         btn.innerHTML = '<i data-lucide="loader-2" class="w-4 h-4 animate-spin"></i><span>Menyimpan...</span>';
+//         btn.disabled = true;
+
+//         // Send to backend to create staff
+//         const response = await fetch('/api/user/register', {
+//             method: 'POST',
+//             headers: {
+//                 'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]').getAttribute('content')
+//             },
+//             body: formData
+//         });
+
+//         const data = await response.json();
+
+//         if (response.ok && data.success) {
+//             const userId = data.data.id;
+            
+//             // If face data exists, register it
+//             if (capturedFaceData && userId) {
+//                 try {
+//                     const base64FaceData = await blobToBase64(capturedFaceData);
+                    
+//                     const faceResponse = await fetch('/api/face/register', {
+//                         method: 'POST',
+//                         headers: {
+//                             'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]').getAttribute('content'),
+//                             'Content-Type': 'application/json'
+//                         },
+//                         body: JSON.stringify({
+//                             user_id: userId,
+//                             image: base64FaceData
+//                         })
+//                     });
+                    
+//                     const faceData = await faceResponse.json();
+//                     console.log('Face registration:', faceData);
+//                 } catch (faceError) {
+//                     console.error('Face registration error:', faceError);
+//                     // Continue even if face registration fails
+//                 }
+//             }
+            
+//             // Success
+//             showNotification('success', 'Staff berhasil ditambahkan!');
+//             closeModalTambahStaff();
+//             // Optionally reload or update staff list
+//             if (window.refreshStaffList) {
+//                 window.refreshStaffList();
+//             }
+//         } else {
+//             // Error
+//             showNotification('error', data.message || 'Gagal menambahkan staff');
+//         }
+
+//     } catch (error) {
+//         console.error('Error adding staff:', error);
+//         showNotification('error', 'Terjadi kesalahan saat menambahkan staff');
+//     } finally {
+//         // Reset button state
+//         btn.innerHTML = originalText;
+//         btn.disabled = false;
+//         if (window.lucide && window.lucide.createIcons) {
+//             window.lucide.createIcons();
+//         }
+//     }
+// });
+
+// Form validation function
+function validateForm() {
+    let isValid = true;
+    
+    const requiredFields = [
+        'namaStaff', 'emailStaff', 'passwordStaff', 
+        'peranStaff', 'waktuMulai', 'waktuSelesai', 'outletStaff'
+    ];
+    
+    // Email validation regex
+    const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+    const emailField = document.getElementById('emailStaff');
+    const emailError = document.getElementById('errorEmailStaff');
+    if (emailField.value && !emailRegex.test(emailField.value)) {
+        emailError.textContent = 'Format email tidak valid';
+        emailError.classList.remove('hidden');
+        isValid = false;
+    }
+    
+    // Password validation
+    const passwordField = document.getElementById('passwordStaff');
+    const passwordError = document.getElementById('errorPasswordStaff');
+    if (passwordField.value && passwordField.value.length < 8) {
+        passwordError.textContent = 'Password minimal 8 karakter';
+        passwordError.classList.remove('hidden');
+        isValid = false;
+    }
+    
+    requiredFields.forEach(fieldId => {
+        const field = document.getElementById(fieldId);
+        const errorElement = document.getElementById(`error${fieldId.charAt(0).toUpperCase() + fieldId.slice(1)}`);
+        
+        if (!field.value) {
+            errorElement.classList.remove('hidden');
+            isValid = false;
+        } else {
+            errorElement.classList.add('hidden');
+        }
+    });
+    
+    return isValid;
+}
 
 // Close modal function
 // function closeModalTambahStaff() {

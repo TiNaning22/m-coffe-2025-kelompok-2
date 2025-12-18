@@ -2,13 +2,17 @@
 
 namespace App\Http\Controllers;
 
-use App\Models\Shift;
 use App\Models\User;
+use App\Models\Shift;
 use App\Traits\ApiResponse;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Log;
+use App\Http\Controllers\Controller;
+use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\Http;
+use Illuminate\Support\Facades\Validator;
 
 /**
  * @OA\Info(
@@ -28,6 +32,13 @@ use Illuminate\Support\Facades\Hash;
 class AuthController extends Controller
 {
     use ApiResponse;
+
+    private $mlServiceUrl;
+
+    public function __construct()
+    {
+        $this->mlServiceUrl = env('ML_MICROSERVICE_URL', 'http://localhost:5000');
+    }
     /**
      * @OA\Post(
      *     path="/api/login",
@@ -159,7 +170,7 @@ class AuthController extends Controller
      * @param  \Illuminate\Http\Request  $request
      * @return \Illuminate\Http\Response
      */
-    public function register(Request $request)
+    public function registerOld(Request $request)
     {
         $request->validate([
             'name' => 'required|string|max:255',
@@ -196,6 +207,150 @@ class AuthController extends Controller
            return $this->errorResponse('Terjadi kesalahan saat menyimpan data. Silakan periksa kembali input Anda.');
         }
     }
+
+   public function register(Request $request)
+    {
+        $validator = Validator::make($request->all(), [
+            'name' => 'required|string|max:255',
+            'email' => 'required|string|email|max:255|unique:users',
+            'password' => 'required|string|min:8',
+            'role' => 'required|string|in:admin,kasir,supervisor,manajer',
+            'outlet_id' => 'required|exists:outlets,id',
+            'start_time' => 'required|date_format:H:i',
+            'end_time' => 'required|date_format:H:i|after:start_time',
+            'face_image' => 'nullable|string', // Base64 image (optional)
+        ]);
+
+        if ($validator->fails()) {
+            return response()->json([
+                'success' => false,
+                'message' => 'Validasi gagal',
+                'errors' => $validator->errors()
+            ], 422);
+        }
+
+        DB::beginTransaction();
+
+        try {
+            // Create user
+            $user = User::create([
+                'name' => $request->name,
+                'email' => $request->email,
+                'password' => Hash::make($request->password),
+                'role' => $request->role,
+                'outlet_id' => $request->outlet_id,
+                'is_active' => true,
+            ]);
+
+            // Create shift
+            Shift::create([
+                'user_id' => $user->id,
+                'outlet_id' => $request->outlet_id,
+                'start_time' => $request->start_time,
+                'end_time' => $request->end_time,
+                'is_active' => true,
+            ]);
+
+            DB::commit();
+
+            // Jika ada face_image, kirim ke ML service
+            $faceRegistrationResult = null;
+            if ($request->has('face_image') && !empty($request->face_image)) {
+                $faceRegistrationResult = $this->registerFaceToML($user->id, $request->face_image);
+                
+                // Update user dengan info face registration
+                if ($faceRegistrationResult['success']) {
+                    $user->update([
+                        'face_encoding' => $faceRegistrationResult['encoding'] ?? null,
+                        'face_registered_at' => now(),
+                    ]);
+                }
+            }
+
+            return response()->json([
+                'success' => true,
+                'message' => $request->has('face_image') ? 
+                    'Staff berhasil ditambahkan' . ($faceRegistrationResult['success'] ? ' dengan Face ID' : ' (gagal registrasi wajah)') : 
+                    'Staff berhasil ditambahkan',
+                'data' => [
+                    'id' => $user->id,
+                    'name' => $user->name,
+                    'email' => $user->email,
+                    'role' => $user->role,
+                    'outlet_id' => $user->outlet_id,
+                    'has_face_registered' => $faceRegistrationResult['success'] ?? false,
+                    'face_registered_at' => $faceRegistrationResult['success'] ? now() : null,
+                ]
+            ], 201);
+
+        } catch (\Exception $e) {
+            DB::rollBack();
+            Log::error('User registration error', [
+                'error' => $e->getMessage(),
+                'trace' => $e->getTraceAsString()
+            ]);
+
+            return response()->json([
+                'success' => false,
+                'message' => 'Terjadi kesalahan: ' . $e->getMessage()
+            ], 500);
+        }
+    }
+
+    /**
+     * Register face to ML service
+     */
+    private function registerFaceToML($userId, $base64Image)
+    {
+        try {
+            // Validasi base64 format
+            if (!str_starts_with($base64Image, 'data:image/')) {
+                Log::warning('Invalid base64 format', ['user_id' => $userId]);
+                return ['success' => false, 'message' => 'Format gambar tidak valid'];
+            }
+
+            // Kirim ke ML service
+            $response = Http::timeout(45)
+                ->withOptions(['verify' => false])
+                ->post("{$this->mlServiceUrl}/api/v1/face/register", [
+                    'user_id' => $userId,
+                    'image' => $base64Image
+                ]);
+
+            $result = $response->json();
+            
+            Log::info('ML Service response', [
+                'user_id' => $userId,
+                'response' => $result,
+                'status' => $response->status()
+            ]);
+
+            if ($response->successful() && $result['success']) {
+                return [
+                    'success' => true,
+                    'encoding' => $result['encoding'] ?? null,
+                    'message' => $result['message'] ?? 'Face registered successfully'
+                ];
+            }
+
+            return [
+                'success' => false,
+                'message' => $result['message'] ?? 'Face registration failed'
+            ];
+
+        } catch (\Exception $e) {
+            Log::error('ML Service error', [
+                'user_id' => $userId,
+                'error' => $e->getMessage()
+            ]);
+            
+            return [
+                'success' => false,
+                'message' => 'Error connecting to ML service: ' . $e->getMessage()
+            ];
+        }
+    }
+
 
     public function getAllUsers($outletId)
     {

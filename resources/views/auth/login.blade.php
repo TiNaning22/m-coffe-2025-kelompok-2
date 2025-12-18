@@ -590,90 +590,171 @@
         function detectFace() {
             if (!isScanning) return;
             
-            const context = faceidCanvas.getContext('2d');
-            faceidCanvas.width = faceidVideo.videoWidth;
-            faceidCanvas.height = faceidVideo.videoHeight;
-            
-            context.drawImage(faceidVideo, 0, 0, faceidCanvas.width, faceidCanvas.height);
-            
-            // In a real implementation, you would send this image to your backend
-            // for face recognition processing
-            // For this example, we'll simulate the process
-            
-            // Simulate face detection with a random success rate
-            setTimeout(() => {
-                if (!isScanning) return;
+            // Wait for video to be ready
+            if (faceidVideo.readyState === faceidVideo.HAVE_ENOUGH_DATA) {
+                const context = faceidCanvas.getContext('2d');
+                faceidCanvas.width = faceidVideo.videoWidth;
+                faceidCanvas.height = faceidVideo.videoHeight;
                 
-                // 70% success rate for demo purposes
-                const isFaceDetected = Math.random() > 0.3;
+                // Draw current frame
+                context.drawImage(faceidVideo, 0, 0, faceidCanvas.width, faceidCanvas.height);
                 
-                if (isFaceDetected) {
-                    faceidStatus.innerHTML = '<span class="faceid-success">Wajah dikenali! Mengautentikasi...</span>';
-                    faceidScanning.style.display = 'none';
-                    
-                    // Simulate authentication process
-                    setTimeout(() => {
-                        if (!isScanning) return;
-                        
-                        // Simulate successful authentication
+                // Auto-capture after 2 seconds for better face positioning
+                setTimeout(() => {
+                    if (isScanning) {
                         authenticateWithFaceID();
-                    }, 1500);
-                } else {
-                    faceidStatus.innerHTML = '<span class="faceid-error">Wajah tidak dikenali. Coba lagi.</span>';
-                    faceidRetry.style.display = 'inline-block';
-                    faceidScanning.style.display = 'none';
-                }
-            }, 2000);
+                    }
+                }, 2000);
+            } else {
+                // Retry if video not ready
+                setTimeout(detectFace, 100);
+            }
         }
+
 
         // Authenticate with Face ID
         async function authenticateWithFaceID() {
             try {
-                // In a real implementation, you would send the captured image to your backend
-                // For this demo, we'll simulate the API call
+                faceidStatus.innerHTML = '<div class="faceid-loading"></div><span class="ml-2">Mengambil gambar...</span>';
                 
                 // Capture the current frame
                 const context = faceidCanvas.getContext('2d');
+                faceidCanvas.width = faceidVideo.videoWidth;
+                faceidCanvas.height = faceidVideo.videoHeight;
                 context.drawImage(faceidVideo, 0, 0, faceidCanvas.width, faceidCanvas.height);
                 
-                // Convert to blob for sending to server
-                faceidCanvas.toBlob(async (blob) => {
-                    try {
-                        const formData = new FormData();
-                        formData.append('face_image', blob);
-                        
-                        // Send to your backend for face recognition
-                        const response = await fetch('/api/face-login', {
-                            method: 'POST',
-                            headers: {
-                                'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]').getAttribute('content')
-                            },
-                            body: formData
-                        });
-                        
-                        const data = await response.json();
-                        
-                        if (response.ok && data.success) {
-                            // Login successful
-                            handleSuccessfulLogin(data);
-                        } else {
-                            // Login failed
-                            faceidStatus.innerHTML = `<span class="faceid-error">${data.message || 'Autentikasi gagal'}</span>`;
-                            faceidRetry.style.display = 'inline-block';
-                        }
-                    } catch (error) {
-                        console.error('Face ID authentication error:', error);
-                        faceidStatus.innerHTML = '<span class="faceid-error">Terjadi kesalahan saat autentikasi.</span>';
-                        faceidRetry.style.display = 'inline-block';
+                faceidStatus.innerHTML = '<div class="faceid-loading"></div><span class="ml-2">Memproses wajah...</span>';
+                
+                // Convert canvas to base64 data URI
+                const imageDataUrl = faceidCanvas.toDataURL('image/jpeg', 0.8);
+                
+                faceidStatus.innerHTML = '<div class="faceid-loading"></div><span class="ml-2">Mengautentikasi...</span>';
+                
+                // Send to backend for face recognition
+                const response = await fetch('/api/authenticate', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]').getAttribute('content'),
+                        'Accept': 'application/json'
+                    },
+                    body: JSON.stringify({
+                        image: imageDataUrl,
+                        tolerance: 0.6 // Optional: adjust face recognition sensitivity
+                    })
+                });
+                
+                const data = await response.json();
+                
+                if (response.ok && data.success && data.authenticated) {
+                    // Login successful
+                    faceidStatus.innerHTML = '<span class="faceid-success">✓ Autentikasi berhasil!</span>';
+                    faceidScanning.style.display = 'none';
+                    
+                    // Save user data and token
+                    localStorage.setItem('token', data.token);
+                    localStorage.setItem('role', data.user.role);
+                    localStorage.setItem('user_id', data.user.id);
+                    localStorage.setItem('name', data.user.name);
+                    
+                    const userRole = data.user.role;
+                    
+                    // Save outlet data if not admin
+                    if (userRole !== 'admin' && data.user.outlet_id) {
+                        localStorage.setItem('outlet_id', data.user.outlet_id);
                     }
-                }, 'image/jpeg', 0.8);
+                    
+                    // Show success notification
+                    showSuccess(`Selamat datang, ${data.user.name}! Confidence: ${(data.confidence * 100).toFixed(1)}%`);
+                    
+                    // Stop camera
+                    stopFaceRecognition();
+                    
+                    // Close modal
+                    setTimeout(() => {
+                        faceidModal.classList.remove('active');
+                        
+                        // Redirect based on role
+                        if (userRole === 'kasir') {
+                            window.location.href = '/pos';
+                        } else {
+                            window.location.href = '/dashboard';
+                        }
+                    }, 1500);
+                    
+                } else {
+                    // Authentication failed
+                    const errorMessage = data.message || 'Wajah tidak dikenali';
+                    faceidStatus.innerHTML = `<span class="faceid-error">✗ ${errorMessage}</span>`;
+                    faceidRetry.style.display = 'inline-block';
+                    faceidScanning.style.display = 'none';
+                    
+                    showError(errorMessage);
+                }
                 
             } catch (error) {
                 console.error('Face ID authentication error:', error);
-                faceidStatus.innerHTML = '<span class="faceid-error">Terjadi kesalahan saat autentikasi.</span>';
+                faceidStatus.innerHTML = '<span class="faceid-error">✗ Terjadi kesalahan koneksi</span>';
                 faceidRetry.style.display = 'inline-block';
+                faceidScanning.style.display = 'none';
+                
+                showError('Tidak dapat terhubung ke server. Pastikan koneksi internet aktif.');
             }
         }
+
+        async function startFaceRecognitionWithManualCapture() {
+            try {
+                faceidStatus.innerHTML = '<div class="faceid-loading"></div><span class="ml-2">Mengakses kamera...</span>';
+                faceidRetry.style.display = 'none';
+                
+                // Hide manual capture button if exists
+                const captureBtn = document.getElementById('faceidCapture');
+                if (captureBtn) captureBtn.style.display = 'none';
+                
+                // Access camera
+                stream = await navigator.mediaDevices.getUserMedia({ 
+                    video: { 
+                        width: { ideal: 640 }, 
+                        height: { ideal: 480 },
+                        facingMode: 'user' 
+                    } 
+                });
+                
+                faceidVideo.srcObject = stream;
+                isScanning = true;
+                
+                // Wait for video to load
+                faceidVideo.onloadedmetadata = () => {
+                    faceidVideo.play();
+                    
+                    // Option 1: Auto-detect (current implementation)
+                    faceidStatus.innerHTML = '<div class="faceid-loading"></div><span class="ml-2">Memindai wajah...</span>';
+                    detectFace();
+                    
+                    // Option 2: Manual capture (uncomment to use)
+                    // addManualCaptureButton();
+                };
+                
+            } catch (error) {
+                console.error('Error accessing camera:', error);
+                let errorMessage = 'Tidak dapat mengakses kamera.';
+                
+                if (error.name === 'NotAllowedError') {
+                    errorMessage = 'Izin kamera ditolak. Silakan izinkan akses kamera.';
+                } else if (error.name === 'NotFoundError') {
+                    errorMessage = 'Kamera tidak ditemukan pada perangkat.';
+                } else if (error.name === 'NotReadableError') {
+                    errorMessage = 'Kamera sedang digunakan aplikasi lain.';
+                }
+                
+                faceidStatus.innerHTML = `<span class="faceid-error">✗ ${errorMessage}</span>`;
+                faceidRetry.style.display = 'inline-block';
+                faceidScanning.style.display = 'none';
+                
+                showError(errorMessage);
+            }
+        }
+
 
         // Handle successful login
         function handleSuccessfulLogin(data) {
@@ -714,6 +795,15 @@
                     window.location.href = '/dashboard';
                 }
             }, 1500);
+        }
+
+        function debugFaceRecognition() {
+            console.log('=== Face Recognition Debug Info ===');
+            console.log('API URL:', '/api/authenticate');
+            console.log('Video dimensions:', faceidVideo.videoWidth, 'x', faceidVideo.videoHeight);
+            console.log('Canvas dimensions:', faceidCanvas.width, 'x', faceidCanvas.height);
+            console.log('Stream active:', stream && stream.active);
+            console.log('Is scanning:', isScanning);
         }
 
         // Regular login form submission
