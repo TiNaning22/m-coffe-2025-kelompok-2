@@ -279,6 +279,26 @@
                     </button>
                 </div>
             </div>
+            {{-- Cart section end --}}
+
+            <div class="recommendation-section w-1/4 bg-gray-50 border-l border-gray-200 flex flex-col overflow-hidden">
+                <div class="recommendation-header p-4 border-b">
+                    <h4 class="text-lg m-0 flex items-center font-semibold">
+                        <i class="fas fa-lightbulb text-yellow-500 mr-3"></i> Rekomendasi
+                    </h4>
+                    <p class="text-sm text-gray-500 mt-1">Sering dibeli bersama</p>
+                </div>
+                
+                <div id="recommendationContainer" class="p-4 overflow-y-auto">
+                    <!-- Recommendations will appear here -->
+                    <div class="empty-recommendation text-center py-8 text-gray-400">
+                        <i class="fas fa-shopping-basket text-3xl mb-3"></i>
+                        <p class="text-sm">Tambahkan produk untuk melihat rekomendasi</p>
+                    </div>
+                </div>
+            </div>
+        {{-- Recommendation section end --}}
+
         </div>
     </div>
 
