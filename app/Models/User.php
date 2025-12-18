@@ -26,6 +26,8 @@ class User extends Authenticatable
         'role',
         'outlet_id',
         'is_active',
+        'face_encoding',
+        'face_registered_at',
     ];
 
     /**
@@ -36,6 +38,7 @@ class User extends Authenticatable
     protected $hidden = [
         'password',
         'remember_token',
+        'face_encoding',
     ];
     /**
      * Get the attributes that should be cast.
@@ -47,6 +50,7 @@ class User extends Authenticatable
         return [
             'is_active' => 'boolean',
             'email_verified_at' => 'datetime',
+            'face_registered_at' => 'datetime',
             'password' => 'hashed',
         ];
     }
