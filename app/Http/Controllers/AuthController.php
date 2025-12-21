@@ -208,7 +208,7 @@ class AuthController extends Controller
         }
     }
 
-   public function register(Request $request)
+    public function register(Request $request)
     {
         $validator = Validator::make($request->all(), [
             'name' => 'required|string|max:255',
@@ -262,6 +262,7 @@ class AuthController extends Controller
                 if ($faceRegistrationResult['success']) {
                     $user->update([
                         'face_encoding' => $faceRegistrationResult['encoding'] ?? null,
+                        // 'face_encoding' => $updatedUser->face_encoding,
                         'face_registered_at' => now(),
                     ]);
                 }

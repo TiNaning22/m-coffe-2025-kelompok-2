@@ -2,12 +2,13 @@
 
 namespace App\Http\Controllers;
 
-use App\Http\Controllers\Controller;
+use App\Models\User;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Log;
+use App\Http\Controllers\Controller;
+use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Validator;
-use Illuminate\Support\Facades\Log;
-use App\Models\User;
 
 class FaceRecognitionController extends Controller
 {
@@ -163,6 +164,8 @@ class FaceRecognitionController extends Controller
                         'message' => 'User tidak aktif atau tidak ditemukan'
                     ], 401);
                 }
+
+                // Auth::login($user);
 
                 // Generate token (jika pakai Sanctum)
                 $token = $user->createToken('face-recognition-login')->plainTextToken;

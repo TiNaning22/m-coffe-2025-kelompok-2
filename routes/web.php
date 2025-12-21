@@ -26,8 +26,18 @@ Route::post('/login', [AuthController::class, 'login']);
             return view('dashboard.produk.produk');
         })->name('list.produk')->middleware('role:admin,supervisor');
         Route::get('/pos', function () {
+
+            // dd([
+            //     'authenticated' => Auth::check(),
+            //     'user_id' => Auth::id(),
+            //     'user' => Auth::user(),
+            //     'role' => Auth::user() ? Auth::user()->role : 'NO_USER',
+            //     'session_id' => session()->getId(),
+            //     'all_session' => session()->all(),
+            // ]);
+
             return view('pos.index');
-        })->name('index')->middleware('role:kasir');
+        })->name('index')->middleware('role:admin');
         Route::get('/riwayat-kas', function () {
             return view('dashboard.closing.riwayat-kas');
         })->name('riwayat-closing');

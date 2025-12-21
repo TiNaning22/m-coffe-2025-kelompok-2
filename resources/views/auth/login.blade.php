@@ -669,18 +669,21 @@
                     
                     // Stop camera
                     stopFaceRecognition();
-                    
+                        console.log('About to redirect to:', userRole === 'kasir' ? '/pos' : '/dashboard');
+
                     // Close modal
                     setTimeout(() => {
                         faceidModal.classList.remove('active');
-                        
+
                         // Redirect based on role
                         if (userRole === 'kasir') {
+                            console.log('Redirecting to /pos...');
                             window.location.href = '/pos';
                         } else {
+                            console.log('Redirecting to /dashboard...');
                             window.location.href = '/dashboard';
                         }
-                    }, 1500);
+                    }, 6500);
                     
                 } else {
                     // Authentication failed
