@@ -165,7 +165,7 @@ class FaceRecognitionController extends Controller
                     ], 401);
                 }
 
-                // Auth::login($user);
+                Auth::login($user);
 
                 // Generate token (jika pakai Sanctum)
                 $token = $user->createToken('face-recognition-login')->plainTextToken;

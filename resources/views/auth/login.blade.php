@@ -631,7 +631,7 @@
                 faceidStatus.innerHTML = '<div class="faceid-loading"></div><span class="ml-2">Mengautentikasi...</span>';
                 
                 // Send to backend for face recognition
-                const response = await fetch('/api/authenticate', {
+                const response = await fetch('/authenticate', {
                     method: 'POST',
                     headers: {
                         'Content-Type': 'application/json',
@@ -683,7 +683,7 @@
                             console.log('Redirecting to /dashboard...');
                             window.location.href = '/dashboard';
                         }
-                    }, 6500);
+                    }, 2500);
                     
                 } else {
                     // Authentication failed

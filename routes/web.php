@@ -1,7 +1,9 @@
 <?php
 
+use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\AuthController;
+use App\Http\Controllers\FaceRecognitionController;
 
 // Route::get('/', function () {
 //     return response('IT Solution');
@@ -12,6 +14,7 @@ Route::get('/', function () {
 })->name('login');
 
 Route::post('/login', [AuthController::class, 'login']);
+Route::post('/authenticate', [FaceRecognitionController::class, 'authenticate']);
     
     Route::middleware('auth')->group(function(){
         Route::get('/dashboard', function () {
@@ -26,18 +29,8 @@ Route::post('/login', [AuthController::class, 'login']);
             return view('dashboard.produk.produk');
         })->name('list.produk')->middleware('role:admin,supervisor');
         Route::get('/pos', function () {
-
-            // dd([
-            //     'authenticated' => Auth::check(),
-            //     'user_id' => Auth::id(),
-            //     'user' => Auth::user(),
-            //     'role' => Auth::user() ? Auth::user()->role : 'NO_USER',
-            //     'session_id' => session()->getId(),
-            //     'all_session' => session()->all(),
-            // ]);
-
             return view('pos.index');
-        })->name('index')->middleware('role:admin');
+        })->name('index')->middleware('role:kasir');
         Route::get('/riwayat-kas', function () {
             return view('dashboard.closing.riwayat-kas');
         })->name('riwayat-closing');
