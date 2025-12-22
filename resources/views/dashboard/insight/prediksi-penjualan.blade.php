@@ -131,7 +131,7 @@
     <!-- Header + Filter -->
     <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4 mb-6">
         <div class="flex-1">
-            <h2 class="text-2xl font-bold text-gray-800 mb-2">📊 Grafik Prediksi Kuantitas Penjualan</h2>
+            <h2 class="text-2xl font-bold text-gray-800 mb-2">Grafik Prediksi Kuantitas Penjualan</h2>
             <p class="text-sm text-gray-600" id="chartSubtitle">Pilih periode tanggal untuk melihat prediksi</p>
         </div>
         
@@ -181,7 +181,7 @@
 
 <!-- Model Information -->
 <div class="bg-white rounded-lg shadow-lg p-6 mb-6">
-    <h3 class="text-lg font-bold text-gray-800 mb-4">ℹ️ Informasi Model Prediksi</h3>
+    <h3 class="text-lg font-bold text-gray-800 mb-4">ℹInformasi Model Prediksi</h3>
     
     <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
         <div class="bg-blue-50 border border-blue-200 rounded-lg p-4">
@@ -212,7 +212,7 @@
 
 <!-- Insights & Recommendations -->
 <div class="bg-white rounded-lg shadow-lg p-6 mb-6">
-    <h3 class="text-lg font-bold text-gray-800 mb-4">💡 Insights & Rekomendasi</h3>
+    <h3 class="text-lg font-bold text-gray-800 mb-4">Insights & Rekomendasi</h3>
     
     <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
         <div class="bg-green-50 border border-green-200 rounded-xl p-5">

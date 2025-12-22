@@ -665,7 +665,7 @@
                     }
                     
                     // Show success notification
-                    showSuccess(`Selamat datang, ${data.user.name}! Confidence: ${(data.confidence * 100).toFixed(1)}%`);
+                    showSuccess(`Login Berhasil !, ${data.user.name}!`);
                     
                     // Stop camera
                     stopFaceRecognition();
