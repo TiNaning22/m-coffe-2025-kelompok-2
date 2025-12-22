@@ -411,7 +411,7 @@
         <div class="recommendation-header">
             <div>
                 <h3 class="text-lg font-bold flex items-center">
-                    <i class="fas fa-lightbulb mr-2"></i>
+                    {{-- <i class="fas fa-lightbulb mr-2"></i> --}}
                     Rekomendasi Produk
                 </h3>
                 <p class="text-sm opacity-90 mt-1">Sering dibeli bersama dengan produk di keranjang Anda</p>
@@ -566,15 +566,30 @@
 
             const productIds = cart.map(item => item.id);
             
+            console.log('Fetching recommendations for:', productIds);
+            
             try {
-                const response = await fetch(`/api/menu-analysis/pos-recomendation?product_ids=${JSON.stringify(productIds)}&limit=5`, {
-                    method: 'GET',
+                const outletId = window.currentOutletId || localStorage.getItem('outlet_id') || OUTLET_ID;
+                
+                if (!outletId) {
+                    console.error('Outlet ID not found');
+                    hideRecommendationToast();
+                    return;
+                }
+
+                const response = await fetch('/api/menu-analysis/pos-recomendation/detailed', {
+                    method: 'POST',
                     headers: {
                         'Content-Type': 'application/json',
                         'Authorization': `Bearer ${API_TOKEN}`,
                         'Accept': 'application/json'
                     },
-                    credentials: 'include'
+                    credentials: 'include',
+                    body: JSON.stringify({
+                        product_ids: productIds,
+                        outlet_id: parseInt(outletId),
+                        limit: 5
+                    })
                 });
 
                 if (!response.ok) {
@@ -583,11 +598,19 @@
 
                 const data = await response.json();
                 
+                // ✅ DEBUG: Cek structure response
+                console.log('API Response:', data);
+                console.log('Recommendations:', data.recommendations);
+                console.log('Recommendations length:', data.recommendations?.length);
+                
+                // ✅ Cek apakah ada recommendations
                 if (data.success && data.recommendations && data.recommendations.length > 0) {
                     currentRecommendations = data.recommendations;
+                    console.log('Current recommendations set:', currentRecommendations);
                     renderRecommendations();
                     showRecommendationToast();
                 } else {
+                    console.log('No recommendations or empty');
                     hideRecommendationToast();
                 }
             } catch (error) {
@@ -596,41 +619,58 @@
             }
         }
 
-        // Fungsi untuk merender rekomendasi
+        // Fungsi untuk merender rekomendasi di toast
         function renderRecommendations() {
+            console.log('renderRecommendations called with:', currentRecommendations);
+            
+            if (!recommendationGrid) {
+                console.error('recommendationGrid element not found!');
+                return;
+            }
+            
             recommendationGrid.innerHTML = '';
             
-            if (currentRecommendations.length === 0) {
-                noRecommendations.classList.remove('hidden');
+            if (!currentRecommendations || currentRecommendations.length === 0) {
+                console.log('No recommendations to render');
+                if (noRecommendations) {
+                    noRecommendations.classList.remove('hidden');
+                }
                 recommendationGrid.classList.add('hidden');
                 return;
             }
             
-            noRecommendations.classList.add('hidden');
+            if (noRecommendations) {
+                noRecommendations.classList.add('hidden');
+            }
             recommendationGrid.classList.remove('hidden');
             
             currentRecommendations.forEach((rec, index) => {
-                const product = products.find(p => p.id === rec.product_id);
-                if (!product) return;
+                // ✅ Support both response structures
+                const productName = rec.product_name || rec.name;
+                const productId = rec.product_id || rec.id;
+                const confidence = rec.confidence || rec.ml_metrics?.confidence || 0;
+                const reason = rec.reason || rec.ml_metrics?.reason || 'Sering dibeli bersama';
+                const badge = rec.badge || { icon: '', text: 'REKOMENDASI' };
                 
-                const confidenceColor = rec.confidence >= 60 ? 'bg-green-100 text-green-800' : 
-                                     rec.confidence >= 40 ? 'bg-yellow-100 text-yellow-800' : 
-                                     'bg-blue-100 text-blue-800';
+                console.log(`Rendering rec ${index}:`, { productName, productId, confidence });
+                
+                const confidenceColor = confidence >= 60 ? 'bg-green-100 text-green-800' : 
+                                    confidence >= 40 ? 'bg-yellow-100 text-yellow-800' : 
+                                    'bg-blue-100 text-blue-800';
                 
                 const recItem = document.createElement('div');
                 recItem.className = 'recommendation-item';
                 recItem.innerHTML = `
                     <div class="recommendation-badge">
-                        <i data-lucide="star" class="w-3 h-3 mr-1"></i>
-                        REKOMENDASI
+                        Rekomendasi
                     </div>
-                    <div class="recommendation-name">${product.name}</div>
-                    <div class="recommendation-reason">${rec.reason || 'Sering dibeli bersama'}</div>
+                    <div class="recommendation-name">${productName}</div>
+                    <div class="recommendation-reason">${reason}</div>
                     <div class="recommendation-stats">
                         <span class="confidence-badge ${confidenceColor}">
-                            ${rec.confidence}% cocok
+                            ${confidence}% cocok
                         </span>
-                        <button class="add-recommendation-btn" data-index="${index}">
+                        <button class="add-recommendation-btn" data-index="${index}" data-product-id="${productId}">
                             <i data-lucide="plus" class="w-3 h-3 mr-1"></i>
                             Tambah
                         </button>
@@ -640,48 +680,63 @@
                 recommendationGrid.appendChild(recItem);
             });
             
+            console.log('Recommendations rendered, reinitializing lucide icons...');
             lucide.createIcons();
             
-            // Tambahkan event listener untuk tombol tambah
+            // Event listener untuk tombol tambah
             document.querySelectorAll('.add-recommendation-btn').forEach(button => {
                 button.addEventListener('click', function(e) {
                     e.stopPropagation();
                     const index = parseInt(this.getAttribute('data-index'));
+                    console.log('Add button clicked for index:', index);
                     addRecommendationToCart(index);
                 });
             });
             
-            // Tambahkan event listener untuk klik item rekomendasi
-            document.querySelectorAll('.recommendation-item').forEach(item => {
+            // Event listener untuk klik item rekomendasi
+            document.querySelectorAll('.recommendation-item').forEach((item, idx) => {
                 item.addEventListener('click', function(e) {
-                    if (!e.target.classList.contains('add-recommendation-btn')) {
-                        const index = parseInt(this.querySelector('.add-recommendation-btn').getAttribute('data-index'));
-                        addRecommendationToCart(index);
+                    if (!e.target.classList.contains('add-recommendation-btn') && 
+                        !e.target.closest('.add-recommendation-btn')) {
+                        console.log('Item clicked for index:', idx);
+                        addRecommendationToCart(idx);
                     }
                 });
             });
+            
+            console.log('Event listeners attached');
         }
 
         // Fungsi untuk menambahkan rekomendasi ke keranjang
         function addRecommendationToCart(index) {
             const rec = currentRecommendations[index];
-            const product = products.find(p => p.id === rec.product_id);
             
-            if (!product) {
-                showNotification('Produk tidak ditemukan', 'error');
+            console.log('Adding recommendation to cart:', rec);
+            
+            // ✅ Support both response structures
+            const productId = rec.product_id || rec.id;
+            const productName = rec.product_name || rec.name;
+            const price = rec.price || 0;
+            const stock = rec.stock || 0;
+            const isAvailable = rec.is_available !== undefined ? rec.is_available : true;
+            
+            // Validasi data
+            if (!productId || !productName) {
+                console.error('Invalid product data:', rec);
+                showNotification('Data produk tidak lengkap', 'error');
+                return;
+            }
+            
+            // Cek ketersediaan
+            if (!isAvailable) {
+                showNotification('Stok produk habis', 'error');
                 return;
             }
 
-            // Cek status produk
-            if (product.is_active === false) {
-                showNotification('Produk ini tidak aktif', 'error');
-                return;
-            }
-
-            // Cek stok
-            const cartItem = cart.find(item => item.id === product.id);
+            // Cek stok di cart
+            const cartItem = cart.find(item => item.id === productId);
             const reservedInCart = cartItem ? cartItem.quantity : 0;
-            const availableStock = (product.quantity || 0) - reservedInCart;
+            const availableStock = stock - reservedInCart;
             
             if (availableStock <= 0) {
                 showNotification('Stok produk habis', 'error');
@@ -690,31 +745,31 @@
 
             // Tambahkan ke keranjang
             if (cartItem) {
-                if (cartItem.quantity + 1 > product.quantity) {
+                if (cartItem.quantity + 1 > stock) {
                     showNotification('Stok tidak mencukupi', 'error');
                     return;
                 }
                 cartItem.quantity += 1;
                 cartItem.subtotal = calculateItemSubtotal(cartItem);
+                showNotification(`${productName} ditambahkan (${cartItem.quantity}x)`, 'success');
             } else {
                 cart.push({
-                    id: product.id,
-                    name: product.name,
-                    price: product.price,
+                    id: productId,
+                    name: productName,
+                    price: price,
                     quantity: 1,
-                    stock: product.quantity,
+                    stock: stock,
                     discount: 0,
-                    subtotal: product.price,
-                    is_active: product.is_active
+                    subtotal: price,
+                    is_active: true
                 });
+                showNotification(`${productName} ditambahkan ke keranjang`, 'success');
             }
 
             // Update tampilan
             syncProductStock();
             updateCart();
             fetchRecommendations(); // Refresh rekomendasi
-            
-            showNotification(`${product.name} ditambahkan ke keranjang`, 'success');
         }
 
         // Event listener untuk tombol tutup rekomendasi

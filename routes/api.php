@@ -187,7 +187,6 @@ Route::middleware('auth:sanctum')->group(function () {
 
         Route::prefix('menu-analysis')->group(function () {
             Route::get('/basket-menus', [MLAnalyticsController::class, 'getData']);
-            Route::get('/pos-recomendation', [MLAnalyticsController::class, 'getRecommendations']);
             Route::get('/favorite-menus', [MLAnalyticsController::class, 'favoriteMenu']);
             Route::get('/forecast', [MLAnalyticsController::class, 'salesForecast']);
             Route::post('/clear-cache', [MenuAnalysisController::class, 'clearCache']);
@@ -209,6 +208,10 @@ Route::middleware('auth:sanctum')->group(function () {
         Route::get('/members', [MemberController::class, 'index']);
         Route::post('/print-receipt', [PrintController::class, 'printReceipt']);
         Route::post('/test-printer', [PrintController::class, 'testPrinter']);
+
+        Route::post('/menu-analysis/pos-recomendation', [MLAnalyticsController::class, 'getRecommendations']);
+        Route::post('menu-analysis/pos-recomendation/detailed', [MLAnalyticsController::class, 'getDetailedRecommendations']);
+
 
         Route::get('/kasir-admin', function () {
             return response()->json([
