@@ -76,7 +76,7 @@
     <div class="mb-3 md:mb-0 flex items-start gap-2">
         <i data-lucide="store" class="w-5 h-5 text-gray-600 mt-1"></i>
         <div>
-            <h4 class="text-lg font-semibold text-gray-800">Menampilkan laporan untuk: <span id="outletName">MCoffee - Pusat</span></h4>
+            <h4 class="text-lg font-semibold text-gray-800">Menampilkan Prediksi Menu Favorit untuk: <span id="outletName">Loading...</span></h4>
             <p class="text-sm text-gray-600" id="outletPeriodInfo">Silakan pilih periode tanggal di atas</p>
         </div>
     </div>
@@ -89,6 +89,48 @@
     </div>
 </div>
 
+<!-- Summary Stats -->
+<div class="grid grid-cols-1 md:grid-cols-4 gap-4 mb-6">
+    <div class="bg-white rounded-lg shadow p-4">
+        <div class="flex items-center justify-between">
+            <div>
+                <p class="text-sm text-gray-600">Total Menu Terjual</p>
+                <p id="totalMenuSold" class="text-2xl font-bold text-gray-800">0</p>
+            </div>
+            <i data-lucide="package" class="w-8 h-8 text-green-600"></i>
+        </div>
+    </div>
+    
+    <div class="bg-white rounded-lg shadow p-4">
+        <div class="flex items-center justify-between">
+            <div>
+                <p class="text-sm text-gray-600">Total Pendapatan</p>
+                <p id="totalRevenue" class="text-2xl font-bold text-gray-800">Rp 0</p>
+            </div>
+            <i data-lucide="dollar-sign" class="w-8 h-8 text-blue-600"></i>
+        </div>
+    </div>
+    
+    <div class="bg-white rounded-lg shadow p-4">
+        <div class="flex items-center justify-between">
+            <div>
+                <p class="text-sm text-gray-600">Total Order</p>
+                <p id="totalOrders" class="text-2xl font-bold text-gray-800">0</p>
+            </div>
+            <i data-lucide="shopping-cart" class="w-8 h-8 text-purple-600"></i>
+        </div>
+</div>
+    
+    <div class="bg-white rounded-lg shadow p-4">
+        <div class="flex items-center justify-between">
+            <div>
+                <p class="text-sm text-gray-600">Produk Unik</p>
+                <p id="uniqueProducts" class="text-2xl font-bold text-gray-800">0</p>
+            </div>
+            <i data-lucide="layers" class="w-8 h-8 text-orange-600"></i>
+        </div>
+    </div>
+</div>
 
 <!-- Main Content -->
 <div class="bg-white rounded-lg shadow-lg p-6 mb-6">
@@ -158,70 +200,60 @@
     </div>
 </div>
 
-<!-- Summary Stats -->
-<div class="grid grid-cols-1 md:grid-cols-4 gap-4 mb-6">
-    <div class="bg-white rounded-lg shadow p-4">
-        <div class="flex items-center justify-between">
-            <div>
-                <p class="text-sm text-gray-600">Total Menu Terjual</p>
-                <p id="totalMenuSold" class="text-2xl font-bold text-gray-800">0</p>
-            </div>
-            <i data-lucide="package" class="w-8 h-8 text-green-600"></i>
+
+<!-- Recommendation Section -->
+<div class="bg-white rounded-lg shadow-lg p-6 mb-6">
+    <div class="flex items-center gap-2 mb-4">
+        <i data-lucide="brain" class="w-5 h-5 text-[#3b6b0d]"></i>
+        <h3 class="text-lg font-bold text-gray-800">Rekomendasi Berdasarkan AI</h3>
+    </div>
+    
+    <!-- Tabs for different recommendation types -->
+    <div class="mb-6 border-b border-gray-200">
+        <div class="flex gap-2 overflow-x-auto">
+            <button onclick="showRecommendationTab('stock')" class="px-4 py-2 text-sm font-medium border-b-2 border-transparent hover:text-[#3b6b0d] transition-colors recommendation-tab active" data-tab="stock">
+                <i data-lucide="package" class="w-4 h-4 inline-block mr-1"></i>
+                Manajemen Stok
+            </button>
+            <button onclick="showRecommendationTab('insight')" class="px-4 py-2 text-sm font-medium border-b-2 border-transparent hover:text-[#3b6b0d] transition-colors recommendation-tab" data-tab="insight">
+                <i data-lucide="lightbulb" class="w-4 h-4 inline-block mr-1"></i>
+                Insights & Analisis
+            </button>
         </div>
     </div>
     
-    <div class="bg-white rounded-lg shadow p-4">
-        <div class="flex items-center justify-between">
-            <div>
-                <p class="text-sm text-gray-600">Total Pendapatan</p>
-                <p id="totalRevenue" class="text-2xl font-bold text-gray-800">Rp 0</p>
-            </div>
-            <i data-lucide="dollar-sign" class="w-8 h-8 text-blue-600"></i>
+    <!-- Stock Management Recommendations -->
+    <div id="stockRecommendationTab" class="recommendation-content">
+        <h4 class="font-semibold text-gray-700 mb-3">Rekomendasi Manajemen Stok</h4>
+        <div class="space-y-4" id="stockRecommendations">
+            <!-- Stock recommendations will be populated here -->
         </div>
     </div>
     
-    <div class="bg-white rounded-lg shadow p-4">
-        <div class="flex items-center justify-between">
-            <div>
-                <p class="text-sm text-gray-600">Total Order</p>
-                <p id="totalOrders" class="text-2xl font-bold text-gray-800">0</p>
-            </div>
-            <i data-lucide="shopping-cart" class="w-8 h-8 text-purple-600"></i>
-        </div>
-    </div>
-    
-    <div class="bg-white rounded-lg shadow p-4">
-        <div class="flex items-center justify-between">
-            <div>
-                <p class="text-sm text-gray-600">Produk Unik</p>
-                <p id="uniqueProducts" class="text-2xl font-bold text-gray-800">0</p>
-            </div>
-            <i data-lucide="layers" class="w-8 h-8 text-orange-600"></i>
+    <!-- Insights & Analysis -->
+    <div id="insightRecommendationTab" class="recommendation-content hidden">
+        <h4 class="font-semibold text-gray-700 mb-3">Insights & Analisis</h4>
+        <div class="space-y-4" id="insightRecommendations">
+            <!-- Insights will be populated here -->
         </div>
     </div>
 </div>
 
-<!-- Recommendation Section -->
+<!-- Performance Metrics -->
 <div class="bg-white rounded-lg shadow-lg p-6">
-    <h3 class="text-lg font-bold text-gray-800 mb-4">Rekomendasi Berdasarkan AI</h3>
-    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-        <div class="bg-green-50 border border-green-200 rounded-lg p-4">
-            <div class="flex items-center gap-2 mb-2">
-                <i data-lucide="package" class="w-5 h-5 text-green-600"></i>
-                <h4 class="font-semibold text-green-800">Manajemen Stok</h4>
+    <h3 class="text-lg font-bold text-gray-800 mb-4">Analisis Performa Kategori</h3>
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+        <div>
+            <h4 class="font-medium text-gray-700 mb-3">Distribusi Pendapatan per Kategori</h4>
+            <div class="space-y-3" id="categoryRevenue">
+                <!-- Category revenue distribution will be populated here -->
             </div>
-            <p id="stockRecommendation" class="text-sm text-green-700">
-                Pilih periode tanggal untuk melihat rekomendasi stok
-            </p>
         </div>
-        <div class="bg-blue-50 border border-blue-200 rounded-lg p-4">
-            <div class="flex items-center gap-2 mb-2">
-                <i data-lucide="megaphone" class="w-5 h-5 text-blue-600"></i>
-                <h4 class="font-semibold text-blue-800">Promosi</h4>
+        <div>
+            <h4 class="font-medium text-gray-700 mb-3">Top Performers</h4>
+            <div class="space-y-3" id="topPerformers">
+                <!-- Top performers will be populated here -->
             </div>
-            <p id="promoRecommendation" class="text-sm text-blue-700">
-                Pilih periode tanggal untuk melihat rekomendasi promosi
-            </p>
         </div>
     </div>
 </div>
@@ -229,14 +261,15 @@
 <script>
     // Global variables
     let predictionData = null;
+    let apiResponseData = null;
     let categories = [];
     let currentCategory = 'all';
     let currentSort = 'rank';
-    let currentOutletId = 1;
 
     document.addEventListener('DOMContentLoaded', function() {
         initializePage();
         setupEventListeners();
+        connectOutletSelectionToAnalysis();
     });
 
     function initializePage() {
@@ -248,6 +281,9 @@
         document.getElementById('startDate').value = formatDate(startDate);
         document.getElementById('endDate').value = formatDate(endDate);
         
+        // Update outlet info
+        updateOutletInfoFromSelection();
+        
         // Fetch data with default dates
         fetchDataWithDates();
     }
@@ -257,6 +293,81 @@
         const month = String(date.getMonth() + 1).padStart(2, '0');
         const day = String(date.getDate()).padStart(2, '0');
         return `${year}-${month}-${day}`;
+    }
+
+    // Function to get currently selected outlet ID
+    function getSelectedOutletId() {
+        // First check URL parameters
+        const urlParams = new URLSearchParams(window.location.search);
+        const outletIdFromUrl = urlParams.get('outlet_id');
+        
+        if (outletIdFromUrl) {
+            return outletIdFromUrl;
+        }
+        
+        // Then check localStorage
+        const savedOutletId = localStorage.getItem('selectedOutletId');
+        
+        if (savedOutletId) {
+            return savedOutletId;
+        }
+        
+        // Default to outlet ID 1 if nothing is found
+        return 1;
+    }
+
+    // Connect to outlet selection dropdown
+    function connectOutletSelectionToAnalysis() {
+        // Listen for outlet changes in localStorage
+        window.addEventListener('storage', function(event) {
+            if (event.key === 'selectedOutletId') {
+                updateOutletInfoFromSelection();
+                fetchDataWithDates();
+            }
+        });
+        
+        // Also watch for clicks on outlet items in dropdown
+        const outletListContainer = document.getElementById('outletListContainer');
+        if (outletListContainer) {
+            outletListContainer.addEventListener('click', function(event) {
+                // Find the clicked li element
+                let targetElement = event.target;
+                while (targetElement && targetElement !== outletListContainer && targetElement.tagName !== 'LI') {
+                    targetElement = targetElement.parentElement;
+                }
+                
+                // If we clicked on an outlet list item
+                if (targetElement && targetElement.tagName === 'LI') {
+                    setTimeout(() => {
+                        updateOutletInfoFromSelection();
+                        fetchDataWithDates();
+                    }, 100);
+                }
+            });
+        }
+    }
+
+    async function updateOutletInfoFromSelection() {
+        try {
+            const outletId = getSelectedOutletId();
+            const response = await fetch(`/api/outlets/${outletId}`, {
+                headers: {
+                    'Authorization': `Bearer ${localStorage.getItem('token')}`,
+                    'Accept': 'application/json'
+                }
+            });
+            
+            const { data, success } = await response.json();
+            
+            if (success && data) {
+                const outletNameElement = document.getElementById('outletName');
+                if (outletNameElement) {
+                    outletNameElement.textContent = `${data.name}`;
+                }
+            }
+        } catch (error) {
+            console.error('Failed to fetch outlet details:', error);
+        }
     }
 
     async function fetchDataWithDates() {
@@ -287,8 +398,8 @@
 
     async function fetchFavoriteMenus(startDate, endDate) {
         const baseUrl = window.location.origin;
-        // Sesuaikan endpoint dengan API yang tersedia
-        const apiUrl = `${baseUrl}/api/menu-analysis/favorite-menus?outlet_id=${currentOutletId}&start_date=${startDate}&end_date=${endDate}`;
+        const outletId = getSelectedOutletId();
+        const apiUrl = `${baseUrl}/api/menu-analysis/favorite-menus?outlet_id=${outletId}&start_date=${startDate}&end_date=${endDate}`;
 
         try {
             const response = await fetch(apiUrl, {
@@ -307,13 +418,17 @@
             }
 
             const result = await response.json();
+            console.log('API Response:', result);
             
             if (result.success) {
+                apiResponseData = result;
                 predictionData = transformApiData(result);
                 updateOutletInfo(result);
                 updateSummaryStats(result.summary);
                 populateCategoryFilter(result.data);
                 updatePredictionTable(predictionData.menu_rankings);
+                updateAiRecommendations(result.recommendations);
+                updatePerformanceMetrics(result.data);
                 showAlert('success', 'Data berhasil dimuat!');
                 showLoading(false);
                 
@@ -331,7 +446,6 @@
 
     function transformApiData(apiData) {
         const menuRankings = apiData.data.map(menu => {
-            // Generate trend based on percentage and average per order
             const trend = determineTrend(menu.percentage, menu.avg_per_order);
             const predictedSales = calculatePrediction(menu.total_sold, menu.percentage);
             
@@ -356,36 +470,37 @@
         return {
             menu_rankings: menuRankings,
             summary: {
-                outlet_name: `MCoffee - ${currentOutletId === 1 ? 'Pusat' : 'Cabang'}`,
-                period_days: apiData.period.days,
-                start_date: apiData.period.start,
-                end_date: apiData.period.end
+                outlet_name: apiData.summary?.outlet_name || 'Outlet',
+                period_days: apiData.period?.days || 0,
+                start_date: apiData.period?.start || '',
+                end_date: apiData.period?.end || '',
+                total_menu_sold: apiData.summary?.total_menu_sold || 0,
+                total_revenue: apiData.summary?.total_revenue || 0,
+                total_orders: apiData.summary?.total_orders || 0,
+                unique_products: apiData.summary?.unique_products || 0
             }
         };
     }
 
     function calculatePrediction(totalSold, percentage) {
-        // Simple prediction: add growth based on percentage
         const growthFactor = percentage > 10 ? 1.15 : percentage > 5 ? 1.08 : 1.02;
         return Math.round(totalSold * growthFactor);
     }
 
     function determineTrend(percentage, avgPerOrder) {
-        // Generate realistic trend based on data
         let trend, trendPercentage;
         
         if (percentage > 12) {
             trend = 'up';
-            trendPercentage = (Math.random() * 15 + 5); // 5-20%
+            trendPercentage = (Math.random() * 15 + 5);
         } else if (percentage > 9) {
             trend = 'stable';
-            trendPercentage = (Math.random() * 6 - 3); // -3 to +3%
+            trendPercentage = (Math.random() * 6 - 3);
         } else {
             trend = 'down';
-            trendPercentage = -(Math.random() * 10 + 2); // -2 to -12%
+            trendPercentage = -(Math.random() * 10 + 2);
         }
         
-        // Adjust based on average per order
         if (avgPerOrder > 3.3) {
             if (trend === 'up') trendPercentage += 3;
             if (trend === 'stable') trend = 'up';
@@ -411,11 +526,26 @@
 
     function updateOutletInfo(apiData) {
         if (apiData && apiData.period) {
-            document.getElementById('outletName').textContent = `MCoffee - ${currentOutletId === 1 ? 'Pusat' : 'Cabang'}`;
-            document.getElementById('outletPeriodInfo').innerHTML = 
-                `Periode analisis: ${apiData.period.start} hingga ${apiData.period.end} (${apiData.period.days} hari)`;
-            document.getElementById('analysisPeriodText').textContent = 
-                `Analisis berdasarkan data penjualan ${apiData.period.start} hingga ${apiData.period.end}`;
+            const outletNameElement = document.getElementById('outletName');
+            const outletPeriodInfoElement = document.getElementById('outletPeriodInfo');
+            const analysisPeriodTextElement = document.getElementById('analysisPeriodText');
+            
+            if (outletNameElement && apiData.summary?.outlet_name) {
+                outletNameElement.textContent = apiData.summary.outlet_name;
+            }
+            
+            if (outletPeriodInfoElement && apiData.period) {
+                outletPeriodInfoElement.innerHTML = 
+                    `Periode analisis: ${apiData.period.start} hingga ${apiData.period.end} (${apiData.period.days} hari)`;
+            }
+            
+            if (analysisPeriodTextElement && apiData.period) {
+                analysisPeriodTextElement.textContent = 
+                    `Analisis berdasarkan data penjualan ${apiData.period.start} hingga ${apiData.period.end}`;
+            }
+        } else {
+            // If no outlet info in data, fetch it from selection
+            updateOutletInfoFromSelection();
         }
     }
 
@@ -433,10 +563,8 @@
         
         if (!categoryFilter) return;
         
-        // Clear existing options except "Semua Kategori"
         categoryFilter.innerHTML = '<option value="all">Semua Kategori</option>';
         
-        // Extract unique categories from menu data
         const uniqueCategories = [...new Set(menuData.map(menu => menu.category))];
         categories = uniqueCategories;
         
@@ -465,7 +593,6 @@
             return;
         }
 
-        // Sort data based on current sort option
         let sortedRankings = [...rankings];
         if (currentSort === 'total_sold') {
             sortedRankings.sort((a, b) => b.total_sold - a.total_sold);
@@ -477,7 +604,6 @@
             sortedRankings.sort((a, b) => a.rank - b.rank);
         }
 
-        // Filter by category if needed
         let filteredRankings = sortedRankings;
         if (currentCategory !== 'all') {
             filteredRankings = sortedRankings.filter(item => 
@@ -498,46 +624,44 @@
         }
 
         filteredRankings.forEach(item => {
-            const trendIcon = getTrendIcon(item.trend);
-            const trendColor = getTrendColor(item.trend);
             const medal = getRankMedal(item.rank);
 
             const row = document.createElement('tr');
             row.className = 'hover:bg-gray-50 transition-colors duration-200';
             row.innerHTML = `
-            <td class="py-4 text-center">
-                <div class="flex items-center justify-center">
-                    ${medal}
-                    <span class="font-bold ${medal ? 'text-white text-sm' : 'text-gray-700'}">${item.rank}</span>
-                </div>
-            </td>
-            <td class="py-4">
-                <div class="font-medium">${item.menu_name}</div>
-                <div class="text-xs text-gray-500">${item.description}</div>
-            </td>
-            <td class="py-4">
-                <span class="px-2 py-1 text-xs rounded-full ${getCategoryColor(item.category)}">
-                    ${item.category}
-                </span>
-            </td>
-            <td class="py-4 text-right font-semibold">${item.total_sold.toLocaleString('id-ID')}</td>
-            <td class="py-4 text-center">
-                <div class="flex items-center justify-center">
-                    <span class="font-semibold ${item.percentage > 10 ? 'text-green-600' : item.percentage > 8 ? 'text-blue-600' : 'text-gray-600'}">
-                        ${item.percentage.toFixed(2)}%
+                <td class="py-4 text-center">
+                    <div class="flex items-center justify-center">
+                        ${medal}
+                        <span class="font-bold ${medal ? 'text-white text-sm' : 'text-gray-700'}">${item.rank}</span>
+                    </div>
+                </td>
+                <td class="py-4">
+                    <div class="font-medium">${item.menu_name}</div>
+                    <div class="text-xs text-gray-500">${item.description}</div>
+                </td>
+                <td class="py-4">
+                    <span class="px-2 py-1 text-xs rounded-full ${getCategoryColor(item.category)}">
+                        ${item.category}
                     </span>
-                </div>
-            </td>
-            <td class="py-4 text-center font-medium">${item.order_count}</td>
-            <td class="py-4 text-center font-medium">${item.avg_per_order.toFixed(2)}</td>
-            <td class="py-4 text-center">
-                <button data-rank="${item.rank}" 
-                        class="detail-button px-3 py-1 text-xs bg-[#3b6b0d] text-white rounded-lg hover:bg-[#2d550a] transition-colors flex items-center gap-1">
-                    <i data-lucide="bar-chart-3" class="w-3 h-3"></i>
-                    Detail
-                </button>
-            </td>
-        `;
+                </td>
+                <td class="py-4 text-right font-semibold">${item.total_sold.toLocaleString('id-ID')}</td>
+                <td class="py-4 text-center">
+                    <div class="flex items-center justify-center">
+                        <span class="font-semibold ${item.percentage > 10 ? 'text-green-600' : item.percentage > 8 ? 'text-blue-600' : 'text-gray-600'}">
+                            ${item.percentage.toFixed(2)}%
+                        </span>
+                    </div>
+                </td>
+                <td class="py-4 text-center font-medium">${item.order_count}</td>
+                <td class="py-4 text-center font-medium">${item.avg_per_order.toFixed(2)}</td>
+                <td class="py-4 text-center">
+                    <button data-rank="${item.rank}" 
+                            class="detail-button px-3 py-1 text-xs bg-[#3b6b0d] text-white rounded-lg hover:bg-[#2d550a] transition-colors flex items-center gap-1">
+                        <i data-lucide="bar-chart-3" class="w-3 h-3"></i>
+                        Detail
+                    </button>
+                </td>
+            `;
             tableBody.appendChild(row);
 
             const detailButton = row.querySelector('.detail-button');
@@ -548,34 +672,248 @@
             }
         });
 
-        updateAiRecommendations(filteredRankings);
-
         if (window.lucide) {
             window.lucide.createIcons();
+        }
+    }
+
+    function updateAiRecommendations(recommendations) {
+        if (!recommendations) return;
+        
+        updateStockRecommendations(recommendations.stock_management);
+        updateInsightRecommendations(recommendations.insights);
+    }
+
+    function updateStockRecommendations(stockRecommendations) {
+        const container = document.getElementById('stockRecommendations');
+        if (!container || !stockRecommendations) return;
+        
+        container.innerHTML = '';
+        
+        stockRecommendations.forEach(rec => {
+            const priorityColor = getPriorityColor(rec.priority);
+            
+            const item = document.createElement('div');
+            item.className = 'bg-white border rounded-lg p-4';
+            item.innerHTML = `
+                <div class="flex justify-between items-start mb-2">
+                    <div class="flex-1">
+                        <div class="flex items-center gap-2 mb-1">
+                            <span class="px-2 py-1 text-xs rounded-full ${priorityColor}">
+                                ${rec.priority}
+                            </span>
+                            <h5 class="font-semibold text-gray-800">${rec.product_name}</h5>
+                            <span class="text-xs px-2 py-1 rounded ${getCategoryColor(rec.category)}">
+                                ${rec.category}
+                            </span>
+                        </div>
+                        <p class="text-sm text-gray-600 mb-3">${rec.reason}</p>
+                        
+                        <div class="grid grid-cols-2 md:grid-cols-4 gap-3 text-sm">
+                            <div>
+                                <p class="text-gray-500 text-xs">Rata-rata Harian</p>
+                                <p class="font-semibold">${rec.avg_daily_sales} unit</p>
+                            </div>
+                            <div>
+                                <p class="text-gray-500 text-xs">Stok Direkomendasikan</p>
+                                <p class="font-semibold text-green-600">${rec.recommended_stock} unit</p>
+                            </div>
+                            <div>
+                                <p class="text-gray-500 text-xs">Minimal Stok</p>
+                                <p class="font-semibold text-red-600">${rec.min_stock_level} unit</p>
+                            </div>
+                            <div>
+                                <p class="text-gray-500 text-xs">Cukup untuk</p>
+                                <p class="font-semibold">${rec.stock_for_days} hari</p>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="ml-4">
+                        <i data-lucide="${rec.priority === 'CRITICAL' ? 'alert-triangle' : 'package'}" 
+                           class="w-5 h-5 ${priorityColor.split(' ')[1]}"></i>
+                    </div>
+                </div>
+            `;
+            container.appendChild(item);
+        });
+    }
+
+    function updateInsightRecommendations(insights) {
+        const container = document.getElementById('insightRecommendations');
+        if (!container || !insights) return;
+        
+        container.innerHTML = '';
+        
+        insights.forEach(insight => {
+            const impactColor = getImpactColor(insight.impact);
+            
+            const item = document.createElement('div');
+            item.className = 'bg-white border rounded-lg p-4';
+            item.innerHTML = `
+                <div class="flex justify-between items-start mb-2">
+                    <div class="flex-1">
+                        <div class="flex items-center gap-2 mb-1">
+                            <span class="px-2 py-1 text-xs rounded-full ${impactColor}">
+                                ${insight.category.replace('_', ' ')}
+                            </span>
+                            <h5 class="font-semibold text-gray-800">${insight.finding}</h5>
+                        </div>
+                        
+                        <p class="text-sm text-gray-600 mb-2">${insight.recommendation}</p>
+                        
+                        ${insight.products ? `
+                        <div class="mt-2">
+                            <p class="text-xs text-gray-500 mb-1">Produk terkait:</p>
+                            <div class="flex flex-wrap gap-1">
+                                ${insight.products.map(product => `
+                                    <span class="px-2 py-1 text-xs bg-gray-100 text-gray-700 rounded">
+                                        ${product}
+                                    </span>
+                                `).join('')}
+                            </div>
+                        </div>
+                        ` : ''}
+                        
+                        <div class="mt-3 flex items-center justify-between">
+                            <div class="text-xs text-gray-500">
+                                <i data-lucide="zap" class="w-3 h-3 inline mr-1"></i>
+                                Impact: <span class="font-semibold ${impactColor.split(' ')[1]}">${insight.impact}</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            `;
+            container.appendChild(item);
+        });
+    }
+
+    function updatePerformanceMetrics(menuData) {
+        if (!menuData) return;
+        
+        const categoryRevenue = {};
+        const categorySales = {};
+        
+        menuData.forEach(menu => {
+            const category = menu.category;
+            if (!categoryRevenue[category]) {
+                categoryRevenue[category] = 0;
+                categorySales[category] = 0;
+            }
+            categoryRevenue[category] += menu.revenue;
+            categorySales[category] += menu.total_sold;
+        });
+        
+        const revenueContainer = document.getElementById('categoryRevenue');
+        if (revenueContainer) {
+            revenueContainer.innerHTML = '';
+            
+            Object.entries(categoryRevenue).forEach(([category, revenue]) => {
+                const percentage = (revenue / apiResponseData.summary.total_revenue * 100).toFixed(1);
+                const item = document.createElement('div');
+                item.className = 'space-y-1';
+                item.innerHTML = `
+                    <div class="flex justify-between items-center">
+                        <span class="text-sm font-medium">${category}</span>
+                        <span class="text-sm font-semibold">${percentage}%</span>
+                    </div>
+                    <div class="w-full bg-gray-200 rounded-full h-2">
+                        <div class="bg-[#3b6b0d] h-2 rounded-full" style="width: ${percentage}%"></div>
+                    </div>
+                    <div class="flex justify-between text-xs text-gray-500">
+                        <span>Rp ${revenue.toLocaleString('id-ID')}</span>
+                        <span>${categorySales[category]} unit terjual</span>
+                    </div>
+                `;
+                revenueContainer.appendChild(item);
+            });
+        }
+        
+        const topPerformersContainer = document.getElementById('topPerformers');
+        if (topPerformersContainer) {
+            topPerformersContainer.innerHTML = '';
+            
+            const top3 = menuData.slice(0, 3);
+            
+            top3.forEach(menu => {
+                const item = document.createElement('div');
+                item.className = 'flex items-center justify-between p-3 bg-gray-50 rounded-lg';
+                item.innerHTML = `
+                    <div class="flex items-center gap-3">
+                        <div class="w-10 h-10 flex items-center justify-center rounded-full ${getCategoryColor(menu.category)}">
+                            <i data-lucide="star" class="w-5 h-5"></i>
+                        </div>
+                        <div>
+                            <p class="font-medium">${menu.name}</p>
+                            <p class="text-xs text-gray-500">${menu.category}</p>
+                        </div>
+                    </div>
+                    <div class="text-right">
+                        <p class="font-semibold">${menu.total_sold} unit</p>
+                        <p class="text-xs text-gray-500">${menu.percentage.toFixed(1)}%</p>
+                    </div>
+                `;
+                topPerformersContainer.appendChild(item);
+            });
+        }
+    }
+
+    function showRecommendationTab(tabName) {
+        document.querySelectorAll('.recommendation-content').forEach(content => {
+            content.classList.add('hidden');
+        });
+        
+        document.querySelectorAll('.recommendation-tab').forEach(tab => {
+            tab.classList.remove('active', 'border-[#3b6b0d]', 'text-[#3b6b0d]');
+        });
+        
+        document.getElementById(`${tabName}RecommendationTab`).classList.remove('hidden');
+        
+        const activeTab = document.querySelector(`.recommendation-tab[data-tab="${tabName}"]`);
+        activeTab.classList.add('active', 'border-[#3b6b0d]', 'text-[#3b6b0d]');
+        activeTab.classList.add('border-b-2');
+        
+        if (window.lucide) {
+            window.lucide.createIcons();
+        }
+    }
+
+    function getPriorityColor(priority) {
+        switch(priority) {
+            case 'CRITICAL': return 'bg-red-100 text-red-700';
+            case 'HIGH': return 'bg-orange-100 text-orange-700';
+            case 'MEDIUM': return 'bg-yellow-100 text-yellow-700';
+            case 'LOW': return 'bg-blue-100 text-blue-700';
+            default: return 'bg-gray-100 text-gray-700';
+        }
+    }
+
+    function getImpactColor(impact) {
+        switch(impact) {
+            case 'CRITICAL': return 'bg-red-100 text-red-700';
+            case 'HIGH': return 'bg-orange-100 text-orange-700';
+            case 'MEDIUM': return 'bg-yellow-100 text-yellow-700';
+            case 'LOW': return 'bg-blue-100 text-blue-700';
+            default: return 'bg-gray-100 text-gray-700';
         }
     }
 
     function showMenuDetail(menuData) {
         console.log('showMenuDetail called with:', menuData);
         
-        // Populate modal dengan data menu
         document.getElementById('detailMenuName').textContent = menuData.menu_name || 'N/A';
         document.getElementById('detailMenuCategory').textContent = menuData.category || 'Uncategorized';
         document.getElementById('detailMenuRank').textContent = `Rank #${menuData.rank || 0}`;
         
-        // Performance Overview
         document.getElementById('detailActualSales').textContent = 
             parseFloat(menuData.total_sold || 0).toLocaleString('id-ID');
         document.getElementById('detailPredictedSales').textContent = 
             parseFloat(menuData.predicted_sales || 0).toLocaleString('id-ID');
         
-        // Detailed Statistics
         document.getElementById('detailOrderCount').textContent = 
             parseFloat(menuData.order_count || 0).toLocaleString('id-ID');
         document.getElementById('detailAvgPerOrder').textContent = 
             `${parseFloat(menuData.avg_per_order || 0).toFixed(2)} unit`;
         
-        // Trend dengan warna
         const trendElement = document.getElementById('detailTrend');
         const trend = menuData.trend || 'stable';
         const trendPercentage = parseFloat(menuData.trend_percentage || 0);
@@ -586,38 +924,31 @@
         trendElement.textContent = `${trendText} (${trendPercentage > 0 ? '+' : ''}${trendPercentage.toFixed(1)}%)`;
         trendElement.className = `font-semibold ${trendColor}`;
         
-        // Revenue Share
         document.getElementById('detailRevenueShare').textContent = 
             menuData.percentage ? `${menuData.percentage.toFixed(2)}%` : '0%';
         
-        // Financial Information
         document.getElementById('detailMenuPrice').textContent = 
             `Rp ${calculateAveragePrice(menuData.revenue, menuData.total_sold).toLocaleString('id-ID')}`;
         document.getElementById('detailTotalRevenue').textContent = 
             `Rp ${parseFloat(menuData.revenue || 0).toLocaleString('id-ID')}`;
         
-        // Analysis Period
         if (predictionData && predictionData.summary) {
             document.getElementById('detailPeriod').textContent = 
                 `${predictionData.summary.start_date} - ${predictionData.summary.end_date} (${predictionData.summary.period_days} hari)`;
         }
         
-        // AI Insights
         const aiInsight = generateDetailedInsight(menuData);
         document.getElementById('detailDescription').textContent = aiInsight;
         
-        // Update category color
         const categoryBadge = document.getElementById('detailMenuCategory');
         const categoryColor = getCategoryColor(menuData.category || '');
         categoryBadge.className = `px-2 py-1 text-xs rounded-full ${categoryColor}`;
         
-        // Show modal
         const modal = document.getElementById('detailMenuModal');
         if (modal) {
             modal.classList.remove('hidden');
             modal.classList.add('flex');
             
-            // Reinitialize Lucide icons
             if (window.lucide) {
                 window.lucide.createIcons();
             }
@@ -661,51 +992,6 @@
         return insights.join(' ');
     }
 
-    function updateAiRecommendations(rankings) {
-        if (!rankings || rankings.length === 0) {
-            document.getElementById('stockRecommendation').innerHTML = 
-                'Tidak ada data untuk memberikan rekomendasi stok.';
-            document.getElementById('promoRecommendation').innerHTML = 
-                'Tidak ada data untuk memberikan rekomendasi promosi.';
-            return;
-        }
-
-        const topMenu = rankings[0];
-        const topCategories = [...new Set(rankings.slice(0, 5).map(m => m.category))];
-        const highAvgOrders = rankings.filter(m => m.avg_per_order > 3.2);
-        
-        // Stock recommendation
-        const stockElement = document.getElementById('stockRecommendation');
-        if (stockElement && topMenu) {
-            stockElement.innerHTML = `
-                Prioritaskan stok untuk <strong>${topMenu.menu_name}</strong> 
-                yang terjual ${topMenu.total_sold} unit (${topMenu.percentage.toFixed(2)}% dari total).
-                Fokus pada kategori <strong>${topCategories.join(', ')}</strong> 
-                yang mendominasi penjualan.
-            `;
-        }
-
-        // Promotion recommendation
-        const promoElement = document.getElementById('promoRecommendation');
-        if (promoElement) {
-            if (highAvgOrders.length > 0) {
-                const promoMenu = highAvgOrders[0];
-                promoElement.innerHTML = `
-                    Fokus promosi pada <strong>${promoMenu.menu_name}</strong> 
-                    dengan rata-rata ${promoMenu.avg_per_order.toFixed(1)} unit per order.
-                    Bundling dengan menu terkait dapat meningkatkan nilai transaksi.
-                `;
-            } else if (topMenu) {
-                promoElement.innerHTML = `
-                    Promosikan <strong>${topMenu.menu_name}</strong> 
-                    sebagai best seller untuk menarik pelanggan baru.
-                    Kombinasikan dengan menu dari kategori <strong>${topMenu.category}</strong> 
-                    untuk cross-selling.
-                `;
-            }
-        }
-    }
-
     function setupEventListeners() {
         document.getElementById('categoryFilter').addEventListener('change', function(e) {
             currentCategory = e.target.value;
@@ -743,22 +1029,6 @@
             'percentage': 'Persentase Pesanan'
         };
         return sortMap[sort] || sort;
-    }
-
-    function getTrendIcon(trend) {
-        switch(trend) {
-            case 'up': return '<i data-lucide="trending-up" class="w-4 h-4"></i>';
-            case 'down': return '<i data-lucide="trending-down" class="w-4 h-4"></i>';
-            default: return '<i data-lucide="minus" class="w-4 h-4"></i>';
-        }
-    }
-
-    function getTrendColor(trend) {
-        switch(trend) {
-            case 'up': return 'text-green-500';
-            case 'down': return 'text-red-500';
-            default: return 'text-gray-500';
-        }
     }
 
     function getCategoryColor(category) {
@@ -843,6 +1113,22 @@
             csv += `Outlet:,${predictionData.summary.outlet_name}\n`;
         }
         
+        if (apiResponseData && apiResponseData.recommendations) {
+            csv += `\n\n=== REKOMENDASI MANAJEMEN STOK ===\n`;
+            csv += `Produk,Prioritas,Rata-rata Harian,Stok Direkomendasikan,Minimal Stok,Cukup Untuk (hari),Alasan\n`;
+            apiResponseData.recommendations.stock_management.forEach(rec => {
+                csv += `"${rec.product_name}",${rec.priority},${rec.avg_daily_sales},${rec.recommended_stock},${rec.min_stock_level},${rec.stock_for_days},"${rec.reason}"\n`;
+            });
+            
+            csv += `\n\n=== STRATEGI PROMOSI ===\n`;
+            csv += `Jenis,Strategi,Target,Deskripsi,Expected Impact,Priority\n`;
+            if (apiResponseData.recommendations.promotions) {
+                apiResponseData.recommendations.promotions.forEach(promo => {
+                    csv += `"${promo.type}","${promo.strategy}","${promo.target}","${promo.description}","${promo.expected_impact}",${promo.priority}\n`;
+                });
+            }
+        }
+        
         return csv;
     }
 
@@ -923,6 +1209,19 @@
     
     .hover\\:bg-gray-50:hover {
         transition: background-color 0.2s ease;
+    }
+    
+    .recommendation-tab.active {
+        border-bottom-color: #3b6b0d;
+        color: #3b6b0d;
+    }
+    
+    .bg-brown-100 {
+        background-color: #efebe9;
+    }
+    
+    .text-brown-700 {
+        color: #5d4037;
     }
 </style>
 
