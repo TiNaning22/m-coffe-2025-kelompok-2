@@ -4,6 +4,12 @@ namespace App\Http\Controllers;
 
 use App\Services\MLService;
 use Illuminate\Http\Request;
+// use Illuminate\Http\Request;
+use Illuminate\Http\JsonResponse;
+use App\Http\Controllers\Controller;
+use Inertia\Inertia;
+use Illuminate\Support\Facades\Validator;
+use Inertia\Response as InertiaResponse;
 
 class MLAnalyticsController extends Controller
 {
@@ -65,4 +71,346 @@ class MLAnalyticsController extends Controller
 
         return response()->json($result);
     }
+
+
+    //get recommendations for POS
+    public function getRecommendations(Request $request): JsonResponse
+    {
+        try {
+            // Validasi input
+            $validator = Validator::make($request->all(), [
+                'product_ids' => 'required|array|min:1',
+                'product_ids.*' => 'required|integer|exists:products,id',
+                'limit' => 'nullable|integer|min:1|max:10'
+            ]);
+
+            if ($validator->fails()) {
+                return response()->json([
+                    'success' => false,
+                    'message' => 'Validasi gagal',
+                    'errors' => $validator->errors()
+                ], 422);
+            }
+
+            $productIds = $request->input('product_ids');
+            $limit = $request->input('limit', 5);
+
+            // Call ML Service
+            $result = $this->mlService->getRecommendations($productIds, $limit);
+
+            if (!$result['success']) {
+                return response()->json([
+                    'success' => false,
+                    'message' => $result['message'] ?? 'Gagal mendapatkan rekomendasi',
+                    'recommendations' => []
+                ], 200);
+            }
+
+            // Format response untuk POS
+            $recommendations = collect($result['recommendations'])->map(function ($item) {
+                return [
+                    'product_id' => $item['product_id'],
+                    'product_name' => $item['product_name'],
+                    'confidence' => $item['confidence'], // dalam persen
+                    'lift' => $item['lift'],
+                    'reason' => $item['reason'],
+                    // 'badge' => $this->getBadge($item['confidence'], $item['lift'])
+                ];
+            })->toArray();
+
+            return response()->json([
+                'success' => true,
+                'message' => $result['message'],
+                'recommendations' => $recommendations,
+                'meta' => [
+                    'cart_size' => count($productIds),
+                    'recommendations_found' => count($recommendations)
+                ]
+            ], 200);
+
+        } catch (\Exception $e) {
+            Log::error('POS Recommendations Error', [
+                'error' => $e->getMessage(),
+                'trace' => $e->getTraceAsString()
+            ]);
+
+            return response()->json([
+                'success' => false,
+                'message' => 'Terjadi kesalahan sistem',
+                'recommendations' => []
+            ], 500);
+        }
+    }
+
+    /**
+     * Get recommendations with product details
+     * 
+     * Endpoint: POST /api/pos/recommendations/detailed
+     * 
+     * @param Request $request
+     * @return JsonResponse
+     */
+    public function getDetailedRecommendations(Request $request): JsonResponse
+    {
+        try {
+            $validator = Validator::make($request->all(), [
+                'product_ids' => 'required|array|min:1',
+                'product_ids.*' => 'required|integer|exists:products,id',
+                'limit' => 'nullable|integer|min:1|max:10'
+            ]);
+
+            if ($validator->fails()) {
+                return response()->json([
+                    'success' => false,
+                    'message' => 'Validasi gagal',
+                    'errors' => $validator->errors()
+                ], 422);
+            }
+
+            $productIds = $request->input('product_ids');
+            $limit = $request->input('limit', 5);
+
+            // Get recommendations from ML
+            $result = $this->mlService->getRecommendations($productIds, $limit);
+
+            if (!$result['success']) {
+                return response()->json([
+                    'success' => false,
+                    'message' => $result['message'] ?? 'Gagal mendapatkan rekomendasi',
+                    'recommendations' => []
+                ], 200);
+            }
+
+            // Enrich with product details from database
+            $recommendedIds = collect($result['recommendations'])->pluck('product_id')->toArray();
+            
+            $products = \App\Models\Product::with(['category'])
+                ->whereIn('id', $recommendedIds)
+                ->where('is_active', true)
+                ->get()
+                ->keyBy('id');
+
+            $detailedRecommendations = collect($result['recommendations'])->map(function ($item) use ($products) {
+                $product = $products->get($item['product_id']);
+                
+                if (!$product) {
+                    return null;
+                }
+
+                return [
+                    'product_id' => $product->id,
+                    'product_name' => $product->name,
+                    'category' => $product->category->name ?? 'Uncategorized',
+                    'price' => (float) $product->price,
+                    'formatted_price' => 'Rp ' . number_format($product->price, 0, ',', '.'),
+                    'image_url' => $product->image_url,
+                    'stock' => $product->stock,
+                    'is_available' => $product->stock > 0,
+                    'ml_metrics' => [
+                        'confidence' => $item['confidence'],
+                        'lift' => $item['lift'],
+                        'support' => $item['support'] ?? null,
+                        'reason' => $item['reason']
+                    ],
+                    'badge' => $this->getBadge($item['confidence'], $item['lift'])
+                ];
+            })->filter()->values()->toArray();
+
+            return response()->json([
+                'success' => true,
+                'message' => 'Rekomendasi berhasil diambil',
+                'recommendations' => $detailedRecommendations,
+                'meta' => [
+                    'cart_size' => count($productIds),
+                    'recommendations_found' => count($detailedRecommendations),
+                    'ml_model' => 'Market Basket Analysis (Apriori)'
+                ]
+            ], 200);
+
+        } catch (\Exception $e) {
+            Log::error('Detailed Recommendations Error', [
+                'error' => $e->getMessage(),
+                'trace' => $e->getTraceAsString()
+            ]);
+
+            return response()->json([
+                'success' => false,
+                'message' => 'Terjadi kesalahan sistem',
+                'recommendations' => []
+            ], 500);
+        }
+    }
+
+    /**
+     * Quick check if recommendations available
+     * 
+     * Endpoint: POST /api/pos/recommendations/check
+     * 
+     * @param Request $request
+     * @return JsonResponse
+     */
+    public function checkRecommendations(Request $request): JsonResponse
+    {
+        try {
+            $validator = Validator::make($request->all(), [
+                'product_ids' => 'required|array|min:1',
+                'product_ids.*' => 'required|integer'
+            ]);
+
+            if ($validator->fails()) {
+                return response()->json([
+                    'success' => false,
+                    'has_recommendations' => false
+                ], 422);
+            }
+
+            $productIds = $request->input('product_ids');
+            $result = $this->mlService->getRecommendations($productIds, 1);
+
+            return response()->json([
+                'success' => true,
+                'has_recommendations' => $result['success'] && count($result['recommendations']) > 0,
+                'count' => count($result['recommendations'] ?? [])
+            ], 200);
+
+        } catch (\Exception $e) {
+            Log::error('Check Recommendations Error', [
+                'error' => $e->getMessage()
+            ]);
+
+            return response()->json([
+                'success' => false,
+                'has_recommendations' => false
+            ], 500);
+        }
+    }
+
+       /**
+     * Tampilkan halaman MBA Dashboard
+     * 
+     * GET /dashboard/mba
+     */
+    public function index(Request $request): InertiaResponse
+    {
+        // Default 30 hari terakhir
+        $startDate = $request->input('start_date', now()->subDays(30)->format('Y-m-d'));
+        $endDate = $request->input('end_date', now()->format('Y-m-d'));
+        
+        $result = $this->mlService->getDashboardSummary($startDate, $endDate);
+        
+        if (!$result['success']) {
+            return Inertia::render('Dashboard/MBA/Index', [
+                'error' => $result['message'],
+                'data' => null
+            ]);
+        }
+        
+        $data = $result['data'];
+        
+        // Transform data untuk chart/visualization
+        $bundlingChart = $this->prepareBundlingChart($data['bundling_opportunities'] ?? []);
+        $peakHoursChart = $this->preparePeakHoursChart($data['peak_hours'] ?? []);
+        
+        return Inertia::render('Dashboard/MBA/Index', [
+            'period' => $data['period'],
+            'statistics' => $data['statistics'],
+            'bundlingOpportunities' => $data['bundling_opportunities'],
+            'topCombinations' => $data['top_combinations'],
+            'peakHours' => $data['peak_hours'],
+            'insights' => $data['insights'],
+            'charts' => [
+                'bundling' => $bundlingChart,
+                'peakHours' => $peakHoursChart
+            ]
+        ]);
+    }
+    
+    /**
+     * API endpoint untuk AJAX request
+     * 
+     * GET /api/dashboard/mba
+     */
+    public function getData(Request $request)
+    {
+        $validated = $request->validate([
+            'start_date' => 'nullable|date|date_format:Y-m-d',
+            'end_date' => 'nullable|date|date_format:Y-m-d|after_or_equal:start_date'
+        ]);
+        
+        $result = $this->mlService->getDashboardSummary(
+            $validated['start_date'] ?? null,
+            $validated['end_date'] ?? null
+        );
+        
+        return response()->json($result);
+    }
+    
+    /**
+     * Export MBA data ke Excel/CSV
+     */
+    public function export(Request $request)
+    {
+        $validated = $request->validate([
+            'start_date' => 'nullable|date',
+            'end_date' => 'nullable|date',
+            'format' => 'in:xlsx,csv'
+        ]);
+        
+        $result = $this->mlService->getDashboardSummary(
+            $validated['start_date'] ?? null,
+            $validated['end_date'] ?? null
+        );
+        
+        if (!$result['success']) {
+            return back()->with('error', 'Failed to export data');
+        }
+        
+        // Gunakan Laravel Excel untuk export
+        // return Excel::download(new MBAExport($result['data']), 'mba-analysis.xlsx');
+        
+        return response()->json(['message' => 'Export feature coming soon']);
+    }
+    
+    /**
+     * Helper: Prepare data untuk bundling chart
+     */
+    private function prepareBundlingChart(array $bundlingOpportunities): array
+    {
+        return [
+            'labels' => array_map(function ($item) {
+                return $item['product_1'] . ' + ' . $item['product_2'];
+            }, array_slice($bundlingOpportunities, 0, 10)),
+            'datasets' => [
+                [
+                    'label' => 'Confidence (%)',
+                    'data' => array_column(array_slice($bundlingOpportunities, 0, 10), 'confidence'),
+                    'backgroundColor' => 'rgba(54, 162, 235, 0.5)'
+                ],
+                [
+                    'label' => 'Lift',
+                    'data' => array_column(array_slice($bundlingOpportunities, 0, 10), 'lift'),
+                    'backgroundColor' => 'rgba(255, 99, 132, 0.5)'
+                ]
+            ]
+        ];
+    }
+    
+    /**
+     * Helper: Prepare data untuk peak hours chart
+     */
+    private function preparePeakHoursChart(array $peakHours): array
+    {
+        return [
+            'labels' => array_column($peakHours, 'time_range'),
+            'datasets' => [
+                [
+                    'label' => 'Transaksi',
+                    'data' => array_column($peakHours, 'transaction_count'),
+                    'backgroundColor' => 'rgba(75, 192, 192, 0.5)'
+                ]
+            ]
+        ];
+    }
+
+
 }
