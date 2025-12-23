@@ -9,28 +9,13 @@
 </div>
 
 <!-- Card: Outlet Info -->
-<div class="bg-white rounded-md p-4 shadow-md mb-6 flex flex-col md:flex-row md:items-center md:justify-between border border-gray-200">
-    <div class="mb-3 md:mb-0 flex items-start gap-3">
-        <div class="bg-green-100 p-2 rounded-lg">
-            <i data-lucide="store" class="w-6 h-6 text-green-600"></i>
-        </div>
+<div class="bg-white rounded-md p-4 shadow-md mb-4 flex flex-col md:flex-row md:items-center md:justify-between">
+    <div class="mb-3 md:mb-0 flex items-start gap-2">
+        <i data-lucide="store" class="w-5 h-5 text-gray-600"></i>
         <div>
-            <h2 class="text-lg font-semibold text-gray-800 flex items-center gap-2">
-                <span>Outlet Aktif:</span>
-                <span id="outletName" class="text-green-700">Memuat...</span>
-            </h2>
-            <p class="text-sm text-gray-600">
-                Data riwayat transaksi kas untuk outlet 
-                <span id="outletLocation" class="font-medium">-</span>
-            </p>
+            <h2 class="text-lg font-semibold text-gray-800 flex items-center gap-2">Menampilkan riwayat transaksi: <span class="outlet-name">Loading...</span></h2>
+            <p class="text-sm text-gray-600">Data riwayat transaksi kas untuk <span class="outlet-name"></span></p>
         </div>
-    </div>
-    <div class="flex items-center gap-3">
-        <div class="hidden md:block border-l border-gray-300 h-8"></div>
-        <button onclick="changeOutlet()" class="px-4 py-2 bg-gray-100 text-gray-700 hover:bg-gray-200 rounded-lg flex items-center gap-2 transition-colors text-sm font-medium">
-            <i data-lucide="store" class="w-4 h-4"></i>
-            Ganti Outlet
-        </button>
     </div>
 </div>
 
@@ -295,35 +280,6 @@
     </div>
 </div>
 
-<!-- Modal Pilih Outlet -->
-<div id="outletModal" class="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 hidden">
-    <div class="bg-white rounded-lg p-6 w-full max-w-md mx-4">
-        <div class="flex items-center justify-between mb-4">
-            <h3 class="text-lg font-bold text-gray-800">Pilih Outlet</h3>
-            <button onclick="closeOutletModal()" class="text-gray-400 hover:text-gray-600">
-                <i data-lucide="x" class="w-5 h-5"></i>
-            </button>
-        </div>
-        
-        <div class="mb-4">
-            <p class="text-sm text-gray-600 mb-3">Pilih outlet untuk melihat analisis data:</p>
-            <div id="outletList" class="space-y-2 max-h-64 overflow-y-auto">
-                <!-- Outlet list will be loaded here -->
-                <div class="text-center py-4 text-gray-500">
-                    <div class="animate-spin rounded-full h-5 w-5 border-b-2 border-green-600 mx-auto"></div>
-                    <p class="text-sm mt-2">Memuat daftar outlet...</p>
-                </div>
-            </div>
-        </div>
-        
-        <div class="flex justify-end gap-3 pt-4 border-t border-gray-200">
-            <button onclick="closeOutletModal()" class="px-4 py-2 border border-gray-300 text-gray-700 rounded-lg hover:bg-gray-50">
-                Batal
-            </button>
-        </div>
-    </div>
-</div>
-
 <!-- Loading Overlay -->
 <div id="loadingOverlay" class="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 hidden">
     <div class="bg-white rounded-lg p-6 flex flex-col items-center gap-3">
@@ -338,7 +294,7 @@
     let analysisData = null;
     let isLoading = false;
     let currentOutletId = null;
-    let outlets = [];
+    let currentOutletInfo = null;
 
     // Initialize on page load
     document.addEventListener('DOMContentLoaded', function() {
@@ -349,7 +305,7 @@
         
         // Get selected outlet ID and load data
         currentOutletId = getSelectedOutletId();
-        updateOutletInfo();
+        updateOutletInfoFromSelection();
         
         // Set default dates (last 30 days)
         const endDate = new Date();
@@ -387,26 +343,44 @@
         return 1;
     }
 
-    // Function to get current outlet name
-    function getCurrentOutletName() {
-        const outlet = outlets.find(o => o.id == currentOutletId);
-        return outlet ? outlet.name : 'Outlet';
+    // Update outlet info when no data is available
+    async function updateOutletInfoFromSelection() {
+        try {
+            const outletId = getSelectedOutletId();
+            const response = await fetch(`/api/outlets/${outletId}`, {
+                headers: {
+                    'Accept': 'application/json',
+                    'Content-Type': 'application/json',
+                }
+            });
+            
+            const result = await response.json();
+            
+            if (result.success && result.data) {
+                currentOutletInfo = result.data;
+                updateOutletInfo(result.data);
+            } else {
+                // Fallback to default outlet name
+                updateOutletInfo({ name: 'Outlet ' + outletId });
+            }
+        } catch (error) {
+            console.error('Failed to fetch outlet details:', error);
+            // Fallback to default outlet name
+            updateOutletInfo({ name: 'Outlet ' + getSelectedOutletId() });
+        }
     }
 
-    // Function to get current outlet location
-    function getCurrentOutletLocation() {
-        const outlet = outlets.find(o => o.id == currentOutletId);
-        return outlet ? outlet.location : 'Lokasi tidak tersedia';
-    }
-
-    // Update outlet information in the UI
-    function updateOutletInfo() {
-        // Update outlet card
-        document.getElementById('outletName').textContent = getCurrentOutletName();
-        document.getElementById('outletLocation').textContent = getCurrentOutletLocation();
-        
-        // Update outlet info in period card
-        document.getElementById('outletInfo').textContent = getCurrentOutletName();
+    // Update outlet info when data is loaded
+    function updateOutletInfo(data) {
+        if (data && data.name) {
+            const outletElements = document.querySelectorAll('.outlet-name');
+            outletElements.forEach(el => {
+                el.textContent = data.name;
+            });
+            
+            // Also update in period info card
+            document.getElementById('outletInfo').textContent = data.name;
+        }
     }
 
     // Format date for input field (YYYY-MM-DD)
@@ -575,8 +549,10 @@
                 analysisData.bundling_opportunities.length;
         }
 
-        // Update outlet info
-        document.getElementById('outletInfo').textContent = getCurrentOutletName();
+        // Update outlet info in period card
+        if (currentOutletInfo) {
+            document.getElementById('outletInfo').textContent = currentOutletInfo.name;
+        }
 
         // Update bundle table
         renderBundleTable();
@@ -1014,127 +990,6 @@
         }
     }
 
-    // Fetch outlet list
-    async function fetchOutletList() {
-        try {
-            const csrfToken = document.querySelector('meta[name="csrf-token"]')?.getAttribute('content');
-            
-            const headers = {
-                'Accept': 'application/json',
-                'Content-Type': 'application/json',
-            };
-            
-            if (csrfToken) {
-                headers['X-CSRF-TOKEN'] = csrfToken;
-            }
-            
-            const authToken = localStorage.getItem('token') || document.querySelector('meta[name="api-token"]')?.getAttribute('content');
-            if (authToken) {
-                headers['Authorization'] = `Bearer ${authToken}`;
-            }
-
-            const response = await axios.get('/api/outlets', { headers });
-            
-            if (response.data.success) {
-                outlets = response.data.data;
-                renderOutletList();
-            } else {
-                throw new Error('Gagal memuat daftar outlet');
-            }
-        } catch (error) {
-            console.error('Error fetching outlets:', error);
-            showAlert('error', '❌ Gagal memuat daftar outlet');
-        }
-    }
-
-    // Render outlet list in modal
-    function renderOutletList() {
-        const outletList = document.getElementById('outletList');
-        
-        if (!outlets || outlets.length === 0) {
-            outletList.innerHTML = `
-                <div class="text-center py-4 text-gray-500">
-                    <i data-lucide="store" class="w-8 h-8 text-gray-400 mx-auto mb-2"></i>
-                    <p class="text-sm">Tidak ada outlet tersedia</p>
-                </div>
-            `;
-            return;
-        }
-
-        let html = '';
-        outlets.forEach(outlet => {
-            const isActive = outlet.id == currentOutletId;
-            
-            html += `
-                <div class="flex items-center justify-between p-3 border border-gray-200 rounded-lg hover:bg-gray-50 cursor-pointer ${isActive ? 'bg-green-50 border-green-200' : ''}"
-                     onclick="selectOutlet(${outlet.id}, '${outlet.name}')">
-                    <div class="flex items-center gap-3">
-                        <div class="${isActive ? 'bg-green-100 text-green-600' : 'bg-gray-100 text-gray-600'} p-2 rounded-lg">
-                            <i data-lucide="store" class="w-4 h-4"></i>
-                        </div>
-                        <div>
-                            <div class="font-medium text-gray-800">${outlet.name}</div>
-                            <div class="text-xs text-gray-500">${outlet.location || 'Lokasi tidak tersedia'}</div>
-                        </div>
-                    </div>
-                    ${isActive ? 
-                        '<div class="flex items-center gap-2 text-green-600 text-sm font-medium">' +
-                            '<i data-lucide="check" class="w-4 h-4"></i>' +
-                            '<span>Aktif</span>' +
-                        '</div>' : 
-                        '<button class="px-3 py-1 text-sm bg-gray-100 text-gray-600 hover:bg-gray-200 rounded">Pilih</button>'
-                    }
-                </div>
-            `;
-        });
-
-        outletList.innerHTML = html;
-        
-        // Reinitialize icons
-        if (window.lucide) {
-            lucide.createIcons();
-        }
-    }
-
-    // Select outlet function
-    function selectOutlet(outletId, outletName) {
-        currentOutletId = outletId;
-        localStorage.setItem('selectedOutletId', outletId);
-        
-        // Update URL without reloading page
-        const url = new URL(window.location);
-        url.searchParams.set('outlet_id', outletId);
-        window.history.pushState({}, '', url);
-        
-        // Update UI
-        updateOutletInfo();
-        
-        // Close modal
-        closeOutletModal();
-        
-        // Show confirmation
-        showAlert('success', `✅ Beralih ke outlet: ${outletName}`);
-        
-        // Refresh data with current dates
-        const startDate = document.getElementById('startDate').value;
-        const endDate = document.getElementById('endDate').value;
-        
-        if (startDate && endDate) {
-            fetchAnalysisData(startDate, endDate);
-        }
-    }
-
-    // Change outlet modal
-    function changeOutlet() {
-        fetchOutletList();
-        document.getElementById('outletModal').classList.remove('hidden');
-    }
-
-    // Close outlet modal
-    function closeOutletModal() {
-        document.getElementById('outletModal').classList.add('hidden');
-    }
-
     // Refresh analysis
     function refreshAnalysis() {
         const startDate = document.getElementById('startDate').value;
@@ -1165,7 +1020,10 @@
         const endDate = document.getElementById('endDate').value;
         csv += 'Periode Analisis,' + formatDateDisplay(startDate) + ' - ' + formatDateDisplay(endDate) + '\n';
         csv += 'Total Bundle,' + (analysisData.bundling_opportunities?.length || 0) + '\n';
-        csv += 'Outlet,' + getCurrentOutletName() + '\n\n';
+        
+        // Get outlet name
+        const outletName = currentOutletInfo ? currentOutletInfo.name : 'Outlet ' + getSelectedOutletId();
+        csv += 'Outlet,' + outletName + '\n\n';
         
         // Bundle recommendations
         csv += 'REKOMENDASI BUNDLE\n';
@@ -1218,10 +1076,10 @@
         const link = document.createElement('a');
         const url = URL.createObjectURL(blob);
         
-        const outletName = getCurrentOutletName().replace(/\s+/g, '-');
+        const safeOutletName = outletName.replace(/\s+/g, '-');
         
         link.setAttribute('href', url);
-        link.setAttribute('download', `analisis-pola-pembelian-${outletName}-${startDate}-${endDate}.csv`);
+        link.setAttribute('download', `analisis-pola-pembelian-${safeOutletName}-${startDate}-${endDate}.csv`);
         link.style.visibility = 'hidden';
         
         document.body.appendChild(link);
@@ -1242,7 +1100,9 @@
         }
         
         document.getElementById('totalBundles').textContent = '-';
-        document.getElementById('outletInfo').textContent = getCurrentOutletName();
+        if (currentOutletInfo) {
+            document.getElementById('outletInfo').textContent = currentOutletInfo.name;
+        }
         
         // Show empty states for each section
         const tableBody = document.getElementById('bundleTableBody');
@@ -1258,7 +1118,7 @@
                         <p class="text-sm text-gray-400">Tidak ada data untuk periode yang dipilih</p>
                     </div>
                 </td>
-            </tr>
+                </tr>
         `;
         
         document.getElementById('statisticsContent').classList.add('hidden');

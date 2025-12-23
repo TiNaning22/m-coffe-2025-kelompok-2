@@ -22,9 +22,7 @@
             <p class="text-gray-600 mt-1">Kelola semua bahan baku dengan sistem average cost</p>
         </div>
         <button id="btnTambahBahanBaku" class="mt-4 md:mt-0 px-4 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700 transition-colors duration-200 flex items-center">
-            <svg class="w-5 h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6v6m0 0v6m0-6h6m-6 0H6"></path>
-            </svg>
+            <i data-lucide="plus" class="w-5 h-5 mr-2"></i>
             Tambah Bahan Baku
         </button>
     </div>
@@ -34,8 +32,8 @@
         <div class="mb-3 md:mb-0 flex items-start gap-2">
             <i data-lucide="store" class="w-5 h-5 text-gray-600"></i>
             <div>
-                <h2 class="text-lg font-semibold text-gray-800 flex items-center gap-2 outlet-name">Outlet Aktif: Loading...</h2>
-                <p class="text-sm text-gray-600 outlet-address">Memuat data outlet...</p>
+                <h2 class="text-lg font-semibold text-gray-800 flex items-center gap-2">Menampilkan riwayat transaksi: <span class="outlet-name">Loading...</span></h2>
+                <p class="text-sm text-gray-600">Data bahan baku untuk <span class="outlet-address"></span></p>
             </div>
         </div>
     </div>
@@ -45,9 +43,7 @@
         <div class="bg-white p-4 rounded-xl shadow-sm border border-gray-200">
             <div class="flex items-center">
                 <div class="w-12 h-12 bg-green-100 rounded-lg flex items-center justify-center mr-4">
-                    <svg class="w-6 h-6 text-green-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10"></path>
-                    </svg>
+                    <i data-lucide="package" class="w-6 h-6 text-green-600"></i>
                 </div>
                 <div>
                     <p class="text-sm text-gray-600">Total Bahan Baku</p>
@@ -58,9 +54,7 @@
         <div class="bg-white p-4 rounded-xl shadow-sm border border-gray-200">
             <div class="flex items-center">
                 <div class="w-12 h-12 bg-blue-100 rounded-lg flex items-center justify-center mr-4">
-                    <svg class="w-6 h-6 text-blue-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1"></path>
-                    </svg>
+                    <i data-lucide="dollar-sign" class="w-6 h-6 text-blue-600"></i>
                 </div>
                 <div>
                     <p class="text-sm text-gray-600">Total Investasi</p>
@@ -71,9 +65,7 @@
         <div class="bg-white p-4 rounded-xl shadow-sm border border-gray-200">
             <div class="flex items-center">
                 <div class="w-12 h-12 bg-orange-100 rounded-lg flex items-center justify-center mr-4">
-                    <svg class="w-6 h-6 text-orange-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"></path>
-                    </svg>
+                    <i data-lucide="alert-triangle" class="w-6 h-6 text-orange-600"></i>
                 </div>
                 <div>
                     <p class="text-sm text-gray-600">Stok Menipis</p>
@@ -84,9 +76,7 @@
         <div class="bg-white p-4 rounded-xl shadow-sm border border-gray-200">
             <div class="flex items-center">
                 <div class="w-12 h-12 bg-purple-100 rounded-lg flex items-center justify-center mr-4">
-                    <svg class="w-6 h-6 text-purple-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path>
-                    </svg>
+                    <i data-lucide="trending-up" class="w-6 h-6 text-purple-600"></i>
                 </div>
                 <div>
                     <p class="text-sm text-gray-600">Harga Rata-rata</p>
@@ -102,9 +92,7 @@
             <div class="flex flex-col md:flex-row md:items-center gap-4 flex-1">
                 <div class="relative flex-1 md:max-w-xs">
                     <input type="text" id="searchBahanBaku" placeholder="Cari bahan baku..." class="w-full pl-10 pr-4 py-2 border border-gray-300 rounded-lg focus:border-green-500 focus:ring-2 focus:ring-green-200 transition-all duration-200">
-                    <svg class="w-5 h-5 text-gray-400 absolute left-3 top-1/2 transform -translate-y-1/2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path>
-                    </svg>
+                    <i data-lucide="search" class="w-5 h-5 text-gray-400 absolute left-3 top-1/2 transform -translate-y-1/2"></i>
                 </div>
                 <select id="filterStatus" class="border border-gray-300 rounded-lg px-4 py-2 focus:border-green-500 focus:ring-2 focus:ring-green-200 transition-all duration-200">
                     <option value="">Semua Status</option>
@@ -138,13 +126,21 @@
     </div>
 </div>
 
+<script src="https://cdn.jsdelivr.net/npm/axios/dist/axios.min.js"></script>
 <script>
     // Global variables
     let bahanBakuData = [];
     let modalCloseHandlersInitialized = false;
+    let currentOutletId = null;
+    let currentOutletInfo = null;
 
     // Initialize when DOM is loaded
     document.addEventListener('DOMContentLoaded', function() {
+        // Initialize Lucide icons
+        if (window.lucide) {
+            lucide.createIcons();
+        }
+        
         createAuthInterceptor();
         setupModals();
         initializePage();
@@ -190,9 +186,7 @@
         
         modalCloseHandlersInitialized = true;
 
-        console.log('Setting up modal close buttons...');
-
-        // 1. Handle close buttons dengan SVG (X button)
+        // Handle close buttons dengan SVG (X button)
         document.querySelectorAll('[id^="modal"] button:has(svg)').forEach(button => {
             if (button.hasAttribute('onclick')) {
                 return;
@@ -211,7 +205,7 @@
             }
         });
 
-        // 2. Handle "Batal" buttons yang menggunakan onclick
+        // Handle "Batal" buttons yang menggunakan onclick
         document.querySelectorAll('button[onclick*="closeModal"]').forEach(button => {
             const originalOnclick = button.getAttribute('onclick');
             
@@ -240,8 +234,116 @@
                 }
             });
         });
+    }
 
-        console.log('Modal close buttons setup completed');
+    // ============================
+    // OUTLET MANAGEMENT FUNCTIONS
+    // ============================
+
+    function getSelectedOutletId() {
+        const urlParams = new URLSearchParams(window.location.search);
+        const outletIdFromUrl = urlParams.get('outlet_id');
+        
+        if (outletIdFromUrl) {
+            return outletIdFromUrl;
+        }
+        
+        const savedOutletId = localStorage.getItem('selectedOutletId');
+        
+        if (savedOutletId) {
+            return savedOutletId;
+        }
+        
+        return 1;
+    }
+
+    // Update outlet info when data is loaded
+    function updateOutletInfo(data) {
+        if (data && data.outlet) {
+            const outletElements = document.querySelectorAll('.outlet-name');
+            outletElements.forEach(el => {
+                el.textContent = data.outlet.name;
+            });
+            
+            const addressElements = document.querySelectorAll('.outlet-address');
+            addressElements.forEach(el => {
+                el.textContent = data.outlet.address || '';
+            });
+            
+            // Store current outlet info
+            currentOutletInfo = data.outlet;
+            currentOutletId = data.outlet.id;
+        } else {
+            // No outlet info in data, fetch it separately
+            updateOutletInfoFromSelection();
+        }
+    }
+
+    // Update outlet info when no data is available
+    async function updateOutletInfoFromSelection() {
+        try {
+            const outletId = getSelectedOutletId();
+            const token = localStorage.getItem('token');
+            
+            if (!token) {
+                throw new Error('Token tidak ditemukan');
+            }
+            
+            const response = await fetch(`/api/outlets/${outletId}`, {
+                headers: {
+                    'Authorization': `Bearer ${token}`,
+                    'Accept': 'application/json'
+                }
+            });
+
+            if (!response.ok) {
+                throw new Error(`HTTP error! status: ${response.status}`);
+            }
+            
+            const result = await response.json();
+            
+            if (result.success && result.data) {
+                const outletElements = document.querySelectorAll('.outlet-name');
+                outletElements.forEach(el => {
+                    el.textContent = result.data.name;
+                });
+                
+                const addressElements = document.querySelectorAll('.outlet-address');
+                addressElements.forEach(el => {
+                    el.textContent = result.data.address || '';
+                });
+                
+                // Store current outlet info
+                currentOutletInfo = result.data;
+                currentOutletId = result.data.id;
+            } else {
+                throw new Error('Data outlet tidak ditemukan');
+            }
+        } catch (error) {
+            console.error('Failed to fetch outlet details:', error);
+            
+            const outletElements = document.querySelectorAll('.outlet-name');
+            outletElements.forEach(el => {
+                el.textContent = `Outlet ${getSelectedOutletId()}`;
+            });
+            
+            const addressElements = document.querySelectorAll('.outlet-address');
+            addressElements.forEach(el => {
+                el.textContent = 'Alamat tidak tersedia';
+            });
+
+            // Set default values
+            currentOutletId = getSelectedOutletId();
+            currentOutletInfo = {
+                id: currentOutletId,
+                name: `Outlet ${currentOutletId}`,
+                address: 'Alamat tidak tersedia'
+            };
+
+            if (error.message.includes('401') || error.message.includes('403')) {
+                window.location.href = '/login';
+            }
+        }
     }
 
     // Create fetch interceptor for authentication
@@ -396,115 +498,9 @@
     window.closeModal = closeModal;
 
     async function initializePage() {
-        await updateOutletInfo();
+        await updateOutletInfoFromSelection();
         await loadBahanBakuData();
         setupEventListeners();
-    }
-
-    // ============================
-    // OUTLET MANAGEMENT FUNCTIONS
-    // ============================
-
-    function getSelectedOutletId() {
-        const urlParams = new URLSearchParams(window.location.search);
-        const outletIdFromUrl = urlParams.get('outlet_id');
-        
-        if (outletIdFromUrl) {
-            return outletIdFromUrl;
-        }
-        
-        const savedOutletId = localStorage.getItem('selectedOutletId');
-        
-        if (savedOutletId) {
-            return savedOutletId;
-        }
-        
-        return 1;
-    }
-
-    async function updateOutletInfo() {
-        try {
-            const outletId = getSelectedOutletId();
-            const token = localStorage.getItem('token');
-            
-            if (!token) {
-                throw new Error('Token tidak ditemukan');
-            }
-            
-            const response = await fetch(`/api/outlets/${outletId}`, {
-                headers: {
-                    'Authorization': `Bearer ${token}`,
-                    'Accept': 'application/json'
-                }
-            });
-
-            if (!response.ok) {
-                throw new Error(`HTTP error! status: ${response.status}`);
-            }
-            
-            const result = await response.json();
-            
-            if (result.success && result.data) {
-                const outletElements = document.querySelectorAll('.outlet-name');
-                outletElements.forEach(el => {
-                    el.textContent = `Outlet Aktif: ${result.data.name}`;
-                });
-                
-                const addressElements = document.querySelectorAll('.outlet-address');
-                addressElements.forEach(el => {
-                    el.textContent = result.data.address || 'Alamat tidak tersedia';
-                });
-            } else {
-                throw new Error('Data outlet tidak ditemukan');
-            }
-        } catch (error) {
-            console.error('Failed to fetch outlet details:', error);
-            
-            const outletElements = document.querySelectorAll('.outlet-name');
-            outletElements.forEach(el => {
-                el.textContent = `Outlet Aktif: Outlet ${getSelectedOutletId()}`;
-            });
-            
-            const addressElements = document.querySelectorAll('.outlet-address');
-            addressElements.forEach(el => {
-                el.textContent = 'Gagal memuat data outlet';
-            });
-
-            if (error.message.includes('401') || error.message.includes('403')) {
-                window.location.href = '/login';
-            }
-        }
-    }
-
-    function connectOutletSelection() {
-        window.addEventListener('storage', function(event) {
-            if (event.key === 'selectedOutletId') {
-                updateOutletInfo();
-                showAlert('success', 'Outlet berhasil diubah');
-            }
-        });
-        
-        const outletListContainer = document.getElementById('outletListContainer');
-        if (outletListContainer) {
-            outletListContainer.addEventListener('click', function(event) {
-                let targetElement = event.target;
-                while (targetElement && targetElement !== outletListContainer && targetElement.tagName !== 'LI') {
-                    targetElement = targetElement.parentElement;
-                }
-                
-                if (targetElement && targetElement.tagName === 'LI') {
-                    setTimeout(() => {
-                        updateOutletInfo();
-                        showAlert('success', 'Outlet berhasil diubah');
-                    }, 100);
-                }
-            });
-        }
-        
-        window.addEventListener('outletChanged', function(event) {
-            updateOutletInfo();
-            showAlert('success', `Outlet berhasil diubah ke ${event.detail.outletName}`);
-        });
     }
 
     // ============================
@@ -525,11 +521,7 @@
                     <tr>
                         <td colspan="7" class="px-6 py-8 text-center">
                             <div class="flex flex-col items-center justify-center gap-2">
-                                <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none"
-                                     stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
-                                     class="animate-spin text-green-500">
-                                    <path d="M21 12a9 9 0 1 1-6.219-8.56"/>
-                                </svg>
+                                <i data-lucide="loader" class="w-6 h-6 animate-spin text-green-500"></i>
                                 <span class="text-gray-500">Memuat data bahan baku...</span>
                             </div>
                         </td>
@@ -537,7 +529,8 @@
                 `;
             }
 
-            const response = await fetch('/api/raw-material', {
+            // Include outlet_id in the request
+            const response = await fetch(`/api/raw-material?outlet_id=${currentOutletId}`, {
                 headers: {
                     'Authorization': `Bearer ${token}`,
                     'Accept': 'application/json'
@@ -577,6 +570,9 @@
             if (!token) {
                 throw new Error('Token tidak ditemukan');
             }
+
+            // Include outlet_id in formData
+            formData.outlet_id = currentOutletId;
 
             const response = await fetch('/api/raw-material', {
                 method: 'POST',
@@ -662,7 +658,7 @@
             }
 
             const purchaseData = {
-                outlet_id: parseInt(getSelectedOutletId()),
+                outlet_id: parseInt(currentOutletId),
                 purchase_date: formData.tanggal_masuk,
                 notes: `Tambah stok untuk ${formData.bahan_baku_name}`,
                 created_by: 1,
@@ -724,8 +720,7 @@
         
         let stok = 0;
         if (bahan.stocks && bahan.stocks.length > 0) {
-            const outletId = getSelectedOutletId();
-            const stockData = bahan.stocks.find(stock => stock.outlet_id == outletId);
+            const stockData = bahan.stocks.find(stock => stock.outlet_id == currentOutletId);
             stok = stockData ? parseFloat(stockData.current_stock) : 0;
         }
         
@@ -734,8 +729,7 @@
 
     function getStokBahan(bahan) {
         if (bahan.stocks && bahan.stocks.length > 0) {
-            const outletId = getSelectedOutletId();
-            const stockData = bahan.stocks.find(stock => stock.outlet_id == outletId);
+            const stockData = bahan.stocks.find(stock => stock.outlet_id == currentOutletId);
             return stockData ? parseFloat(stockData.current_stock) : 0;
         }
         return 0;
@@ -763,9 +757,7 @@
                 <tr>
                     <td colspan="7" class="px-6 py-8 text-center">
                         <div class="flex flex-col items-center justify-center text-gray-500">
-                            <svg class="w-16 h-16 mb-4 text-gray-300" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10"></path>
-                            </svg>
+                            <i data-lucide="package" class="w-16 h-16 mb-4 text-gray-300"></i>
                             <p class="text-lg font-medium mb-2">Tidak ada bahan baku ditemukan</p>
                             <p class="text-sm">Coba ubah filter pencarian Anda</p>
                         </div>
@@ -789,9 +781,7 @@
                     <td class="px-6 py-4 whitespace-nowrap">
                         <div class="flex items-center">
                             <div class="w-10 h-10 bg-green-100 rounded-lg flex items-center justify-center mr-3">
-                                <svg class="w-5 h-5 text-green-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10"></path>
-                                </svg>
+                                <i data-lucide="package" class="w-5 h-5 text-green-600"></i>
                             </div>
                             <div>
                                 <div class="text-sm font-medium text-gray-900">${item.name}</div>
@@ -824,19 +814,13 @@
                     <td class="px-6 py-4 whitespace-nowrap text-sm font-medium">
                         <div class="flex items-center space-x-2">
                             <button class="text-green-600 hover:text-green-900 add-stock-btn" data-id="${item.id}" title="Tambah Stok">
-                                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6v6m0 0v6m0-6h6m-6 0H6"></path>
-                                </svg>
+                                <i data-lucide="plus" class="w-5 h-5"></i>
                             </button>
                             <button class="text-blue-600 hover:text-blue-900 history-btn" data-id="${item.id}" title="Riwayat Stok">
-                                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"></path>
-                                </svg>
+                                <i data-lucide="history" class="w-5 h-5"></i>
                             </button>
                             <button class="text-red-600 hover:text-red-900 delete-btn" data-id="${item.id}" title="Hapus Bahan Baku">
-                                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"></path>
-                                </svg>
+                                <i data-lucide="trash-2" class="w-5 h-5"></i>
                             </button>
                         </div>
                     </td>
@@ -860,7 +844,6 @@
         document.getElementById('btnTambahBahanBaku').addEventListener('click', showTambahModal);
         document.getElementById('searchBahanBaku').addEventListener('input', handleSearch);
         document.getElementById('filterStatus').addEventListener('change', handleFilter);
-        connectOutletSelection();
     }
 
     function attachTableEventListeners() {
@@ -986,7 +969,8 @@
             cost_per_unit: data.cost_per_unit ? parseFloat(data.cost_per_unit) : 0,
             min_stock: parseFloat(data.min_stock),
             description: data.description || '',
-            is_active: data.is_active === '1'
+            is_active: data.is_active === '1',
+            outlet_id: currentOutletId
         };
 
         const result = await createBahanBaku(postData);
