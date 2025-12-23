@@ -46,6 +46,8 @@ const ProductManager = (() => {
             editJumlahBahan: "editJumlahBahan",
             satuanBahan: "satuanBahan",
             editSatuanBahan: "editSatuanBahan",
+            satuanProduk: "satuanProduk",
+            editSatuanProduk: "editSatuanProduk",
         },
         containers: {
             alert: "alertContainer",
@@ -58,6 +60,10 @@ const ProductManager = (() => {
             editBahanBakuSection: "editBahanBakuSection",
             stokSection: "stokSection",
             editStokSection: "editStokSection",
+            stokMinumanDesc: "stokMinumanDesc",
+            stokMakananDesc: "stokMakananDesc",
+            editStokMinumanDesc: "editStokMinumanDesc",
+            editStokMakananDesc: "editStokMakananDesc",
         },
     };
 
@@ -144,6 +150,9 @@ const ProductManager = (() => {
         // Image preview handlers
         setupImagePreview(elements.inputs.image, "gambarPreview");
         setupImagePreview(elements.inputs.editImage, "editGambarPreview");
+
+        // Initialize satuan produk options
+        loadSatuanProdukOptions();
     };
 
     // Handle product type change for create modal
@@ -153,11 +162,25 @@ const ProductManager = (() => {
         const stokSection = document.getElementById(elements.containers.stokSection);
 
         if (productType === 'minuman') {
-            bahanBakuSection.classList.remove('hidden');
-            stokSection.classList.add('hidden');
+            // Untuk minuman: tampilkan resep, stok tetap muncul
+            if (bahanBakuSection) bahanBakuSection.classList.remove('hidden');
+            if (stokSection) stokSection.classList.remove('hidden');
+            
+            // Update deskripsi stok
+            const minumanDesc = document.getElementById(elements.containers.stokMinumanDesc);
+            const makananDesc = document.getElementById(elements.containers.stokMakananDesc);
+            if (minumanDesc) minumanDesc.classList.remove('hidden');
+            if (makananDesc) makananDesc.classList.add('hidden');
         } else {
-            bahanBakuSection.classList.add('hidden');
-            stokSection.classList.remove('hidden');
+            // Untuk makanan: sembunyikan resep, stok tetap muncul
+            if (bahanBakuSection) bahanBakuSection.classList.add('hidden');
+            if (stokSection) stokSection.classList.remove('hidden');
+            
+            // Update deskripsi stok
+            const minumanDesc = document.getElementById(elements.containers.stokMinumanDesc);
+            const makananDesc = document.getElementById(elements.containers.stokMakananDesc);
+            if (minumanDesc) minumanDesc.classList.add('hidden');
+            if (makananDesc) makananDesc.classList.remove('hidden');
         }
     };
 
@@ -166,23 +189,64 @@ const ProductManager = (() => {
         const productType = e.target.value;
         const bahanBakuSection = document.getElementById(elements.containers.editBahanBakuSection);
         const stokSection = document.getElementById(elements.containers.editStokSection);
+        const stokInput = document.getElementById("editStok");
+        const stokMinInput = document.getElementById("editStokMinimum");
+        const stokDeskripsi = document.getElementById("editStokDeskripsi");
 
         if (productType === 'minuman') {
-            bahanBakuSection.classList.remove('hidden');
-            stokSection.classList.add('hidden');
+            // Untuk minuman: tampilkan resep, stok tetap muncul
+            if (bahanBakuSection) bahanBakuSection.classList.remove('hidden');
+            if (stokSection) stokSection.classList.remove('hidden');
+            
+            // Nonaktifkan input stok untuk minuman
+            if (stokInput) stokInput.disabled = true;
+            if (stokMinInput) stokMinInput.disabled = true;
+            
+            // Tampilkan info khusus minuman jika element ada
+            const stokMinumanInfo = document.getElementById("editStokMinumanInfo");
+            if (stokMinumanInfo) stokMinumanInfo.classList.remove("hidden");
+            
+            // Update deskripsi
+            const minumanDesc = document.getElementById(elements.containers.editStokMinumanDesc);
+            const makananDesc = document.getElementById(elements.containers.editStokMakananDesc);
+            if (minumanDesc) minumanDesc.classList.remove('hidden');
+            if (makananDesc) makananDesc.classList.add('hidden');
+            
+            // Update judul deskripsi
+            if (stokDeskripsi) stokDeskripsi.textContent = "(Stok produk jadi - tidak bisa diubah)";
         } else {
-            bahanBakuSection.classList.add('hidden');
-            stokSection.classList.remove('hidden');
+            // Untuk makanan: sembunyikan resep, stok tetap muncul
+            if (bahanBakuSection) bahanBakuSection.classList.add('hidden');
+            if (stokSection) stokSection.classList.remove('hidden');
+            
+            // Aktifkan input stok untuk makanan
+            if (stokInput) stokInput.disabled = false;
+            if (stokMinInput) stokMinInput.disabled = false;
+            
+            // Sembunyikan info khusus minuman jika element ada
+            const stokMinumanInfo = document.getElementById("editStokMinumanInfo");
+            if (stokMinumanInfo) stokMinumanInfo.classList.add("hidden");
+            
+            // Update deskripsi
+            const minumanDesc = document.getElementById(elements.containers.editStokMinumanDesc);
+            const makananDesc = document.getElementById(elements.containers.editStokMakananDesc);
+            if (minumanDesc) minumanDesc.classList.add('hidden');
+            if (makananDesc) makananDesc.classList.remove('hidden');
+            
+            // Update judul deskripsi
+            if (stokDeskripsi) stokDeskripsi.textContent = "(Stok produk makanan)";
         }
     };
 
     // Generate barcode handlers
     const generateBarcodeHandler = () => {
-        document.getElementById('barcode').value = generateBarcode();
+        const barcodeInput = document.getElementById('barcode');
+        if (barcodeInput) barcodeInput.value = generateBarcode();
     };
 
     const generateBarcodeHandlerEdit = () => {
-        document.getElementById('editBarcode').value = generateBarcode();
+        const barcodeInput = document.getElementById('editBarcode');
+        if (barcodeInput) barcodeInput.value = generateBarcode();
     };
 
     // Generate random barcode
@@ -199,9 +263,48 @@ const ProductManager = (() => {
                 loadKategoriOptions(),
                 loadOutletCheckboxes(),
                 loadBahanBakuOptions(),
+                loadSatuanProdukOptions()
             ]);
         } catch (error) {
             showAlert("error", `Gagal memuat data awal: ${error.message}`);
+        }
+    };
+
+    // Load satuan produk options
+    const loadSatuanProdukOptions = () => {
+        const satuanOptions = [
+            { value: "pcs", label: "Pcs" },
+            { value: "unit", label: "Unit" },
+            { value: "botol", label: "Botol" },
+            { value: "cup", label: "Cup" },
+            { value: "gelas", label: "Gelas" },
+            { value: "pack", label: "Pack" },
+            { value: "box", label: "Box" },
+            { value: "bungkus", label: "Bungkus" },
+        ];
+
+        // For create modal
+        const selectSatuan = document.getElementById(elements.inputs.satuanProduk);
+        if (selectSatuan) {
+            selectSatuan.innerHTML = '<option value="">Pilih Satuan</option>';
+            satuanOptions.forEach(option => {
+                const opt = document.createElement("option");
+                opt.value = option.value;
+                opt.textContent = option.label;
+                selectSatuan.appendChild(opt);
+            });
+        }
+
+        // For edit modal
+        const selectEditSatuan = document.getElementById(elements.inputs.editSatuanProduk);
+        if (selectEditSatuan) {
+            selectEditSatuan.innerHTML = '<option value="">Pilih Satuan</option>';
+            satuanOptions.forEach(option => {
+                const opt = document.createElement("option");
+                opt.value = option.value;
+                opt.textContent = option.label;
+                selectEditSatuan.appendChild(opt);
+            });
         }
     };
 
@@ -306,9 +409,9 @@ const ProductManager = (() => {
         renderDaftarBahanBaku();
 
         // Reset form
-        bahanSelect.value = '';
-        jumlahInput.value = '';
-        satuanSelect.innerHTML = '<option value="">Pilih Satuan</option>';
+        if (bahanSelect) bahanSelect.value = '';
+        if (jumlahInput) jumlahInput.value = '';
+        if (satuanSelect) satuanSelect.innerHTML = '<option value="">Pilih Satuan</option>';
     };
 
     // Add bahan baku to list for edit modal
@@ -349,9 +452,9 @@ const ProductManager = (() => {
         renderEditDaftarBahanBaku();
 
         // Reset form
-        bahanSelect.value = '';
-        jumlahInput.value = '';
-        satuanSelect.innerHTML = '<option value="">Pilih Satuan</option>';
+        if (bahanSelect) bahanSelect.value = '';
+        if (jumlahInput) jumlahInput.value = '';
+        if (satuanSelect) satuanSelect.innerHTML = '<option value="">Pilih Satuan</option>';
     };
 
     // Render daftar bahan baku for create modal
@@ -474,6 +577,7 @@ const ProductManager = (() => {
         products.forEach((product, index) => {
             let quantity = 0;
             let min_stock = 0;
+            let unit = product.unit || "pcs";
 
             if (product.inventory) {
                 quantity = product.inventory.quantity || 0;
@@ -522,9 +626,9 @@ const ProductManager = (() => {
                 <td class="py-3 px-4">Rp ${formatNumber(product.price || 0)}</td>
                 <td class="py-3 px-4">
                     <div class="flex flex-col">
-                        <span class="font-medium">${quantity}</span>
+                        <span class="font-medium">${quantity} ${unit}</span>
                         <div class="text-xs text-gray-500">
-                            <span>Min: ${min_stock}</span>
+                            <span>Min: ${min_stock} ${unit}</span>
                         </div>
                     </div>
                 </td>
@@ -586,22 +690,35 @@ const ProductManager = (() => {
             
             const productType = formData.get("product_type");
             
-            // Handle different product types
+            // VALIDASI: Semua produk harus punya stok, min_stock, dan satuan
+            const stock = formData.get("stock") || "0";
+            const minStock = formData.get("min_stock") || "0";
+            const unit = formData.get("unit") || "pcs";
+            
+            if (!unit) {
+                showAlert("error", "Satuan produk harus diisi");
+                return;
+            }
+            
+            // Untuk SEMUA produk: set stok dan satuan
+            formData.set("quantity", stock);
+            formData.set("min_stock", minStock);
+            formData.set("unit", unit);
+
+            // Hanya minuman yang butuh validasi resep
             if (productType === 'minuman') {
-                // For drinks, use recipes instead of direct stock
-                formData.delete("stock");
-                formData.delete("min_stock");
+                // Validasi: minuman harus punya minimal 1 bahan baku
+                if (selectedBahanBaku.length === 0) {
+                    showAlert("error", "Produk minuman harus memiliki minimal 1 bahan baku dalam resep");
+                    return;
+                }
                 
-                // Add recipes data
+                // Add recipes data hanya untuk minuman
                 selectedBahanBaku.forEach((bahan, index) => {
                     formData.append(`recipes[${index}][raw_material_id]`, bahan.ingredient_id);
                     formData.append(`recipes[${index}][quantity]`, bahan.quantity);
                     formData.append(`recipes[${index}][unit]`, bahan.unit);
                 });
-            } else {
-                // For food, use direct stock management
-                formData.set("quantity", formData.get("stock") || "0");
-                formData.set("min_stock", formData.get("min_stock") || "0");
             }
 
             formData.append("outlet_id", currentOutletId.toString());
@@ -633,7 +750,8 @@ const ProductManager = (() => {
                         barcode: "Barcode",
                         sku: "SKU",
                         quantity: "Jumlah",
-                        min_stock: "Stok Minimal"
+                        min_stock: "Stok Minimal",
+                        unit: "Satuan"
                     };
 
                     const translateError = (msg) => {
@@ -692,17 +810,17 @@ const ProductManager = (() => {
             `[onclick="ProductManager.openEditModal(${productId})"]`
         );
         const originalText = btnEdit?.innerHTML;
-    
+
         try {
             if (btnEdit) {
                 btnEdit.disabled = true;
                 btnEdit.innerHTML = '<i data-lucide="loader-circle" class="animate-spin w-4 h-4"></i>';
                 if (window.lucide) window.lucide.createIcons();
             }
-    
+
             const token = localStorage.getItem("token");
             if (!token) throw new Error("Token tidak ditemukan");
-    
+
             const productDetailResponse = await fetch(`/api/products/${productId}/detail`, {
                 headers: {
                     Authorization: `Bearer ${token}`,
@@ -713,15 +831,16 @@ const ProductManager = (() => {
             if (!productDetailResponse.ok) {
                 throw new Error(`Failed to fetch product detail: ${productDetailResponse.status}`);
             }
-    
+
             const productDetailData = await productDetailResponse.json();
             const product = productDetailData.data;
-    
+
             if (!product) throw new Error("Produk tidak ditemukan");
-    
+
             let quantity = 0;
             let min_stock = 0;
-    
+            let unit = product.unit || "pcs";
+
             if (Array.isArray(product.outlets) && product.outlets.length > 0) {
                 const currentOutletData = product.outlets.find(
                     outlet => outlet.id == currentOutletId
@@ -750,7 +869,7 @@ const ProductManager = (() => {
                 quantity = mainInventory.quantity || 0;
                 min_stock = mainInventory.min_stock || 0;
             }
-    
+
             // Populate form fields
             document.getElementById("editProdukId").textContent = product.id;
             document.getElementById("editNama").value = product.name;
@@ -761,12 +880,27 @@ const ProductManager = (() => {
             document.getElementById("editStok").value = quantity;
             document.getElementById("editStokMinimum").value = min_stock;
             document.getElementById("editGambarCurrent").value = product.image || "";
-    
+
+            // Populate satuan produk (jika element ada)
+            const satuanSelect = document.getElementById("editSatuanProduk");
+            if (satuanSelect && unit) {
+                satuanSelect.value = unit;
+            }
+
             // Set product type and show/hide sections
             const productType = product.recipes && product.recipes.length > 0 ? 'minuman' : 'makanan';
-            document.querySelector(`input[name="edit_product_type"][value="${productType}"]`).checked = true;
-            handleEditProductTypeChange({ target: document.querySelector(`input[name="edit_product_type"][value="${productType}"]`) });
-    
+            
+            // Set radio button
+            const radioButton = document.querySelector(`input[name="edit_product_type"][value="${productType}"]`);
+            if (radioButton) {
+                radioButton.checked = true;
+                
+                // Panggil handleEditProductTypeChange untuk update UI
+                handleEditProductTypeChange({ 
+                    target: radioButton 
+                });
+            }
+
             // Load recipes if product is minuman
             if (productType === 'minuman' && product.recipes) {
                 editSelectedBahanBaku = product.recipes.map(recipe => ({
@@ -779,18 +913,18 @@ const ProductManager = (() => {
             } else {
                 clearEditBahanBaku();
             }
-    
+
             await loadKategoriOptions();
-    
+
             if (product.category && product.category.id) {
                 const categorySelect = document.getElementById("editKategori");
                 if (categorySelect && categorySelect.options.length > 0) {
                     categorySelect.value = product.category.id;
                 }
             }
-    
+
             document.getElementById("editStatus").value = product.is_active ? "1" : "0";
-    
+
             const preview = document.getElementById("editGambarPreview");
             if (preview) {
                 if (product.image_url) {
@@ -800,18 +934,19 @@ const ProductManager = (() => {
                     preview.classList.add("hidden");
                 }
             }
-    
+
             let selectedOutletIds = [];
             if (product.outlet_ids && Array.isArray(product.outlet_ids)) {
                 selectedOutletIds = product.outlet_ids.map(id => id.toString());
             }
-    
+
             await loadOutletCheckboxesForEdit(selectedOutletIds);
             openModal("modalEditProduk");
             
         } catch (error) {
+            console.error("Error in openEditModal:", error);
             showAlert("error", `Gagal memuat produk: ${error.message}`);
-    
+
             if (error.message.includes("token") || error.message.includes("401")) {
                 window.location.href = "/login";
             }
@@ -828,15 +963,15 @@ const ProductManager = (() => {
     const simpanPerubahanProduk = async () => {
         const btnSimpan = document.getElementById("btnSimpanEdit");
         const originalText = btnSimpan.innerHTML;
-    
+
         try {
             btnSimpan.disabled = true;
             btnSimpan.innerHTML = '<i data-lucide="loader-circle" class="animate-spin mr-2"></i> Menyimpan...';
             if (window.lucide) window.lucide.createIcons();
-    
+
             const id = document.getElementById("editProdukId").textContent;
             const formData = new FormData();
-    
+
             const namaProduk = document.getElementById("editNama").value.trim();
             const barcodeValue = document.getElementById('editBarcode').value.trim();
             if (!barcodeValue) {
@@ -848,13 +983,15 @@ const ProductManager = (() => {
             const kategori = document.getElementById("editKategori").value.trim();
             const quantity = document.getElementById("editStok").value || 0;
             const minStock = document.getElementById("editStokMinimum").value || 0;
+            const unit = document.getElementById("editSatuanProduk").value || "pcs";
             const productType = document.querySelector('input[name="edit_product_type"]:checked')?.value;
-    
+
             if (!namaProduk) throw new Error("Nama produk harus diisi");
             if (!harga) throw new Error("Harga harus diisi");
             if (!kategori) throw new Error("Kategori harus dipilih");
             if (!productType) throw new Error("Tipe produk harus dipilih");
-    
+            if (!unit) throw new Error("Satuan produk harus dipilih");
+
             formData.append("_method", "POST");
             formData.append("name", namaProduk);
             formData.append("sku", document.getElementById("editSku").value.trim() || `SKU-${Date.now()}`);
@@ -863,45 +1000,55 @@ const ProductManager = (() => {
             formData.append("category_id", kategori);
             formData.append("is_active", document.getElementById("editStatus").value);
             formData.append("outlet_id", currentOutletId.toString());
-    
-            // Handle different product types
+            
+            // Untuk SEMUA produk: set stok, min_stock, dan satuan
+            formData.append("quantity", quantity);
+            formData.append("min_stock", minStock);
+            formData.append("unit", unit);
+
+            // Hanya minuman yang butuh validasi dan data resep
             if (productType === 'minuman') {
-                // For drinks, use recipes
+                // Validasi: minuman harus punya minimal 1 bahan baku
+                if (editSelectedBahanBaku.length === 0) {
+                    showAlert("error", "Produk minuman harus memiliki minimal 1 bahan baku dalam resep");
+                    return;
+                }
+                
+                // Add recipes data hanya untuk minuman
                 editSelectedBahanBaku.forEach((bahan, index) => {
                     formData.append(`recipes[${index}][ingredient_id]`, bahan.ingredient_id);
                     formData.append(`recipes[${index}][quantity]`, bahan.quantity);
                     formData.append(`recipes[${index}][unit]`, bahan.unit);
                 });
             } else {
-                // For food, use direct stock
-                formData.append("quantity", quantity);
-                formData.append("min_stock", minStock);
+                // Untuk makanan, hapus data resep jika ada
+                formData.append("remove_recipes", "true");
             }
-    
+
             const selectedOutlets = [];
             const outletCheckboxes = document.querySelectorAll(
                 '#editOutletCheckboxes input[type="checkbox"]:checked'
             );
-    
+
             if (outletCheckboxes && outletCheckboxes.length > 0) {
                 outletCheckboxes.forEach((checkbox) => {
                     selectedOutlets.push(checkbox.value);
                 });
             }
-    
+
             if (selectedOutlets.length === 0) {
                 selectedOutlets.push(currentOutletId.toString());
             }
-    
+
             selectedOutlets.forEach((outletId) => {
                 formData.append("outlet_ids[]", outletId);
             });
-    
+
             const imageInput = document.getElementById("editGambar");
             if (imageInput.files[0]) {
                 formData.append("image", imageInput.files[0]);
             }
-    
+
             const response = await fetch(`/api/products/${id}`, {
                 method: "POST",
                 body: formData,
@@ -910,17 +1057,17 @@ const ProductManager = (() => {
                     Authorization: `Bearer ${localStorage.getItem("token")}`,
                 },
             });
-    
+
             const contentType = response.headers.get("content-type");
             let responseData;
-    
+
             if (contentType && contentType.includes("application/json")) {
                 responseData = await response.json();
             } else {
                 const textData = await response.text();
                 throw new Error(`Server returned invalid response: ${textData.substring(0, 100)}`);
             }
-    
+
             if (!response.ok) {
                 if (response.status === 422) {
                     let errorMessage = " ";
@@ -931,6 +1078,8 @@ const ProductManager = (() => {
                                 errorMessage += "\nSKU: Sudah digunakan.";
                             } else if (field === 'barcode') {
                                 errorMessage += "\nBarcode: Sudah digunakan.";
+                            } else if (field === 'unit') {
+                                errorMessage += "\nSatuan: Harus diisi.";
                             } else if (Array.isArray(errors)) {
                                 errorMessage += `\n${errors.join(", ")}`;
                             }
@@ -941,6 +1090,8 @@ const ProductManager = (() => {
                                 errorMessage += "\nSKU: sudah digunakan.";
                             } else if (field === 'barcode') {
                                 errorMessage += "\nBarcode: sudah digunakan.";
+                            } else if (field === 'unit') {
+                                errorMessage += "\nSatuan: harus diisi.";
                             } else if (Array.isArray(errors)) {
                                 errorMessage += `\n${errors.join(", ")}`;
                             }
@@ -953,7 +1104,7 @@ const ProductManager = (() => {
                 }
                 throw new Error(responseData.message || "Gagal memperbarui produk");
             }
-    
+
             showAlert("success", "Produk berhasil diperbarui");
             closeModal("modalEditProduk");
             loadProducts();
@@ -980,22 +1131,22 @@ const ProductManager = (() => {
             const responseData = await response.json();
             const outlets = responseData.data || responseData;
             const container = document.getElementById("editOutletCheckboxes");
-    
+
             if (!container) return;
-    
+
             container.innerHTML = "";
-    
+
             const selectedIds = Array.isArray(selectedOutletIds)
                 ? selectedOutletIds.map((id) => id.toString())
                 : [];
-    
+
             outlets.forEach((outlet) => {
                 const outletIdStr = outlet.id.toString();
                 const isChecked = selectedIds.includes(outletIdStr);
-    
+
                 const div = document.createElement("div");
                 div.className = "flex items-center gap-2 py-1";
-    
+
                 const checkbox = document.createElement("input");
                 checkbox.type = "checkbox";
                 checkbox.name = "outlet_ids[]";
@@ -1003,12 +1154,12 @@ const ProductManager = (() => {
                 checkbox.id = `edit-outlet-${outletIdStr}`;
                 checkbox.className = "w-4 h-4 text-orange-600 border-gray-300 rounded focus:ring-orange-500";
                 checkbox.checked = isChecked;
-    
+
                 const label = document.createElement("label");
                 label.htmlFor = `edit-outlet-${outletIdStr}`;
                 label.className = "text-sm text-gray-700";
                 label.textContent = outlet.name;
-    
+
                 div.appendChild(checkbox);
                 div.appendChild(label);
                 container.appendChild(div);
@@ -1280,6 +1431,21 @@ const ProductManager = (() => {
             modal.classList.add("hidden");
             modal.classList.remove("flex");
             document.body.style.overflow = "";
+            
+            // Reset kondisi jika modal edit ditutup
+            if (modalId === "modalEditProduk") {
+                const stokInput = document.getElementById("editStok");
+                const stokMinInput = document.getElementById("editStokMinimum");
+                if (stokInput) stokInput.disabled = false;
+                if (stokMinInput) stokMinInput.disabled = false;
+                
+                // Reset deskripsi
+                const stokDeskripsi = document.getElementById("editStokDeskripsi");
+                if (stokDeskripsi) stokDeskripsi.textContent = "(Stok produk jadi)";
+                
+                // Clear bahan baku edit
+                clearEditBahanBaku();
+            }
         }
     };
 
@@ -1548,6 +1714,7 @@ const ProductManager = (() => {
                                 <th>Kategori</th>
                                 <th>Stok</th>
                                 <th>Min-Stok</th>
+                                <th>Satuan</th>
                                 <th>Harga</th>
                                 <th>Status</th>
                             </tr>
@@ -1565,6 +1732,7 @@ const ProductManager = (() => {
                                         product.inventory?.min_stock ||
                                         product.stock?.min_stock ||
                                         0;
+                                    const unit = product.unit || "pcs";
 
                                     return `
                                     <tr>
@@ -1577,6 +1745,7 @@ const ProductManager = (() => {
                                         }</td>
                                         <td>${stok}</td>
                                         <td>${minStok}</td>
+                                        <td>${unit}</td>
                                         <td>Rp ${formatNumber(
                                             product.price || 0
                                         )}</td>
@@ -1668,7 +1837,7 @@ const ProductManager = (() => {
             csvContent += `Tanggal Ekspor: ${currentDate}\n\n`;
             csvContent += "DATA PRODUK\n";
             csvContent +=
-                "No,SKU,Nama produk,Kategori,Min-Stok,Stok,Harga,Status\n";
+                "No,SKU,Nama produk,Kategori,Min-Stok,Stok,Satuan,Harga,Status\n";
 
             // Tambahkan data produk
             products.forEach((product, index) => {
@@ -1683,12 +1852,13 @@ const ProductManager = (() => {
                     product.inventory?.min_stock ||
                     product.stock?.min_stock ||
                     0;
+                const unit = product.unit || "pcs";
 
                 csvContent += `${index + 1},"${product.sku || ""}","${
                     product.name || ""
                 }","${
                     product.category?.name || "Tanpa Kategori"
-                }","${minStok}","${stok}","Rp ${formatNumber(
+                }","${minStok}","${stok}","${unit}","Rp ${formatNumber(
                     product.price || 0
                 )}","${product.is_active ? "Aktif" : "Nonaktif"}"\n`;
             });

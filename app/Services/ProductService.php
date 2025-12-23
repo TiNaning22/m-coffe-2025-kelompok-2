@@ -12,7 +12,7 @@ use App\Models\RawMaterialStockHistory;
 
 class ProductService
 {
-    private function deductRawMaterialsForProduction($productId, $outletId, $productQuantity, $userId, $notes = null)
+    public function deductRawMaterialsForProduction($productId, $outletId, $productQuantity, $userId, $notes = null)
     {
         // Ambil semua resep produk
         $recipes = ProductRecipe::where('product_id', $productId)
