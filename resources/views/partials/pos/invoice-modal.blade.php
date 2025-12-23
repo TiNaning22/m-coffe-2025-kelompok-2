@@ -548,7 +548,7 @@
         };
 
         // Use logo from template or default
-        const logoPath = templateData.logo_url || 'public/images/logo.png';
+        const logoPath = templateData.logo_url || 'public/images/m-coffe.png';
         
         // Data order yang aman
         const safeOrder = {
