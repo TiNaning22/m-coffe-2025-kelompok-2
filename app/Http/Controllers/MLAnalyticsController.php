@@ -7,6 +7,7 @@ use Illuminate\Http\Request;
 // use Illuminate\Http\Request;
 use Illuminate\Http\JsonResponse;
 use App\Http\Controllers\Controller;
+use Illuminate\Support\Facades\Log;
 use Inertia\Inertia;
 use Illuminate\Support\Facades\Validator;
 use Inertia\Response as InertiaResponse;
@@ -150,7 +151,7 @@ class MLAnalyticsController extends Controller
      * @param Request $request
      * @return JsonResponse
      */
-    public function getDetailedRecommendations(Request $request): JsonResponse
+    public function getDetailedRecommendationsOld(Request $request): JsonResponse
     {
         try {
             $validator = Validator::make($request->all(), [
@@ -173,6 +174,12 @@ class MLAnalyticsController extends Controller
             // Get recommendations from ML
             $result = $this->mlService->getRecommendations($productIds, $limit);
 
+            Log::info('ML Result', [
+                'success' => $result['success'],
+                'recommendations_count' => count($result['recommendations'] ?? []),
+                'recommendations' => $result['recommendations'] ?? []
+            ]);
+
             if (!$result['success']) {
                 return response()->json([
                     'success' => false,
@@ -183,6 +190,13 @@ class MLAnalyticsController extends Controller
 
             // Enrich with product details from database
             $recommendedIds = collect($result['recommendations'])->pluck('product_id')->toArray();
+
+            // Setelah query database
+            // Log::info('Products Found', [
+            //     'recommended_ids' => $recommendedIds,
+            //     'products_found' => $products->count(),
+            //     'product_ids' => $products->pluck('id')->toArray()
+            // ]);
             
             $products = \App\Models\Product::with(['category'])
                 ->whereIn('id', $recommendedIds)
@@ -194,6 +208,9 @@ class MLAnalyticsController extends Controller
                 $product = $products->get($item['product_id']);
                 
                 if (!$product) {
+                    Log::warning('Product not found in database', [
+                        'product_id' => $item['product_id']
+                    ]);
                     return null;
                 }
 
@@ -204,7 +221,7 @@ class MLAnalyticsController extends Controller
                     'price' => (float) $product->price,
                     'formatted_price' => 'Rp ' . number_format($product->price, 0, ',', '.'),
                     'image_url' => $product->image_url,
-                    'stock' => $product->stock,
+                    'stock' => $product->quantity,
                     'is_available' => $product->stock > 0,
                     'ml_metrics' => [
                         'confidence' => $item['confidence'],
@@ -212,7 +229,7 @@ class MLAnalyticsController extends Controller
                         'support' => $item['support'] ?? null,
                         'reason' => $item['reason']
                     ],
-                    'badge' => $this->getBadge($item['confidence'], $item['lift'])
+                    // 'badge' => $this->getBadge($item['confidence'], $item['lift'])
                 ];
             })->filter()->values()->toArray();
 
@@ -221,6 +238,122 @@ class MLAnalyticsController extends Controller
                 'message' => 'Rekomendasi berhasil diambil',
                 'recommendations' => $detailedRecommendations,
                 'meta' => [
+                    'cart_size' => count($productIds),
+                    'recommendations_found' => count($detailedRecommendations),
+                    'ml_model' => 'Market Basket Analysis (Apriori)'
+                ]
+            ], 200);
+
+        } catch (\Exception $e) {
+            Log::error('Detailed Recommendations Error', [
+                'error' => $e->getMessage(),
+                'trace' => $e->getTraceAsString()
+            ]);
+
+            return response()->json([
+                'success' => false,
+                'message' => 'Terjadi kesalahan sistem',
+                'recommendations' => []
+            ], 500);
+        }
+    }
+
+    public function getDetailedRecommendations(Request $request): JsonResponse
+    {
+        try {
+            $validator = Validator::make($request->all(), [
+                'product_ids' => 'required|array|min:1',
+                'product_ids.*' => 'required|integer|exists:products,id',
+                'limit' => 'nullable|integer|min:1|max:10',
+                'outlet_id' => 'required|integer|exists:outlets,id' // ✅ TAMBAH outlet_id
+            ]);
+
+            if ($validator->fails()) {
+                return response()->json([
+                    'success' => false,
+                    'message' => 'Validasi gagal',
+                    'errors' => $validator->errors()
+                ], 422);
+            }
+
+            $productIds = $request->input('product_ids');
+            $limit = $request->input('limit', 5);
+            $outletId = $request->input('outlet_id'); // ✅ GET outlet_id
+
+            // Get recommendations from ML
+            $result = $this->mlService->getRecommendations($productIds, $limit);
+
+            Log::info('ML Result', [
+                'success' => $result['success'],
+                'recommendations_count' => count($result['recommendations'] ?? []),
+                'recommendations' => $result['recommendations'] ?? []
+            ]);
+
+            if (!$result['success']) {
+                return response()->json([
+                    'success' => false,
+                    'message' => $result['message'] ?? 'Gagal mendapatkan rekomendasi',
+                    'recommendations' => []
+                ], 200);
+            }
+
+            // Enrich with product details from database
+            $recommendedIds = collect($result['recommendations'])->pluck('product_id')->toArray();
+            
+            $outlet = \App\Models\Outlet::findOrFail($outletId);
+            
+            $products = $outlet->products()
+                ->with(['category'])
+                ->whereIn('products.id', $recommendedIds)
+                ->where('products.is_active', true)
+                ->get()
+                ->keyBy('id');
+
+            Log::info('Products Found', [
+                'outlet_id' => $outletId,
+                'recommended_ids' => $recommendedIds,
+                'products_found' => $products->count(),
+                'product_ids' => $products->pluck('id')->toArray()
+            ]);
+
+            $detailedRecommendations = collect($result['recommendations'])->map(function ($item) use ($products) {
+                $product = $products->get($item['product_id']);
+                
+                if (!$product) {
+                    Log::warning('Product not found in outlet', [
+                        'product_id' => $item['product_id']
+                    ]);
+                    return null;
+                }
+
+                $quantity = $product->pivot->quantity ?? 0;
+                $isAvailable = $quantity > 0;
+
+                return [
+                    'product_id' => $product->id,
+                    'product_name' => $product->name,
+                    'category' => $product->category->name ?? 'Uncategorized',
+                    'price' => (float) $product->price,
+                    'formatted_price' => 'Rp ' . number_format($product->price, 0, ',', '.'),
+                    'image_url' => $product->image ? asset('storage/' . $product->image) : null,
+                    'stock' => $quantity,
+                    'is_available' => $isAvailable,
+                    'ml_metrics' => [
+                        'confidence' => $item['confidence'],
+                        'lift' => $item['lift'],
+                        'support' => $item['support'] ?? null,
+                        'reason' => $item['reason']
+                    ],
+                    // 'badge' => $this->getBadge($item['confidence'], $item['lift'])
+                ];
+            })->filter()->values()->toArray();
+
+            return response()->json([
+                'success' => true,
+                'message' => 'Rekomendasi berhasil diambil',
+                'recommendations' => $detailedRecommendations,
+                'meta' => [
+                    'outlet_id' => $outletId,
                     'cart_size' => count($productIds),
                     'recommendations_found' => count($detailedRecommendations),
                     'ml_model' => 'Market Basket Analysis (Apriori)'
