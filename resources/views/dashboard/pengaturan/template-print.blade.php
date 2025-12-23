@@ -48,7 +48,7 @@
                 <!-- Nama Perusahaan -->
                 <div class="mb-4">
                     <label for="companyName" class="block text-sm font-medium text-gray-700 mb-2">Nama Perusahaan</label>
-                    <input type="text" id="companyName" value="M-Coffee"
+                    <input type="text" id="companyName" value="M-Coffe"
                         class="w-full px-4 py-2 border rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-[#3b6b0d]">
                 </div>
                 
@@ -331,8 +331,8 @@
             if (data && data.data) {
                 const template = data.data;
                 
-                document.getElementById('companyName').value = template.company_name || 'M-Coffee';
-                document.getElementById('printCompanyName').textContent = template.company_name || 'M-Coffee';
+                document.getElementById('companyName').value = template.company_name || 'M-Coffe';
+                document.getElementById('printCompanyName').textContent = template.company_name || 'M-Coffe';
                 
                 document.getElementById('companySlogan').value = template.company_slogan || 'Teman Produktifku';
                 document.getElementById('printCompanySlogan').textContent = template.company_slogan || 'Teman Produktifku';
