@@ -410,535 +410,717 @@
 </style>
 
 <script>
-    document.addEventListener('DOMContentLoaded', function () {
-        // Initialize Lucide icons
-        lucide.createIcons();
+/**
+ * Sidebar Manager - Fixed Version
+ * Fixed outlet dropdown functionality
+ */
 
-        // Get DOM elements
-        const sidebar = document.getElementById('sidebar');
-        const mainContent = document.getElementById('mainContent');
-        const toggleSidebarBtn = document.getElementById('toggleSidebarBtn');
-        const toggleSidebar = document.getElementById('toggleSidebar');
-        const mobileSidebarToggle = document.getElementById('mobileSidebarToggle');
-        const sidebarOverlay = document.getElementById('sidebarOverlay');
-        const toggleIcon = document.getElementById('toggleIcon');
-        const bottomToggleIcon = document.getElementById('bottomToggleIcon');
+class SidebarManager {
+    constructor() {
+        this.elements = {
+            sidebar: document.getElementById('sidebar'),
+            mainContent: document.getElementById('mainContent'),
+            toggleBtns: document.querySelectorAll('[data-sidebar-toggle]'),
+            mobileTrigger: document.getElementById('mobileSidebarToggle'),
+            overlay: document.getElementById('sidebarOverlay')
+        };
+        
+        this.state = {
+            collapsed: localStorage.getItem('sidebarCollapsed') === 'true',
+            mobileOpen: false,
+            currentOutlet: null,
+            userPermissions: null
+        };
+        
+        this.listeners = [];
+        this.init();
+    }
 
-        // Function to toggle sidebar collapsed state
-        function toggleCollapse() {
-            sidebar.classList.toggle('collapsed');
-            mainContent.classList.toggle('collapsed');
+    async init() {
+        try {
+            // Initialize icons
+            if (typeof lucide !== 'undefined') {
+                lucide.createIcons();
+            }
+
+            // Load user permissions
+            await this.loadUserPermissions();
+
+            // Setup UI
+            this.setupSidebarState();
+            this.setupEventListeners();
+            this.setupDropdowns();
             
-            // Rotate toggle icons
-            if (toggleIcon) toggleIcon.classList.toggle('rotate-180');
-            if (bottomToggleIcon) bottomToggleIcon.classList.toggle('rotate-180');
+            // Load outlets
+            await this.loadOutlets();
             
-            // Store state in localStorage
-            const isCollapsed = sidebar.classList.contains('collapsed');
-            localStorage.setItem('sidebarCollapsed', isCollapsed);
+            // Setup outlet dropdown AFTER loading outlets
+            this.setupOutletDropdown();
+            
+            // Set active menu
+            this.setActiveMenu();
+            
+        } catch (error) {
+            console.error('Sidebar initialization failed:', error);
+            this.showNotification('error', 'Gagal menginisialisasi sidebar');
         }
+    }
 
-        // Function to toggle mobile sidebar
-        function toggleMobileSidebar() {
-            sidebar.classList.toggle('mobile-open');
-            sidebarOverlay.classList.toggle('hidden');
-            document.body.classList.toggle('overflow-hidden');
+    /**
+     * Load user permissions from API
+     */
+    async loadUserPermissions() {
+        try {
+            const response = await this.apiFetch('/api/me');
+            this.state.userPermissions = response.data;
+            
+            // Store user outlet info
+            this.state.userOutletId = response.data.outlet_id;
+            this.state.userOutlet = response.data.outlet;
+            
+            this.updateMenuVisibility();
+        } catch (error) {
+            console.error('Failed to load permissions:', error);
         }
+    }
 
-        // Initialize sidebar state from localStorage
-        if (localStorage.getItem('sidebarCollapsed') === 'true') {
-            sidebar.classList.add('collapsed');
-            mainContent.classList.add('collapsed');
-            if (toggleIcon) toggleIcon.classList.add('rotate-180');
-            if (bottomToggleIcon) bottomToggleIcon.classList.add('rotate-180');
-        }
+    /**
+     * Custom fetch wrapper with outlet ID injection
+     */
+    async apiFetch(url, options = {}) {
+        const outletId = localStorage.getItem('selectedOutletId');
+        const token = localStorage.getItem('token');
 
-        // Event listeners for desktop toggle
-        if (toggleSidebarBtn) {
-            toggleSidebarBtn.addEventListener('click', toggleCollapse);
-        }
-        
-        if (toggleSidebar) {
-            toggleSidebar.addEventListener('click', toggleCollapse);
-        }
-        
-        // Event listeners for mobile toggle
-        if (mobileSidebarToggle) {
-            mobileSidebarToggle.addEventListener('click', toggleMobileSidebar);
-        }
-        
-        if (sidebarOverlay) {
-            sidebarOverlay.addEventListener('click', toggleMobileSidebar);
-        }
+        // Setup headers
+        options.headers = {
+            'Accept': 'application/json',
+            'Content-Type': 'application/json',
+            ...(token && { 'Authorization': `Bearer ${token}` }),
+            ...options.headers
+        };
 
-        // Close mobile sidebar when clicking on a link
-        document.querySelectorAll('.sidebar a').forEach(link => {
-            link.addEventListener('click', function() {
-                if (window.innerWidth <= 768) {
-                    toggleMobileSidebar();
-                }
-            });
-        });
-
-        // Handle window resize
-        function handleResize() {
-            if (window.innerWidth > 768) {
-                // On desktop, ensure mobile sidebar is closed
-                sidebar.classList.remove('mobile-open');
-                sidebarOverlay.classList.add('hidden');
-                document.body.classList.remove('overflow-hidden');
-                
-                // Apply collapsed state if it was saved
-                if (localStorage.getItem('sidebarCollapsed') === 'true') {
-                    sidebar.classList.add('collapsed');
-                    mainContent.classList.add('collapsed');
-                } else {
-                    sidebar.classList.remove('collapsed');
-                    mainContent.classList.remove('collapsed');
-                }
-            } else {
-                // On mobile, ensure sidebar starts closed
-                sidebar.classList.remove('mobile-open');
-                sidebarOverlay.classList.add('hidden');
-                document.body.classList.remove('overflow-hidden');
+        // Add outlet_id for authenticated requests
+        if (outletId && url.includes('/api/')) {
+            if (!options.method || options.method === 'GET') {
+                const separator = url.includes('?') ? '&' : '?';
+                url = `${url}${separator}outlet_id=${outletId}`;
+            } else if (options.body) {
+                const body = JSON.parse(options.body);
+                body.outlet_id = outletId;
+                options.body = JSON.stringify(body);
             }
         }
 
-        // Initial check
-        handleResize();
-        
-        // Add resize listener with debounce
-        let resizeTimer;
-        window.addEventListener('resize', function() {
-            clearTimeout(resizeTimer);
-            resizeTimer = setTimeout(handleResize, 250);
-        });
+        const response = await fetch(url, options);
 
-        // Outlet Dropdown
-        const outletDropdownButton = document.getElementById('outletDropdownButton');
-        const outletDropdown = document.getElementById('outletDropdown');
-        const outletDropdownArrow = document.getElementById('outletDropdownArrow');
-
-        if (outletDropdownButton && outletDropdown) {
-            outletDropdownButton.addEventListener('click', function (e) {
-                e.stopPropagation();
-                outletDropdown.classList.toggle('hidden');
-                outletDropdownArrow.classList.toggle('rotate-180');
-                closeOtherDropdowns(outletDropdown);
-            });
-
-            document.addEventListener('click', function () {
-                outletDropdown.classList.add('hidden');
-                outletDropdownArrow.classList.remove('rotate-180');
-            });
-
-            outletDropdown.addEventListener('click', function (e) {
-                e.stopPropagation();
-            });
-
-            const searchInput = outletDropdown.querySelector('input');
-            const outletItems = outletDropdown.querySelectorAll('li');
-
-            searchInput?.addEventListener('input', function () {
-                const searchTerm = this.value.toLowerCase();
-                outletItems.forEach(item => {
-                    const name = item.textContent.toLowerCase();
-                    item.style.display = name.includes(searchTerm) ? 'block' : 'none';
-                });
-            });
+        if (!response.ok) {
+            throw new Error(`HTTP ${response.status}: ${response.statusText}`);
         }
 
-        // Menu Dropdowns
+        return response.json();
+    }
+
+    /**
+     * Setup sidebar initial state
+     */
+    setupSidebarState() {
+        const { sidebar, mainContent } = this.elements;
+        
+        if (this.state.collapsed) {
+            sidebar.classList.add('collapsed');
+            mainContent.classList.add('collapsed');
+        }
+    }
+
+    /**
+     * Setup all event listeners
+     */
+    setupEventListeners() {
+        // Toggle buttons
+        this.elements.toggleBtns.forEach(btn => {
+            this.addEventListener(btn, 'click', () => this.toggleCollapse());
+        });
+
+        // Mobile trigger
+        if (this.elements.mobileTrigger) {
+            this.addEventListener(this.elements.mobileTrigger, 'click', 
+                () => this.toggleMobile());
+        }
+
+        // Overlay
+        if (this.elements.overlay) {
+            this.addEventListener(this.elements.overlay, 'click', 
+                () => this.toggleMobile());
+        }
+
+        // Window resize with debounce
+        let resizeTimer;
+        this.addEventListener(window, 'resize', () => {
+            clearTimeout(resizeTimer);
+            resizeTimer = setTimeout(() => this.handleResize(), 250);
+        });
+
+        // Close mobile sidebar on link click
+        const links = document.querySelectorAll('.sidebar a');
+        links.forEach(link => {
+            this.addEventListener(link, 'click', () => {
+                if (window.innerWidth <= 768) {
+                    this.toggleMobile();
+                }
+            });
+        });
+
+        // Initial resize check
+        this.handleResize();
+    }
+
+    /**
+     * Setup dropdown menus
+     */
+    setupDropdowns() {
         const menuItems = document.querySelectorAll('.menu-item[data-dropdown]');
 
         menuItems.forEach(item => {
             const dropdownId = item.getAttribute('data-dropdown');
             const dropdown = document.getElementById(dropdownId);
+            const trigger = item.querySelector('.flex.items-center.justify-between');
             const arrow = item.querySelector('[data-lucide="chevron-down"]');
-            const dropdownHeader = item.querySelector('.flex.items-center.justify-between');
 
-            if (dropdownHeader && dropdown) {
-                dropdownHeader.addEventListener('click', function (e) {
+            if (trigger && dropdown) {
+                // Add ARIA attributes
+                trigger.setAttribute('aria-expanded', 'false');
+                trigger.setAttribute('aria-controls', dropdownId);
+                dropdown.setAttribute('role', 'menu');
+
+                this.addEventListener(trigger, 'click', (e) => {
                     e.stopPropagation();
+                    const isOpen = !dropdown.classList.contains('hidden');
+                    
+                    // Close other dropdowns
+                    this.closeAllDropdowns(dropdown);
+                    
+                    // Toggle current dropdown
                     dropdown.classList.toggle('hidden');
                     arrow?.classList.toggle('rotate-180');
-                    closeOtherDropdowns(dropdown);
-                });
-            }
-
-            const menuSubitems = item.querySelectorAll('.menu-subitem');
-            menuSubitems.forEach(subitem => {
-                subitem.addEventListener('click', function (e) {
-                    document.querySelectorAll('.menu-subitem').forEach(si => si.classList.remove('active'));
-                    subitem.classList.add('active');
-                    document.querySelectorAll('.menu-item').forEach(mi => mi.classList.remove('active-parent'));
-                    item.classList.add('active-parent');
-                });
-            });
-        });
-
-        // Close other dropdowns when opening a new one
-        function closeOtherDropdowns(currentDropdown) {
-            document.querySelectorAll('.sidebar-dropdown').forEach(dropdown => {
-                if (dropdown !== currentDropdown && !dropdown.classList.contains('hidden')) {
-                    dropdown.classList.add('hidden');
-                    const arrow = dropdown.closest('.menu-item')?.querySelector('[data-lucide="chevron-down"]');
-                    if (arrow) arrow.classList.remove('rotate-180');
-                }
-            });
-        }
-
-        // Set active menu based on current URL
-        function setActiveMenu() {
-            const currentPath = window.location.pathname;
-
-            // Remove all active classes first
-            document.querySelectorAll('.active-parent, .active').forEach(el => {
-                el.classList.remove('active-parent', 'active');
-            });
-
-            // Find matching menu item
-            const allLinks = [...document.querySelectorAll('.menu-link, .menu-subitem')];
-            const activeLink = allLinks.find(link => {
-                const href = link.getAttribute('href');
-                return href && (currentPath === href || currentPath.startsWith(href));
-            });
-
-            if (activeLink) {
-                activeLink.classList.add('active');
-                const parentItem = activeLink.closest('.menu-item');
-                if (parentItem && activeLink.classList.contains('menu-subitem')) {
-                    parentItem.classList.add('active-parent');
-                    const dropdownId = parentItem.getAttribute('data-dropdown');
-                    const dropdown = document.getElementById(dropdownId);
-                    if (dropdown) {
-                        dropdown.classList.remove('hidden');
-                        parentItem.querySelector('[data-lucide="chevron-down"]')?.classList.add('rotate-180');
-                    }
-                }
-            }
-        }
-
-    // Load outlets function
-async function loadOutletsFromAPI() {
-    const outletListContainer = document.getElementById('outletListContainer');
-    const outletNameDisplay = document.querySelector('#outletDropdownButton span');
-    const outletDropdownButton = document.getElementById('outletDropdownButton');
-    const outletDropdown = document.getElementById('outletDropdown');
-    const outletDropdownArrow = document.getElementById('outletDropdownArrow');
-
-    try {
-        // Ambil user data dari Laravel
-        const userRole = "{{ auth()->user()->role }}";
-        const userOutletId = "{{ auth()->user()->outlet_id }}"; // Asumsi user memiliki outlet_id
-        
-        // Jika user adalah admin dan memiliki outlet_id, langsung pilih outlet tersebut
-        if (userRole === 'admin' && userOutletId) {
-            // Fetch detail outlet untuk admin
-            try {
-                const response = await fetch(`/api/outlets/${userOutletId}`, {
-                    headers: {
-                        'Authorization': `Bearer ${localStorage.getItem('token')}`,
-                        'Accept': 'application/json'
-                    }
+                    trigger.setAttribute('aria-expanded', !isOpen);
                 });
 
-                const result = await response.json();
-
-                if (result.success) {
-                    // Tampilkan hanya outlet admin
-                    if (outletNameDisplay) {
-                        outletNameDisplay.textContent = result.data.name;
-                    }
-                    
-                    // Simpan outlet yang dipilih
-                    localStorage.setItem('selectedOutletId', result.data.id);
-                    localStorage.setItem('selectedOutletName', result.data.name);
-                    
-                    // Nonaktifkan dropdown untuk admin
-                    if (outletDropdownButton) {
-                        outletDropdownButton.style.pointerEvents = 'none';
-                        outletDropdownButton.style.cursor = 'default';
-                        outletDropdownButton.classList.add('opacity-75');
-                        outletDropdownButton.title = 'Outlet Anda: ' + result.data.name;
-                    }
-                    
-                    if (outletDropdownArrow) {
-                        outletDropdownArrow.style.display = 'none';
-                    }
-                    
-                    // Kosongkan dropdown list karena admin hanya punya 1 outlet
-                    outletListContainer.innerHTML = `
-                        <li class="px-4 py-2 text-sm text-gray-600">
-                            <div class="flex items-center gap-2">
-                                <i data-lucide="store" class="w-4 h-4 text-green-500"></i>
-                                <span>${result.data.name}</span>
-                            </div>
-                        </li>
-                        <li class="px-4 py-2 text-xs text-gray-500 border-t">
-                            Hanya dapat mengakses outlet ini
-                        </li>
-                    `;
-                    
-                    // Re-initialize Lucide icons
-                    lucide.createIcons();
-                    return; // Keluar dari fungsi
-                }
-            } catch (err) {
-                console.error('Failed to load admin outlet:', err);
-            }
-        }
-
-        // Untuk non-admin, load semua outlet seperti biasa
-        const response = await fetch('/api/outlets', {
-            headers: {
-                'Authorization': `Bearer ${localStorage.getItem('token')}`,
-                'Accept': 'application/json'
+                // Setup submenu active states
+                const subitems = item.querySelectorAll('.menu-subitem');
+                subitems.forEach(subitem => {
+                    this.addEventListener(subitem, 'click', () => {
+                        this.setActiveMenuItem(subitem, item);
+                    });
+                });
             }
         });
-
-        const result = await response.json();
-
-        if (!result.success) throw new Error('Gagal memuat outlet');
-
-        // Clear existing list
-        outletListContainer.innerHTML = '';
-
-        // Cek apakah ada outlet yang aktif
-        const hasActiveOutlet = result.data.some(outlet => outlet.is_active);
-
-        if (!hasActiveOutlet) {
-            outletListContainer.innerHTML = `
-                <li class="no-outlet-message px-4 py-2 text-sm text-gray-500">
-                    Tidak ada outlet aktif. Silakan aktifkan outlet terlebih dahulu.
-                </li>
-            `;
-            if (outletNameDisplay) {
-                outletNameDisplay.textContent = 'Tidak Ada Outlet Aktif';
-            }
-            localStorage.removeItem('selectedOutletId');
-            return;
-        }
-
-        // Untuk role supervisor, langsung pilih outlet pertama yang aktif
-        if (userRole === 'supervisor') {
-            const activeOutlets = result.data.filter(o => o.is_active);
-            if (activeOutlets.length > 0) {
-                const defaultOutlet = activeOutlets[0];
-                if (outletNameDisplay) {
-                    outletNameDisplay.textContent = defaultOutlet.name;
-                }
-                localStorage.setItem('selectedOutletId', defaultOutlet.id);
-                
-                // Nonaktifkan dropdown untuk supervisor
-                if (outletDropdownButton) {
-                    outletDropdownButton.style.pointerEvents = 'none';
-                    outletDropdownButton.style.cursor = 'default';
-                }
-                if (outletDropdownArrow) {
-                    outletDropdownArrow.style.display = 'none';
-                }
-            }
-            return;
-        }
-
-        // Untuk superadmin dan role lainnya, tampilkan dropdown seperti biasa
-        result.data.forEach(outlet => {
-            // Hanya tampilkan outlet yang aktif
-            if (outlet.is_active) {
-                const li = document.createElement('li');
-                li.className = 'px-4 py-2 hover:bg-green-50 cursor-pointer text-sm flex items-center gap-2';
-                li.innerHTML = `<i data-lucide="store" class="w-4 h-4 text-green-500"></i> <span>${outlet.name}</span>`;
-                
-                li.addEventListener('click', () => {
-                    outletNameDisplay.textContent = outlet.name;
-                    outletDropdown.classList.add('hidden');
-                    outletDropdownArrow.classList.remove('rotate-180');
-                    localStorage.setItem('selectedOutletId', outlet.id);
-                    localStorage.setItem('selectedOutletName', outlet.name);
-                    
-                    // Refresh halaman untuk menerapkan filter outlet
-                    window.location.reload();
-                });
-
-                outletListContainer.appendChild(li);
-            }
-        });
-
-        // Re-initialize Lucide icons
-        lucide.createIcons();
-        
-        // Set outlet aktif sebagai default
-        const savedOutletId = localStorage.getItem('selectedOutletId');
-        const activeOutlets = result.data.filter(o => o.is_active);
-        if (activeOutlets.length > 0) {
-            const defaultOutlet = activeOutlets.find(o => o.id.toString() === savedOutletId) || activeOutlets[0];
-            if (outletNameDisplay) {
-                outletNameDisplay.textContent = defaultOutlet.name;
-                localStorage.setItem('selectedOutletId', defaultOutlet.id);
-                localStorage.setItem('selectedOutletName', defaultOutlet.name);
-            }
-        }
-        
-    } catch (err) {
-        console.error('Failed to load outlets:', err);
-        outletListContainer.innerHTML = '<li class="px-4 py-2 text-sm text-red-500">Gagal memuat outlet</li>';
-        if (outletNameDisplay) {
-            outletNameDisplay.textContent = 'Pilih Outlet';
-        }
     }
-}
 
-        // Initialize active menu and load outlets
-        setActiveMenu();
-        loadOutletsFromAPI();
-    });
+    /**
+     * Setup outlet dropdown toggle
+     */
+    setupOutletDropdown() {
+        const button = document.getElementById('outletDropdownButton');
+        const dropdown = document.getElementById('outletDropdown');
+        const arrow = document.getElementById('outletDropdownArrow');
 
-    function ensureOutletFilter() {
-    const userRole = "{{ auth()->user()->role }}";
-    
-    // Override fetch untuk menambahkan outlet_id ke request
-    const originalFetch = window.fetch;
-    
-    window.fetch = async function(...args) {
-        const [url, options = {}] = args;
-        
-        // Hanya untuk endpoint API tertentu dan jika user adalah admin
-        if (typeof url === 'string' && url.includes('/api/') && userRole === 'admin') {
-            const userOutletId = "{{ auth()->user()->outlet_id }}";
+        if (!button || !dropdown) {
+            console.warn('Outlet dropdown elements not found');
+            return;
+        }
+
+        // Toggle dropdown on button click
+        this.addEventListener(button, 'click', (e) => {
+            e.stopPropagation();
             
-            if (userOutletId) {
-                // Untuk GET request, tambahkan sebagai query parameter
-                if (options.method === 'GET' || !options.method) {
-                    const separator = url.includes('?') ? '&' : '?';
-                    const newUrl = `${url}${separator}outlet_id=${userOutletId}`;
-                    args[0] = newUrl;
-                }
-                // Untuk POST/PUT/PATCH, tambahkan ke body
-                else if (options.method === 'POST' || options.method === 'PUT' || options.method === 'PATCH') {
-                    if (options.body) {
-                        try {
-                            const bodyObj = JSON.parse(options.body);
-                            bodyObj.outlet_id = userOutletId;
-                            options.body = JSON.stringify(bodyObj);
-                        } catch (e) {
-                            // Jika body bukan JSON, kita skip
-                            console.warn('Cannot parse request body:', e);
-                        }
-                    } else {
-                        options.body = JSON.stringify({ outlet_id: userOutletId });
-                    }
+            // Check if dropdown is disabled
+            if (button.style.pointerEvents === 'none') {
+                return;
+            }
+
+            const isHidden = dropdown.classList.contains('hidden');
+            dropdown.classList.toggle('hidden');
+            
+            if (arrow) {
+                arrow.classList.toggle('rotate-180');
+            }
+        });
+
+        // Close dropdown when clicking outside
+        this.addEventListener(document, 'click', (e) => {
+            if (!button.contains(e.target) && !dropdown.contains(e.target)) {
+                dropdown.classList.add('hidden');
+                if (arrow) {
+                    arrow.classList.remove('rotate-180');
                 }
             }
-        }
-        
-        return originalFetch.apply(this, args);
-    };
-}
+        });
 
-document.addEventListener('DOMContentLoaded', function() {
-    ensureOutletFilter();
-    
-    // Tambahkan event listener untuk form submissions
-    document.querySelectorAll('form').forEach(form => {
-        form.addEventListener('submit', function(e) {
-            const userRole = "{{ auth()->user()->role }}";
-            const userOutletId = "{{ auth()->user()->outlet_id }}";
-            
-            if (userRole === 'admin' && userOutletId) {
-                // Tambahkan hidden input untuk outlet_id
-                let outletInput = form.querySelector('input[name="outlet_id"]');
+        // Prevent dropdown from closing when clicking inside (except on items)
+        this.addEventListener(dropdown, 'click', (e) => {
+            e.stopPropagation();
+        });
+    }
+
+    /**
+     * Load outlets from API
+     */
+    async loadOutlets() {
+        const container = document.getElementById('outletListContainer');
+        const display = document.querySelector('#outletDropdownButton span');
+
+        if (!container || !display) return;
+
+        try {
+            display.textContent = 'Memuat...';
+
+            const response = await this.apiFetch('/api/outlets');
+            const outlets = response.data;
+
+            const activeOutlets = outlets.filter(o => o.is_active);
+
+            if (activeOutlets.length === 0) {
+                this.showNoOutletsMessage(container, display);
+                return;
+            }
+
+            // Check if user has specific outlet_id
+            const userOutletId = this.state.userOutletId;
+
+            if (userOutletId !== null && userOutletId !== undefined) {
+                // User terkunci ke outlet tertentu
+                const userOutlet = this.state.userOutlet || activeOutlets.find(o => o.id === userOutletId);
                 
-                if (!outletInput) {
-                    outletInput = document.createElement('input');
-                    outletInput.type = 'hidden';
-                    outletInput.name = 'outlet_id';
-                    outletInput.value = userOutletId;
-                    form.appendChild(outletInput);
+                if (userOutlet) {
+                    this.setDefaultOutlet(userOutlet, display);
+                    this.disableOutletDropdown(userOutlet.name);
+                    this.showLockedOutletList(container, userOutlet);
                 } else {
-                    outletInput.value = userOutletId;
+                    this.showNotification('error', 'Outlet Anda tidak ditemukan atau tidak aktif');
+                }
+            } else {
+                // User bebas pilih outlet (outlet_id = null)
+                this.populateOutletDropdown(activeOutlets, container);
+                this.setupOutletSearch(container);
+                
+                // Set active outlet
+                const savedId = localStorage.getItem('selectedOutletId');
+                const defaultOutlet = activeOutlets.find(o => o.id.toString() === savedId) 
+                    || activeOutlets[0];
+                this.setDefaultOutlet(defaultOutlet, display);
+                
+                // Enable dropdown
+                this.enableOutletDropdown();
+            }
+
+        } catch (error) {
+            console.error('Failed to load outlets:', error);
+            container.innerHTML = '<li class="px-4 py-2 text-sm text-red-500">Gagal memuat outlet</li>';
+            display.textContent = 'Error';
+            this.showNotification('error', 'Gagal memuat daftar outlet');
+        }
+    }
+
+    /**
+     * Show locked outlet list (for users with specific outlet_id)
+     */
+    showLockedOutletList(container, outlet) {
+        container.innerHTML = `
+            <li class="px-4 py-2 text-sm">
+                <div class="flex items-center gap-2 text-gray-600">
+                    <i data-lucide="store" class="w-4 h-4 text-green-500"></i>
+                    <span>${this.escapeHtml(outlet.name)}</span>
+                </div>
+            </li>
+            <li class="px-4 py-2 text-xs text-gray-500 border-t">
+                <div class="flex items-center gap-1">
+                    <i data-lucide="lock" class="w-3 h-3"></i>
+                    <span>Anda hanya dapat mengakses outlet ini</span>
+                </div>
+            </li>
+        `;
+        lucide.createIcons();
+    }
+
+    /**
+     * Populate outlet dropdown
+     */
+    populateOutletDropdown(outlets, container) {
+        container.innerHTML = '';
+
+        outlets.forEach(outlet => {
+            const li = document.createElement('li');
+            li.className = 'px-4 py-2 hover:bg-green-50 cursor-pointer text-sm flex items-center gap-2 transition-colors';
+            li.setAttribute('role', 'menuitem');
+            li.setAttribute('data-outlet-id', outlet.id);
+            li.innerHTML = `
+                <i data-lucide="store" class="w-4 h-4 text-green-500"></i>
+                <span>${this.escapeHtml(outlet.name)}</span>
+            `;
+
+            this.addEventListener(li, 'click', (e) => {
+                e.stopPropagation();
+                this.selectOutlet(outlet);
+            });
+
+            container.appendChild(li);
+        });
+
+        lucide.createIcons();
+    }
+
+    /**
+     * Select an outlet
+     */
+    selectOutlet(outlet) {
+        const display = document.querySelector('#outletDropdownButton span');
+        const dropdown = document.getElementById('outletDropdown');
+        const arrow = document.getElementById('outletDropdownArrow');
+
+        if (display) display.textContent = outlet.name;
+        if (dropdown) dropdown.classList.add('hidden');
+        if (arrow) arrow.classList.remove('rotate-180');
+
+        // Save previous outlet for comparison
+        const previousOutletId = localStorage.getItem('selectedOutletId');
+
+        localStorage.setItem('selectedOutletId', outlet.id);
+        localStorage.setItem('selectedOutletName', outlet.name);
+        this.state.currentOutlet = outlet;
+
+        this.showNotification('success', `Beralih ke ${outlet.name}`);
+        
+        // Emit custom event untuk notify komponen lain
+        window.dispatchEvent(new CustomEvent('outletChanged', {
+            detail: {
+                outlet: outlet,
+                previousOutletId: previousOutletId
+            }
+        }));
+
+        // Reload hanya di halaman yang memerlukan
+        const pagesNeedReload = [
+            '/dashboard',
+            '/riwayat-kas',
+            '/riwayat-transaksi',
+            '/perhari',
+            '/per-item',
+            '/per-kategori',
+            '/laporan-laba',
+            '/riwayat-stok',
+            '/penyesuaian-stok',
+            '/staff',
+            '/prediksi-menu-favorit',
+            '/prediksi-tren-penjualan',
+            '/analisis-pembelian',
+            '/per-member',
+            '/laporan-bahan-baku',
+            '/template-print'
+        ];
+        
+        const currentPath = window.location.pathname;
+        const needsReload = pagesNeedReload.some(path => currentPath.includes(path));
+        
+        if (needsReload) {
+            setTimeout(() => window.location.reload(), 500);
+        }
+    }
+
+    /**
+     * Setup outlet search
+     */
+    setupOutletSearch(container) {
+        const searchInput = document.querySelector('#outletDropdown input[type="text"]');
+        if (!searchInput) return;
+
+        this.addEventListener(searchInput, 'input', (e) => {
+            const term = e.target.value.toLowerCase();
+            const items = container.querySelectorAll('li');
+
+            items.forEach(item => {
+                const text = item.textContent.toLowerCase();
+                item.style.display = text.includes(term) ? 'flex' : 'none';
+            });
+        });
+
+        // Prevent dropdown close when typing in search
+        this.addEventListener(searchInput, 'click', (e) => {
+            e.stopPropagation();
+        });
+    }
+
+    /**
+     * Set default outlet
+     */
+    setDefaultOutlet(outlet, display) {
+        if (display) {
+            display.textContent = outlet.name;
+        }
+        localStorage.setItem('selectedOutletId', outlet.id);
+        localStorage.setItem('selectedOutletName', outlet.name);
+        this.state.currentOutlet = outlet;
+    }
+
+    /**
+     * Disable outlet dropdown
+     */
+    disableOutletDropdown(outletName = '') {
+        const btn = document.getElementById('outletDropdownButton');
+        const arrow = document.getElementById('outletDropdownArrow');
+
+        if (btn) {
+            btn.style.pointerEvents = 'none';
+            btn.style.cursor = 'not-allowed';
+            btn.classList.add('opacity-75');
+            btn.title = outletName ? `Outlet Anda: ${outletName}` : 'Outlet terkunci';
+        }
+
+        if (arrow) {
+            arrow.style.display = 'none';
+        }
+    }
+
+    /**
+     * Enable outlet dropdown
+     */
+    enableOutletDropdown() {
+        const btn = document.getElementById('outletDropdownButton');
+        const arrow = document.getElementById('outletDropdownArrow');
+
+        if (btn) {
+            btn.style.pointerEvents = '';
+            btn.style.cursor = 'pointer';
+            btn.classList.remove('opacity-75');
+            btn.title = 'Klik untuk memilih outlet';
+        }
+
+        if (arrow) {
+            arrow.style.display = '';
+        }
+    }
+
+    /**
+     * Show no outlets message
+     */
+    showNoOutletsMessage(container, display) {
+        container.innerHTML = `
+            <li class="px-4 py-2 text-sm text-gray-500">
+                Tidak ada outlet aktif
+            </li>
+        `;
+        display.textContent = 'Tidak Ada Outlet';
+        localStorage.removeItem('selectedOutletId');
+    }
+
+    /**
+     * Toggle sidebar collapse (desktop)
+     */
+    toggleCollapse() {
+        const { sidebar, mainContent } = this.elements;
+        
+        sidebar.classList.toggle('collapsed');
+        mainContent.classList.toggle('collapsed');
+        
+        this.state.collapsed = sidebar.classList.contains('collapsed');
+        localStorage.setItem('sidebarCollapsed', this.state.collapsed);
+
+        // Rotate icons
+        const icons = document.querySelectorAll('[id$="ToggleIcon"]');
+        icons.forEach(icon => icon.classList.toggle('rotate-180'));
+    }
+
+    /**
+     * Toggle mobile sidebar
+     */
+    toggleMobile() {
+        const { sidebar, overlay } = this.elements;
+        
+        sidebar.classList.toggle('mobile-open');
+        overlay.classList.toggle('hidden');
+        document.body.classList.toggle('overflow-hidden');
+        
+        this.state.mobileOpen = sidebar.classList.contains('mobile-open');
+    }
+
+    /**
+     * Handle window resize
+     */
+    handleResize() {
+        const { sidebar, overlay } = this.elements;
+        
+        if (window.innerWidth > 768) {
+            // Desktop mode
+            sidebar.classList.remove('mobile-open');
+            overlay.classList.add('hidden');
+            document.body.classList.remove('overflow-hidden');
+            
+            // Apply saved collapsed state
+            if (this.state.collapsed) {
+                sidebar.classList.add('collapsed');
+            }
+        } else {
+            // Mobile mode - ensure sidebar starts closed
+            sidebar.classList.remove('mobile-open');
+            overlay.classList.add('hidden');
+            document.body.classList.remove('overflow-hidden');
+        }
+    }
+
+    /**
+     * Close all dropdowns except specified
+     */
+    closeAllDropdowns(except = null) {
+        document.querySelectorAll('.sidebar-dropdown').forEach(dropdown => {
+            if (dropdown !== except && !dropdown.classList.contains('hidden')) {
+                dropdown.classList.add('hidden');
+                const trigger = dropdown.closest('.menu-item')
+                    ?.querySelector('.flex.items-center.justify-between');
+                if (trigger) {
+                    trigger.setAttribute('aria-expanded', 'false');
+                }
+                const arrow = dropdown.closest('.menu-item')
+                    ?.querySelector('[data-lucide="chevron-down"]');
+                if (arrow) {
+                    arrow.classList.remove('rotate-180');
                 }
             }
         });
-    });
-    
-    // Tambahkan notifikasi untuk admin
-    function showAdminOutletNotification() {
-        const userRole = "{{ auth()->user()->role }}";
-        const userOutletName = localStorage.getItem('selectedOutletName');
-        
-        if (userRole === 'admin' && userOutletName) {
-            // Cek apakah notifikasi sudah ada
-            if (!document.getElementById('adminOutletNotification')) {
-                const notification = document.createElement('div');
-                notification.id = 'adminOutletNotification';
-                notification.className = 'fixed bottom-4 right-4 bg-blue-100 border-l-4 border-blue-500 text-blue-700 p-3 rounded shadow-lg z-50 max-w-sm';
-                notification.innerHTML = `
-                    <div class="flex items-start">
-                        <i data-lucide="info" class="w-5 h-5 mr-2 mt-0.5 flex-shrink-0"></i>
-                        <div>
-                            <p class="font-medium">Outlet Terbatas</p>
-                            <p class="text-sm">Anda hanya dapat mengakses outlet: <strong>${userOutletName}</strong></p>
-                        </div>
-                    </div>
-                `;
-                document.body.appendChild(notification);
+    }
+
+    /**
+     * Set active menu item
+     */
+    setActiveMenuItem(subitem, parentItem) {
+        // Remove all active states
+        document.querySelectorAll('.menu-subitem').forEach(el => 
+            el.classList.remove('active'));
+        document.querySelectorAll('.menu-item').forEach(el => 
+            el.classList.remove('active-parent'));
+
+        // Set new active states
+        subitem.classList.add('active');
+        parentItem.classList.add('active-parent');
+    }
+
+    /**
+     * Set active menu based on current URL
+     */
+    setActiveMenu() {
+        const currentPath = window.location.pathname;
+
+        // Find matching menu item
+        const allLinks = document.querySelectorAll('.menu-link, .menu-subitem');
+        const activeLink = Array.from(allLinks).find(link => {
+            const href = link.getAttribute('href');
+            return href && (currentPath === href || currentPath.startsWith(href + '/'));
+        });
+
+        if (activeLink) {
+            activeLink.classList.add('active');
+            
+            // Open parent dropdown if it's a submenu
+            const parentItem = activeLink.closest('.menu-item');
+            if (parentItem && activeLink.classList.contains('menu-subitem')) {
+                parentItem.classList.add('active-parent');
                 
-                // Hilangkan notifikasi setelah 10 detik
-                setTimeout(() => {
-                    if (notification.parentNode) {
-                        notification.remove();
-                    }
-                }, 10000);
-                
-                lucide.createIcons();
+                const dropdownId = parentItem.getAttribute('data-dropdown');
+                const dropdown = document.getElementById(dropdownId);
+                if (dropdown) {
+                    dropdown.classList.remove('hidden');
+                    const arrow = parentItem.querySelector('[data-lucide="chevron-down"]');
+                    if (arrow) arrow.classList.add('rotate-180');
+                }
             }
         }
     }
-    
-    // Tampilkan notifikasi setelah beberapa detik
-    setTimeout(showAdminOutletNotification, 1000);
+
+    /**
+     * Update menu visibility based on permissions
+     */
+    updateMenuVisibility() {
+        const perms = this.state.userPermissions;
+        if (!perms) return;
+
+        // Hide certain menus for supervisors
+        if (perms.role === 'supervisor') {
+            const restrictedMenus = [
+                'productDropdown',
+                'outletManagementDropdown',
+                'settingsDropdown'
+            ];
+
+            restrictedMenus.forEach(menuId => {
+                const menu = document.querySelector(`[data-dropdown="${menuId}"]`);
+                if (menu) menu.style.display = 'none';
+            });
+        }
+    }
+
+    /**
+     * Show notification
+     */
+    showNotification(type, message, duration = 5000) {
+        const colors = {
+            success: 'bg-green-100 border-green-500 text-green-700',
+            error: 'bg-red-100 border-red-500 text-red-700',
+            info: 'bg-blue-100 border-blue-500 text-blue-700'
+        };
+
+        const notification = document.createElement('div');
+        notification.className = `fixed bottom-4 right-4 ${colors[type]} border-l-4 p-4 rounded shadow-lg z-50 max-w-sm`;
+        notification.innerHTML = `
+            <div class="flex items-start">
+                <i data-lucide="${type === 'error' ? 'alert-circle' : type === 'success' ? 'check-circle' : 'info'}" 
+                   class="w-5 h-5 mr-2 mt-0.5 flex-shrink-0"></i>
+                <p class="text-sm">${this.escapeHtml(message)}</p>
+            </div>
+        `;
+
+        document.body.appendChild(notification);
+        lucide.createIcons();
+
+        setTimeout(() => {
+            notification.remove();
+        }, duration);
+    }
+
+    /**
+     * Escape HTML to prevent XSS
+     */
+    escapeHtml(text) {
+        const div = document.createElement('div');
+        div.textContent = text;
+        return div.innerHTML;
+    }
+
+    /**
+     * Add event listener with tracking for cleanup
+     */
+    addEventListener(element, event, handler) {
+        element.addEventListener(event, handler);
+        this.listeners.push({ element, event, handler });
+    }
+
+    /**
+     * Cleanup all event listeners
+     */
+    destroy() {
+        this.listeners.forEach(({ element, event, handler }) => {
+            element.removeEventListener(event, handler);
+        });
+        this.listeners = [];
+    }
+}
+
+// Initialize on DOM ready
+document.addEventListener('DOMContentLoaded', () => {
+    window.sidebarManager = new SidebarManager();
 });
 
-
-    function updateSidebarVisibility() {
-        const hasActiveOutlet = localStorage.getItem('hasActiveOutlet') === 'true';
-        const sidebarDropdowns = [
-            'productDropdown',
-            'outletManagementDropdown',
-            'stockDropdown',
-            'userDropdown',
-            'closingDropdown',
-            'insightSalesDropdown',
-            'reportDropdown',
-            'settingsDropdown'
-        ];
-
-        sidebarDropdowns.forEach(dropdownId => {
-            const dropdown = document.getElementById(dropdownId);
-            if (dropdown) {
-                if (!hasActiveOutlet) {
-                    dropdown.classList.add('hidden');
-                    const arrow = document.getElementById(`${dropdownId}Arrow`);
-                    if (arrow) arrow.classList.remove('rotate-180');
-                }
-            }
-        });
-
-        // Sembunyikan/munculkan menu utama berdasarkan status outlet
-        const menuItems = document.querySelectorAll('.menu-item[data-dropdown]');
-        menuItems.forEach(item => {
-            if (!hasActiveOutlet) {
-                item.style.display = 'none';
-            } else {
-                item.style.display = 'block';
-            }
-        });
-
-        // Sembunyikan/munculkan dashboard
-        const dashboardItem = document.querySelector('.menu-item:not([data-dropdown])');
-        if (dashboardItem) {
-            dashboardItem.style.display = 'block'; // Dashboard selalu ditampilkan
-        }
+// Cleanup on page unload
+window.addEventListener('beforeunload', () => {
+    if (window.sidebarManager) {
+        window.sidebarManager.destroy();
     }
+});
 </script>

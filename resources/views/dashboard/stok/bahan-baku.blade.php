@@ -503,7 +503,7 @@
         
         window.addEventListener('outletChanged', function(event) {
             updateOutletInfo();
-            showAlert('success', `Outlet berhasil diubah ke ${event.detail.outletName}`);
+            // showAlert('success', `Outlet berhasil diubah ke ${event.detail.outletName}`);
         });
     }
 

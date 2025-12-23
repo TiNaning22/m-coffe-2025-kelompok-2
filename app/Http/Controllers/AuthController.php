@@ -139,7 +139,7 @@ class AuthController extends Controller
      * @param  \Illuminate\Http\Request  $request
      * @return \Illuminate\Http\Response
      */
-    public function me(Request $request)
+    public function meOld(Request $request)
     {
         try {
 
@@ -147,6 +147,41 @@ class AuthController extends Controller
 
             return $this->successResponse($user, 'User profile retrieved successfully');
         } catch (\Exception $e) {
+            return $this->errorResponse('Failed to retrieve user profile: ' . $e->getMessage(), 500);
+        }
+    }
+
+    public function me(Request $request)
+    {
+        try {
+            $user = $request->user()->load(['outlet', 'lastShift']);
+
+            // Format response untuk kebutuhan frontend
+            $userData = [
+                'id' => $user->id,
+                'name' => $user->name,
+                'email' => $user->email,
+                'role' => $user->role,
+                'outlet_id' => $user->outlet_id, // null atau ID outlet
+                'outlet' => $user->outlet ? [
+                    'id' => $user->outlet->id,
+                    'name' => $user->outlet->name,
+                    'address' => $user->outlet->address,
+                    'is_active' => $user->outlet->is_active,
+                ] : null,
+                'last_shift' => $user->lastShift,
+                'permissions' => [
+                    'can_switch_outlets' => is_null($user->outlet_id), // true jika outlet_id = null
+                    'can_manage_products' => in_array($user->role, ['superadmin', 'admin']),
+                    'can_manage_staff' => in_array($user->role, ['superadmin', 'admin']),
+                    'can_view_reports' => true, // Semua role bisa lihat laporan
+                ]
+            ];
+
+            return $this->successResponse($userData, 'User profile retrieved successfully');
+            
+        } catch (\Exception $e) {
+            \Log::error('User profile fetch error: ' . $e->getMessage());
             return $this->errorResponse('Failed to retrieve user profile: ' . $e->getMessage(), 500);
         }
     }
