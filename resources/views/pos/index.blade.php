@@ -297,7 +297,7 @@
                         <i class="fas fa-cash-register mr-1.5 text-white text-base"></i> Kas kasir
                     </button>
                     
-                  <button class="px-5 py-2.5 text-base text-[#3b6b0d] font-bold rounded-md hover:bg-green-50 transition-colors">
+                    <button class="px-5 py-2.5 text-base text-[#3b6b0d] font-bold rounded-md hover:bg-green-50 transition-colors">
                         <i class="fas fa-user mr-2 text-[#3b6b0d] text-base"></i>
                         <span id="userLabel" class="font-medium">Loading...</span>
                     </button>
@@ -563,6 +563,48 @@
         function hideMemberDropdown() {
             memberDropdownList.classList.add('hidden');
         }
+
+        const token = localStorage.getItem("token");
+        const userLabel = document.getElementById("userLabel");
+
+        if (!token) {
+            console.warn("Token tidak ditemukan di localStorage.");
+            userLabel.innerText = "Belum login";
+            return;
+        }
+
+        fetch("/api/me", {
+            method: "GET",
+            headers: {
+                "Content-Type": "application/json",
+                "Authorization": `Bearer ${token}`
+            },
+            credentials: 'include'
+        })
+        .then(response => {
+            if (response.status === 401) {
+                localStorage.removeItem('token');
+                window.location.href = '/login';
+                return;
+            }
+            
+            if (!response.ok) {
+                throw new Error(`HTTP status ${response.status}`);
+            }
+            return response.json();
+        })
+        .then(data => {
+            if (data.success && data.data) {
+                const user = data.data;
+                userLabel.innerText = user.name || user.email || "Pengguna";
+            } else {
+                userLabel.innerText = "User tidak ditemukan";
+            }
+        })
+        .catch(error => {
+            console.error("Error saat ambil data user:", error);
+            userLabel.innerText = "Gagal ambil user";
+        });
 
         // Show SweetAlert notification
         function showNotification(message, type = 'success') {
@@ -2216,49 +2258,49 @@
         });
 
         // Load user data
-        document.addEventListener("DOMContentLoaded", function() {
-            const token = localStorage.getItem("token");
-            const userLabel = document.getElementById("userLabel");
+        // document.addEventListener("DOMContentLoaded", function() {
+        //     const token = localStorage.getItem("token");
+        //     const userLabel = document.getElementById("userLabel");
 
-            if (!token) {
-                console.warn("Token tidak ditemukan di localStorage.");
-                userLabel.innerText = "Belum login";
-                return;
-            }
+        //     if (!token) {
+        //         console.warn("Token tidak ditemukan di localStorage.");
+        //         userLabel.innerText = "Belum login";
+        //         return;
+        //     }
 
-            fetch("/api/me", {
-                method: "GET",
-                headers: {
-                    "Content-Type": "application/json",
-                    "Authorization": `Bearer ${token}`
-                },
-                credentials: 'include'
-            })
-            .then(response => {
-                if (response.status === 401) {
-                    localStorage.removeItem('token');
-                    window.location.href = '/login';
-                    return;
-                }
+        //     fetch("/api/me", {
+        //         method: "GET",
+        //         headers: {
+        //             "Content-Type": "application/json",
+        //             "Authorization": `Bearer ${token}`
+        //         },
+        //         credentials: 'include'
+        //     })
+        //     .then(response => {
+        //         if (response.status === 401) {
+        //             localStorage.removeItem('token');
+        //             window.location.href = '/login';
+        //             return;
+        //         }
                 
-                if (!response.ok) {
-                    throw new Error(`HTTP status ${response.status}`);
-                }
-                return response.json();
-            })
-            .then(data => {
-                if (data.success && data.data) {
-                    const user = data.data;
-                    userLabel.innerText = user.name || user.email || "Pengguna";
-                } else {
-                    userLabel.innerText = "User tidak ditemukan";
-                }
-            })
-            .catch(error => {
-                console.error("Error saat ambil data user:", error);
-                userLabel.innerText = "Gagal ambil user";
-            });
-        });
+        //         if (!response.ok) {
+        //             throw new Error(`HTTP status ${response.status}`);
+        //         }
+        //         return response.json();
+        //     })
+        //     .then(data => {
+        //         if (data.success && data.data) {
+        //             const user = data.data;
+        //             userLabel.innerText = user.name || user.email || "Pengguna";
+        //         } else {
+        //             userLabel.innerText = "User tidak ditemukan";
+        //         }
+        //     })
+        //     .catch(error => {
+        //         console.error("Error saat ambil data user:", error);
+        //         userLabel.innerText = "Gagal ambil user";
+        //     });
+        // });
 </script>
 
 </body>
