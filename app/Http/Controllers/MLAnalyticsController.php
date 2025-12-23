@@ -6,11 +6,11 @@ use App\Services\MLService;
 use Illuminate\Http\Request;
 // use Illuminate\Http\Request;
 use Illuminate\Http\JsonResponse;
+use Inertia\Response as InertiaResponse;
 use App\Http\Controllers\Controller;
 use Illuminate\Support\Facades\Log;
 use Inertia\Inertia;
 use Illuminate\Support\Facades\Validator;
-use Inertia\Response as InertiaResponse;
 
 class MLAnalyticsController extends Controller
 {

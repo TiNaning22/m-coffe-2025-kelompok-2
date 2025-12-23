@@ -494,7 +494,7 @@ document.addEventListener('DOMContentLoaded', function() {
         window.addEventListener('outletChanged', function(event) {
             updateOutletInfo();
             loadReportData();
-            showNotification(`Outlet berhasil diubah ke ${event.detail.outletName}`, 'success');
+            // showNotification(`Outlet berhasil diubah ke ${event.detail.outletName}`, 'success');
         });
     }
 
