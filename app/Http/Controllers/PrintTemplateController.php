@@ -159,8 +159,8 @@ class PrintTemplateController extends Controller
                 $outlet = \App\Models\Outlet::find($outlet_id);
                 
                 $defaultData = [
-                    'company_name' => $outlet ? $outlet->name : config('app.name', 'Kifa Bakery'),
-                    'company_slogan' => 'Rajanya Roti Hajatan',
+                    'company_name' => $outlet ? $outlet->name : config('app.name', 'M-Coffe'),
+                    'company_slogan' => 'Teman Produktifku',
                     'footer_message' => 'Terima kasih telah berbelanja',
                     'logo' => null,
                     'logo_url' => null,

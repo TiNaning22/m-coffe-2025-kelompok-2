@@ -48,7 +48,7 @@
                 <!-- Nama Perusahaan -->
                 <div class="mb-4">
                     <label for="companyName" class="block text-sm font-medium text-gray-700 mb-2">Nama Perusahaan</label>
-                    <input type="text" id="companyName" value="KIFA BAKERY"
+                    <input type="text" id="companyName" value="M-Coffee"
                         class="w-full px-4 py-2 border rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-[#3b6b0d]">
                 </div>
                 
@@ -99,8 +99,8 @@
                 <!-- Header -->
                 <div class="text-center mb-4">
                     <img id="printLogoPreview" src="https://via.placeholder.com/160" alt="Logo" class="w-16 h-16 mx-auto mb-2">
-                    <h3 id="printCompanyName" class="text-lg font-bold">KIFA BAKERY</h3>
-                    <p id="printCompanySlogan" class="text-sm text-gray-600">Rajanya Roti Hajatan</p>
+                    <h3 id="printCompanyName" class="text-lg font-bold">M-Coffee</h3>
+                    <p id="printCompanySlogan" class="text-sm text-gray-600">Teman Produktifku</p>
                 </div>
                 
                 <!-- Transaction Info -->
@@ -331,11 +331,11 @@
             if (data && data.data) {
                 const template = data.data;
                 
-                document.getElementById('companyName').value = template.company_name || 'KIFA BAKERY';
-                document.getElementById('printCompanyName').textContent = template.company_name || 'KIFA BAKERY';
+                document.getElementById('companyName').value = template.company_name || 'M-Coffee';
+                document.getElementById('printCompanyName').textContent = template.company_name || 'M-Coffee';
                 
-                document.getElementById('companySlogan').value = template.company_slogan || 'Rajanya Roti Hajatan';
-                document.getElementById('printCompanySlogan').textContent = template.company_slogan || 'Rajanya Roti Hajatan';
+                document.getElementById('companySlogan').value = template.company_slogan || 'Teman Produktifku';
+                document.getElementById('printCompanySlogan').textContent = template.company_slogan || 'Teman Produktifku';
                 
                 document.getElementById('footerMessage').value = template.footer_message || 'Terima kasih sudah berbelanja';
                 document.getElementById('printFooterMessage').textContent = template.footer_message || 'Terima kasih sudah berbelanja';

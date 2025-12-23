@@ -587,7 +587,7 @@ function filterData() {
             </head>
             <body>
                 <div class="report-header">
-                    <img src="/images/logo.png" alt="Logo Kifa Bakery" class="logo">
+                    <img src="/images/m-coffe.png" alt="Logo M-Coffe" class="logo">
                     <div>
                         <h1>LAPORAN PENJUALAN PER MEMBER</h1>
                         <div class="header-info">
@@ -655,7 +655,7 @@ function filterData() {
         printWindow.document.write(`
                 <div class="footer">
                     Laporan ini dicetak secara otomatis oleh sistem.<br>
-                    © ${new Date().getFullYear()} Kifa Bakery
+                    © ${new Date().getFullYear()} M-Coffe
                 </div>
             </body>
             </html>
