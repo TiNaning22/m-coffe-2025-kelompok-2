@@ -263,7 +263,7 @@ Route::middleware('auth:sanctum')->group(function () {
         $template = [
             'company_name' => config('app.name'),
             'company_slogan' => 'Pelayanan Terbaik untuk Anda',
-            'logo_url' => $outlet->logo_url ?? asset('images/logo.png'),
+            'logo_url' => $outlet->logo_url ?? asset('images/m-coffe.png'),
             'footer_message' => 'Barang yang sudah dibeli tidak dapat ditukar atau dikembalikan',
         ];
         

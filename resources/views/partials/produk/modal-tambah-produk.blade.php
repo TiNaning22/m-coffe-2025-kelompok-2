@@ -38,7 +38,7 @@
                                     </div>
                                     <div>
                                         <h4 class="font-semibold text-gray-800">Minuman</h4>
-                                        <p class="text-sm text-gray-600">Menggunakan sistem bahan baku</p>
+                                        <p class="text-sm text-gray-600">Menggunakan sistem bahan baku & stok produk jadi</p>
                                     </div>
                                 </div>
                             </div>
@@ -122,13 +122,13 @@
                     </div>
                 </div>
 
-                <!-- Card: Manajemen Bahan Baku (Hanya untuk Minuman) -->
-                <div id="bahanBakuSection" class="p-6 border border-gray-200 rounded-xl bg-white shadow-sm transition-all duration-300">
+                <!-- Card: Manajemen Resep (Hanya untuk Minuman) -->
+                <div id="resepSection" class="p-6 border border-gray-200 rounded-xl bg-white shadow-sm">
                     <h3 class="font-semibold mb-4 text-gray-800 flex items-center">
                         <svg class="w-5 h-5 text-[#3b6b0d] mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10"></path>
                         </svg>
-                        Manajemen Resep
+                        Manajemen Resep <span class="text-sm font-normal text-gray-600 ml-2">(Hanya untuk Minuman)</span>
                     </h3>
                     <div class="space-y-4">
                         <div class="grid grid-cols-1 md:grid-cols-4 gap-4">
@@ -164,24 +164,38 @@
                     </div>
                 </div>
 
-                <!-- Card: Manajemen Stok (Hanya untuk Makanan) -->
-                <div id="stokSection" class="p-6 border border-gray-200 rounded-xl bg-white shadow-sm transition-all duration-300 hidden">
+                <!-- Card: Manajemen Stok Produk Jadi -->
+                <div id="stokSection" class="p-6 border border-gray-200 rounded-xl bg-white shadow-sm">
                     <h3 class="font-semibold mb-4 text-gray-800 flex items-center">
                         <svg class="w-5 h-5 text-green-600 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 8h14M5 8a2 2 0 110-4h14a2 2 0 110 4M5 8v10a2 2 0 002 2h10a2 2 0 002-2V8m-9 4h4"></path>
                         </svg>
-                        Manajemen Stok
+                        Manajemen Stok Produk Jadi
                     </h3>
-                    <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                    <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
                         <div>
                             <label class="block font-medium mb-2 text-gray-700" for="stok">Stok Awal <span class="text-red-500">*</span></label>
-                            <input type="number" id="stok" name="stock" class="w-full border border-gray-300 rounded-xl px-4 py-3 text-sm focus:ring-1 focus:ring-[#3b6b0d] focus:border-[#3b6b0d] outline-none transition-all duration-200" value="0">
-                            <p class="text-xs text-gray-500 mt-2">Jumlah stok awal produk makanan</p>
+                            <input type="number" id="stok" name="stock" class="w-full border border-gray-300 rounded-xl px-4 py-3 text-sm focus:ring-1 focus:ring-[#3b6b0d] focus:border-[#3b6b0d] outline-none transition-all duration-200" value="0" required>
+                            <p class="text-xs text-gray-500 mt-2" id="stokMinumanDesc">Jumlah stok awal produk jadi</p>
+                            <p class="text-xs text-gray-500 mt-2 hidden" id="stokMakananDesc">Jumlah stok awal produk makanan</p>
                         </div>
                         <div>
                             <label class="block font-medium mb-2 text-gray-700" for="stokMinimum">Stok Minimum</label>
                             <input type="number" id="stokMinimum" name="min_stock" class="w-full border border-gray-300 rounded-xl px-4 py-3 text-sm focus:ring-1 focus:ring-[#3b6b0d] focus:border-[#3b6b0d] outline-none transition-all duration-200" value="0">
                             <p class="text-xs text-gray-500 mt-2">Peringatan ketika stok mencapai batas ini</p>
+                        </div>
+                        <div>
+                            <label class="block font-medium mb-2 text-gray-700" for="satuanProduk">Satuan Produk <span class="text-red-500">*</span></label>
+                            <select id="satuanProduk" name="unit" class="w-full border border-gray-300 rounded-xl px-4 py-3 text-sm focus:ring-1 focus:ring-[#3b6b0d] focus:border-[#3b6b0d] outline-none transition-all duration-200" required>
+                                <option value="">Pilih Satuan</option>
+                                <option value="pcs">Pcs</option>
+                                <option value="unit">Unit</option>
+                                <option value="botol">Botol</option>
+                                <option value="cup">Cup</option>
+                                <option value="pack">Pack</option>
+                                <option value="box">Box</option>
+                            </select>
+                            <p class="text-xs text-gray-500 mt-2">Satuan untuk produk jadi</p>
                         </div>
                     </div>
                 </div>
