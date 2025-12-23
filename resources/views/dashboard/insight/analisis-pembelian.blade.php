@@ -136,10 +136,10 @@
         <div class="flex flex-col sm:flex-row gap-3">
             <div class="relative">
                 <select id="confidenceFilter" class="pl-10 pr-8 py-2 border border-gray-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-[#3b6b0d] focus:border-transparent appearance-none bg-white">
-                    <option value="all">Semua Bundle</option>
-                    <option value="high">Kepercayaan Tinggi (≥ 0.3)</option>
-                    <option value="medium">Kepercayaan Sedang (0.2-0.29)</option>
-                    <option value="low">Kepercayaan Rendah (< 0.2)</option>
+                    <option value="all">Semua Confidence</option>
+                    <option value="high">Confidence Tinggi (≥ 50%)</option>
+                    <option value="medium">Confidence Sedang (30-49%)</option>
+                    <option value="low">Confidence Rendah (< 30%)</option>
                 </select>
                 <span class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
                     <i data-lucide="filter" class="w-4 h-4 text-gray-400"></i>
@@ -149,9 +149,9 @@
             <div class="relative">
                 <select id="liftFilter" class="pl-10 pr-8 py-2 border border-gray-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-[#3b6b0d] focus:border-transparent appearance-none bg-white">
                     <option value="all">Semua Lift</option>
-                    <option value="high">Lift Tinggi (≥ 4)</option>
-                    <option value="medium">Lift Sedang (3-3.9)</option>
-                    <option value="low">Lift Rendah (< 3)</option>
+                    <option value="high">Lift Tinggi (≥ 15)</option>
+                    <option value="medium">Lift Sedang (10-14)</option>
+                    <option value="low">Lift Rendah (< 10)</option>
                 </select>
                 <span class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
                     <i data-lucide="trending-up" class="w-4 h-4 text-gray-400"></i>
@@ -168,16 +168,15 @@
                     <th class="py-3 px-4 font-bold border-b">No</th>
                     <th class="py-3 px-4 font-bold border-b">Produk 1 → Produk 2</th>
                     <th class="py-3 px-4 font-bold border-b text-center">Frekuensi</th>
-                    <th class="py-3 px-4 font-bold border-b text-center">Support</th>
                     <th class="py-3 px-4 font-bold border-b text-center">Confidence</th>
                     <th class="py-3 px-4 font-bold border-b text-center">Lift</th>
-                    <th class="py-3 px-4 font-bold border-b text-center">Waktu Terbaik</th>
-                    <th class="py-3 px-4 font-bold border-b text-center">Aksi</th>
+                    <th class="py-3 px-4 font-bold border-b text-center">Harga Bundle</th>
+                    <th class="py-3 px-4 font-bold border-b text-center">Rekomendasi</th>
                 </tr>
             </thead>
             <tbody id="bundleTableBody" class="text-gray-700 divide-y divide-gray-200">
                 <tr id="loadingRow">
-                    <td colspan="8" class="py-8 text-center text-gray-500">
+                    <td colspan="7" class="py-8 text-center text-gray-500">
                         <div class="flex flex-col items-center gap-2">
                             <div class="animate-spin rounded-full h-8 w-8 border-b-2 border-green-600"></div>
                             <span>Pilih periode tanggal terlebih dahulu</span>
@@ -189,31 +188,15 @@
     </div>
 </div>
 
-<!-- Grid for Charts and Peak Hours -->
-<div class="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-6">
-    <!-- Peak Hours Chart -->
-    <div class="bg-white rounded-lg shadow-lg p-6 border border-gray-200">
-        <h3 class="text-lg font-bold text-gray-800 mb-4 flex items-center gap-2">
-            <i data-lucide="clock" class="w-5 h-5 text-blue-600"></i>
-            Jam Sibuk (Peak Hours)
-        </h3>
-        <p class="text-sm text-gray-600 mb-4">Distribusi transaksi berdasarkan waktu</p>
-        <div class="h-80 bg-gray-50 rounded-lg p-4 border border-gray-200">
-            <canvas id="peakHoursChart"></canvas>
-            <div id="peakHoursNoData" class="hidden h-full flex flex-col items-center justify-center">
-                <i data-lucide="clock" class="w-12 h-12 text-gray-400 mb-3"></i>
-                <p class="text-gray-500 text-center">Pilih periode tanggal untuk melihat data</p>
-            </div>
-        </div>
-    </div>
-
-    <!-- Summary Statistics -->
-    <div class="bg-white rounded-lg shadow-lg p-6 border border-gray-200">
+<!-- Grid for Statistics and Top Combinations -->
+<div class="grid grid-cols-1 lg:grid-cols-3 gap-6 mb-6">
+    <!-- Statistics -->
+    <div class="lg:col-span-2 bg-white rounded-lg shadow-lg p-6 border border-gray-200">
         <h3 class="text-lg font-bold text-gray-800 mb-4 flex items-center gap-2">
             <i data-lucide="bar-chart-3" class="w-5 h-5 text-green-600"></i>
             Statistik Analisis
         </h3>
-        <p class="text-sm text-gray-600 mb-4">Ringkasan hasil analisis pola pembelian</p>
+        <p class="text-sm text-gray-600 mb-6">Ringkasan hasil analisis pola pembelian</p>
         
         <div class="space-y-4" id="statisticsContent">
             <div class="text-center py-8 text-gray-500">
@@ -227,26 +210,60 @@
             <p class="font-medium">Tidak ada data statistik</p>
         </div>
     </div>
-</div>
 
-<!-- Top Bundle Recommendations -->
-<div class="bg-white rounded-lg shadow-lg p-6 mb-6 border border-gray-200">
-    <h3 class="text-2xl font-bold text-gray-800 mb-6 flex items-center gap-2">
-        <i data-lucide="package" class="w-6 h-6 text-purple-600"></i>
-        Top 5 Rekomendasi Bundle
-    </h3>
-    
-    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6" id="topBundleCards">
-        <div class="text-center py-8 text-gray-500 col-span-3">
-            <i data-lucide="calendar" class="w-12 h-12 text-gray-400 mx-auto mb-3"></i>
-            <p class="font-medium">Pilih periode tanggal terlebih dahulu</p>
-            <p class="text-sm text-gray-400 mt-1">Data akan muncul setelah memilih rentang tanggal</p>
+    <!-- Top Combinations -->
+    <div class="bg-white rounded-lg shadow-lg p-6 border border-gray-200">
+        <h3 class="text-lg font-bold text-gray-800 mb-4 flex items-center gap-2">
+            <i data-lucide="star" class="w-5 h-5 text-yellow-600"></i>
+            Kombinasi Teratas
+        </h3>
+        <p class="text-sm text-gray-600 mb-4">Kombinasi produk paling sering dibeli bersama</p>
+        
+        <div class="space-y-4" id="topCombinationsContent">
+            <div class="text-center py-8 text-gray-500">
+                <i data-lucide="calendar" class="w-12 h-12 text-gray-400 mx-auto mb-3"></i>
+                <p class="font-medium">Pilih periode tanggal terlebih dahulu</p>
+                <p class="text-sm text-gray-400 mt-1">Data akan muncul setelah memilih rentang tanggal</p>
+            </div>
+        </div>
+        <div id="topCombinationsNoData" class="hidden text-center py-8 text-gray-500">
+            <i data-lucide="star" class="w-12 h-12 text-gray-400 mx-auto mb-3"></i>
+            <p class="font-medium">Tidak ada data kombinasi</p>
         </div>
     </div>
-    <div id="topBundleNoData" class="hidden text-center py-8 text-gray-500">
-        <i data-lucide="package" class="w-12 h-12 text-gray-400 mx-auto mb-3"></i>
-        <p class="font-medium">Tidak ada rekomendasi bundle</p>
-        <p class="text-sm text-gray-400 mt-1">Tambah data transaksi untuk mendapatkan rekomendasi</p>
+</div>
+
+<!-- Peak Hours -->
+<div class="bg-white rounded-lg shadow-lg p-6 mb-6 border border-gray-200">
+    <h3 class="text-lg font-bold text-gray-800 mb-4 flex items-center gap-2">
+        <i data-lucide="clock" class="w-5 h-5 text-blue-600"></i>
+        Jam Sibuk (Peak Hours)
+    </h3>
+    <p class="text-sm text-gray-600 mb-4">Distribusi transaksi berdasarkan waktu</p>
+    
+    <div class="overflow-x-auto">
+        <table class="w-full text-sm">
+            <thead class="text-left text-gray-700 bg-gray-50">
+                <tr>
+                    <th class="py-3 px-4 font-bold border-b">Rentang Waktu</th>
+                    <th class="py-3 px-4 font-bold border-b text-center">Jumlah Transaksi</th>
+                </tr>
+            </thead>
+            <tbody id="peakHoursTableBody" class="text-gray-700 divide-y divide-gray-200">
+                <tr>
+                    <td colspan="2" class="py-8 text-center text-gray-500">
+                        <div class="flex flex-col items-center gap-2">
+                            <i data-lucide="calendar" class="w-8 h-8 text-gray-400"></i>
+                            <span>Pilih periode tanggal terlebih dahulu</span>
+                        </div>
+                    </td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+    <div id="peakHoursNoData" class="hidden text-center py-8 text-gray-500">
+        <i data-lucide="clock" class="w-12 h-12 text-gray-400 mx-auto mb-3"></i>
+        <p class="font-medium">Tidak ada data jam sibuk</p>
     </div>
 </div>
 
@@ -254,43 +271,25 @@
 <div class="bg-white rounded-lg shadow-lg p-6 mb-6 border border-gray-200">
     <h3 class="text-2xl font-bold text-gray-800 mb-6 flex items-center gap-2">
         <i data-lucide="lightbulb" class="w-6 h-6 text-yellow-600"></i>
-        Insights & Rekomendasi Bisnis
+        Insights & Rekomendasi
     </h3>
     
-    <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
-        <!-- Strategy Recommendations -->
-        <div class="bg-green-50 border border-green-200 rounded-xl p-5">
-            <h4 class="font-bold text-lg text-green-800 mb-3 flex items-center gap-2">
-                <i data-lucide="target" class="w-5 h-5"></i>
-                Strategi Promosi
+    <div class="grid grid-cols-1 md:grid-cols-1 gap-6">
+        <!-- Insights from API -->
+        <div class="bg-yellow-50 border border-yellow-200 rounded-xl p-5">
+            <h4 class="font-bold text-lg text-yellow-800 mb-3 flex items-center gap-2">
+                <i data-lucide="zap" class="w-5 h-5"></i>
+                Insights Analisis
             </h4>
-            <div class="space-y-3" id="strategyInsights">
+            <div class="space-y-3" id="insightsContent">
                 <div class="text-center py-4 text-gray-500">
                     <i data-lucide="calendar" class="w-8 h-8 text-gray-400 mx-auto mb-2"></i>
                     <p class="text-sm font-medium">Pilih periode tanggal terlebih dahulu</p>
                 </div>
             </div>
-            <div id="strategyNoData" class="hidden text-center py-4 text-gray-500">
-                <i data-lucide="target" class="w-8 h-8 text-gray-400 mx-auto mb-2"></i>
-                <p class="text-sm font-medium">Tidak ada data strategi</p>
-            </div>
-        </div>
-        
-        <!-- Operational Recommendations -->
-        <div class="bg-blue-50 border border-blue-200 rounded-xl p-5">
-            <h4 class="font-bold text-lg text-blue-800 mb-3 flex items-center gap-2">
-                <i data-lucide="settings" class="w-5 h-5"></i>
-                Rekomendasi Operasional
-            </h4>
-            <div class="space-y-3" id="operationalInsights">
-                <div class="text-center py-4 text-gray-500">
-                    <i data-lucide="calendar" class="w-8 h-8 text-gray-400 mx-auto mb-2"></i>
-                    <p class="text-sm font-medium">Pilih periode tanggal terlebih dahulu</p>
-                </div>
-            </div>
-            <div id="operationalNoData" class="hidden text-center py-4 text-gray-500">
-                <i data-lucide="settings" class="w-8 h-8 text-gray-400 mx-auto mb-2"></i>
-                <p class="text-sm font-medium">Tidak ada data operasional</p>
+            <div id="insightsNoData" class="hidden text-center py-4 text-gray-500">
+                <i data-lucide="zap" class="w-8 h-8 text-gray-400 mx-auto mb-2"></i>
+                <p class="text-sm font-medium">Tidak ada insights</p>
             </div>
         </div>
     </div>
@@ -333,12 +332,10 @@
     </div>
 </div>
 
-<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/axios/dist/axios.min.js"></script>
 <script>
     // Global variables
     let analysisData = null;
-    let peakHoursChart = null;
     let isLoading = false;
     let currentOutletId = null;
     let outlets = [];
@@ -361,6 +358,9 @@
         
         document.getElementById('startDate').value = formatDateForInput(startDate);
         document.getElementById('endDate').value = formatDateForInput(endDate);
+        
+        // Auto-fetch data on page load
+        fetchDataWithDates();
         
         setupEventListeners();
     });
@@ -415,6 +415,30 @@
         const month = String(date.getMonth() + 1).padStart(2, '0');
         const day = String(date.getDate()).padStart(2, '0');
         return `${year}-${month}-${day}`;
+    }
+
+    // Format date for display
+    function formatDateDisplay(dateString) {
+        if (!dateString) return '-';
+        try {
+            const date = new Date(dateString);
+            return date.toLocaleDateString('id-ID', {
+                day: '2-digit',
+                month: 'short',
+                year: 'numeric'
+            });
+        } catch (e) {
+            return dateString;
+        }
+    }
+
+    // Format currency
+    function formatCurrency(amount) {
+        return new Intl.NumberFormat('id-ID', {
+            style: 'currency',
+            currency: 'IDR',
+            minimumFractionDigits: 0
+        }).format(amount);
     }
 
     // Fetch data with selected dates
@@ -477,9 +501,8 @@
             const response = await axios.get(url, { headers });
             
             if (response.data.success) {
-                analysisData = response.data;
+                analysisData = response.data.data;
                 updateAnalysisUI();
-                initializePeakHoursChart();
                 showAlert('success', '✅ Data analisis berhasil dimuat!');
             } else {
                 throw new Error(response.data.message || 'Gagal memuat data');
@@ -529,6 +552,465 @@
         } finally {
             isLoading = false;
             showLoading(false);
+        }
+    }
+
+    // Update UI with analysis data
+    function updateAnalysisUI() {
+        if (!analysisData) {
+            showEmptyStates();
+            return;
+        }
+
+        // Update period info
+        const period = analysisData.period || {};
+        if (period.start && period.end) {
+            document.getElementById('periodRange').textContent = 
+                `${formatDateDisplay(period.start)} - ${formatDateDisplay(period.end)}`;
+        }
+        
+        // Update total bundles
+        if (analysisData.bundling_opportunities) {
+            document.getElementById('totalBundles').textContent = 
+                analysisData.bundling_opportunities.length;
+        }
+
+        // Update outlet info
+        document.getElementById('outletInfo').textContent = getCurrentOutletName();
+
+        // Update bundle table
+        renderBundleTable();
+
+        // Update statistics
+        renderStatistics();
+
+        // Update top combinations
+        renderTopCombinations();
+
+        // Update peak hours
+        renderPeakHours();
+
+        // Update insights
+        renderInsights();
+    }
+
+    // Render bundle table
+    function renderBundleTable() {
+        const tableBody = document.getElementById('bundleTableBody');
+        const loadingRow = document.getElementById('loadingRow');
+        
+        if (!analysisData?.bundling_opportunities || 
+            analysisData.bundling_opportunities.length === 0) {
+            
+            if (loadingRow) loadingRow.remove();
+            
+            tableBody.innerHTML = `
+                <tr>
+                    <td colspan="7" class="py-8 text-center text-gray-500">
+                        <div class="flex flex-col items-center gap-2">
+                            <i data-lucide="package" class="w-8 h-8 text-gray-400"></i>
+                            <span class="font-medium">Tidak ada data rekomendasi bundle</span>
+                            <p class="text-sm text-gray-400">Tambah data transaksi untuk mendapatkan analisis bundle</p>
+                        </div>
+                    </td>
+                </tr>
+            `;
+            
+            // Reinitialize icons
+            if (window.lucide) {
+                lucide.createIcons();
+            }
+            return;
+        }
+
+        const bundles = analysisData.bundling_opportunities;
+        
+        let html = '';
+        bundles.forEach((bundle, index) => {
+            const confidence = bundle.confidence || 0;
+            const lift = bundle.lift || 0;
+            const frequency = bundle.frequency || 0;
+            
+            // Determine confidence level and color
+            let confidenceLevel = 'low';
+            let confidenceColor = 'bg-red-100 text-red-700';
+            
+            if (confidence >= 50) {
+                confidenceLevel = 'high';
+                confidenceColor = 'bg-green-100 text-green-700';
+            } else if (confidence >= 30) {
+                confidenceLevel = 'medium';
+                confidenceColor = 'bg-yellow-100 text-yellow-700';
+            }
+            
+            // Determine lift level
+            let liftLevel = 'low';
+            let liftColor = 'bg-gray-100 text-gray-700';
+            
+            if (lift >= 15) {
+                liftLevel = 'high';
+                liftColor = 'bg-purple-100 text-purple-700';
+            } else if (lift >= 10) {
+                liftLevel = 'medium';
+                liftColor = 'bg-blue-100 text-blue-700';
+            }
+            
+            // Determine recommendation color
+            let recommendationColor = 'bg-gray-100 text-gray-700';
+            let recommendationIcon = 'info';
+            if (bundle.recommendation && bundle.recommendation.includes('SANGAT DIREKOMENDASIKAN')) {
+                recommendationColor = 'bg-green-100 text-green-700';
+                recommendationIcon = 'check-circle';
+            } else if (bundle.recommendation && bundle.recommendation.includes('Pertimbangkan')) {
+                recommendationColor = 'bg-yellow-100 text-yellow-700';
+                recommendationIcon = 'alert-circle';
+            }
+
+            html += `
+                <tr class="hover:bg-gray-50 transition-colors duration-200" 
+                    data-confidence="${confidenceLevel}" 
+                    data-lift="${liftLevel}"
+                    data-confidence-value="${confidence}"
+                    data-lift-value="${lift}">
+                    <td class="py-4 px-4 text-center font-medium">${index + 1}</td>
+                    <td class="py-4 px-4">
+                        <div class="font-medium text-gray-800 mb-1">
+                            <span class="text-green-600">${bundle.product_1 || bundle.products?.slice(0, 3)?.join(', ') || '-'}</span>
+                            <i data-lucide="arrow-right" class="w-4 h-4 inline mx-2 text-gray-400"></i>
+                            <span class="text-blue-600">${bundle.product_2 || bundle.products?.slice(3)?.join(', ') || '-'}</span>
+                        </div>
+                        <div class="text-xs text-gray-500">
+                            ${bundle.products?.join(' → ') || 'Produk tidak tersedia'}
+                        </div>
+                    </td>
+                    <td class="py-4 px-4 text-center font-bold">${frequency}</td>
+                    <td class="py-4 px-4 text-center">
+                        <span class="px-2 py-1 ${confidenceColor} rounded text-xs font-medium">
+                            ${confidence}%
+                        </span>
+                    </td>
+                    <td class="py-4 px-4 text-center">
+                        <span class="px-2 py-1 ${liftColor} rounded text-xs font-medium">
+                            ${lift.toFixed(1)}
+                        </span>
+                    </td>
+                    <td class="py-4 px-4 text-center font-medium">
+                        ${formatCurrency(bundle.bundle_price || 0)}
+                    </td>
+                    <td class="py-4 px-4 text-center">
+                        <div class="flex items-center gap-1 ${recommendationColor} px-2 py-1 rounded text-xs font-medium">
+                            <i data-lucide="${recommendationIcon}" class="w-3 h-3"></i>
+                            ${bundle.recommendation || 'Tidak ada rekomendasi'}
+                        </div>
+                    </td>
+                </tr>
+            `;
+        });
+
+        if (loadingRow) loadingRow.remove();
+        tableBody.innerHTML = html;
+        
+        // Reinitialize icons
+        if (window.lucide) {
+            lucide.createIcons();
+        }
+    }
+
+    // Render statistics
+    function renderStatistics() {
+        const statsContent = document.getElementById('statisticsContent');
+        const noDataElement = document.getElementById('statisticsNoData');
+        
+        if (!analysisData?.statistics) {
+            statsContent.classList.add('hidden');
+            noDataElement.classList.remove('hidden');
+            return;
+        }
+
+        const stats = analysisData.statistics;
+        
+        noDataElement.classList.add('hidden');
+        statsContent.classList.remove('hidden');
+        
+        const html = `
+            <div class="space-y-4">
+                <div class="grid grid-cols-2 md:grid-cols-4 gap-4">
+                    <div class="bg-gray-50 p-4 rounded-lg border border-gray-200">
+                        <div class="text-sm text-gray-600 mb-1">Total Transaksi</div>
+                        <div class="text-2xl font-bold text-gray-800">${stats.total_transactions || 0}</div>
+                    </div>
+                    <div class="bg-gray-50 p-4 rounded-lg border border-gray-200">
+                        <div class="text-sm text-gray-600 mb-1">Produk Terjual</div>
+                        <div class="text-2xl font-bold text-gray-800">${stats.total_products_sold || 0}</div>
+                    </div>
+                    <div class="bg-gray-50 p-4 rounded-lg border border-gray-200">
+                        <div class="text-sm text-gray-600 mb-1">Produk Unik</div>
+                        <div class="text-2xl font-bold text-gray-800">${stats.unique_products || 0}</div>
+                    </div>
+                    <div class="bg-gray-50 p-4 rounded-lg border border-gray-200">
+                        <div class="text-sm text-gray-600 mb-1">Rata-rata Item/Transaksi</div>
+                        <div class="text-2xl font-bold text-gray-800">${stats.avg_items_per_transaction?.toFixed(2) || 0}</div>
+                    </div>
+                </div>
+                
+                <div class="bg-green-50 p-4 rounded-lg border border-green-200">
+                    <div class="text-sm text-green-600 mb-1">Periode Analisis</div>
+                    <div class="flex items-center gap-2">
+                        <div class="text-lg font-bold text-green-700">
+                            ${formatDateDisplay(analysisData.period?.start || '')} - ${formatDateDisplay(analysisData.period?.end || '')}
+                        </div>
+                        <div class="text-sm text-green-600">
+                            (${analysisData.bundling_opportunities?.length || 0} bundle ditemukan)
+                        </div>
+                    </div>
+                </div>
+            </div>
+        `;
+
+        statsContent.innerHTML = html;
+    }
+
+    // Render top combinations
+    function renderTopCombinations() {
+        const topCombinationsContent = document.getElementById('topCombinationsContent');
+        const noDataElement = document.getElementById('topCombinationsNoData');
+        
+        if (!analysisData?.top_combinations || analysisData.top_combinations.length === 0) {
+            topCombinationsContent.classList.add('hidden');
+            noDataElement.classList.remove('hidden');
+            return;
+        }
+
+        const combinations = analysisData.top_combinations;
+        
+        noDataElement.classList.add('hidden');
+        topCombinationsContent.classList.remove('hidden');
+        
+        let html = '';
+        combinations.forEach((combo, index) => {
+            const support = combo.support || 0;
+            
+            // Determine support color
+            let supportColor = 'bg-gray-100 text-gray-700';
+            if (support >= 15) {
+                supportColor = 'bg-green-100 text-green-700';
+            } else if (support >= 10) {
+                supportColor = 'bg-yellow-100 text-yellow-700';
+            }
+            
+            html += `
+                <div class="border border-gray-200 rounded-lg p-4 hover:bg-gray-50 transition-colors">
+                    <div class="flex items-start justify-between mb-2">
+                        <div class="flex-1">
+                            <div class="flex items-center gap-2 mb-2">
+                                <span class="px-2 py-1 bg-gray-100 text-gray-700 rounded text-xs font-medium">
+                                    #${index + 1}
+                                </span>
+                            </div>
+                            <h4 class="font-bold text-gray-800 mb-1">Kombinasi ${index + 1}</h4>
+                            <div class="text-sm text-gray-600 mb-3">
+                                ${combo.products?.join(' + ') || 'Produk tidak tersedia'}
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="flex items-center justify-between">
+                        <div>
+                            <div class="text-sm text-gray-500">Frekuensi</div>
+                            <div class="font-bold text-gray-800">${combo.frequency || 0}</div>
+                        </div>
+                        <div>
+                            <div class="text-sm text-gray-500">Support</div>
+                            <div class="font-bold">
+                                <span class="px-2 py-1 ${supportColor} rounded text-xs">
+                                    ${support}%
+                                </span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            `;
+        });
+
+        topCombinationsContent.innerHTML = html;
+    }
+
+    // Render peak hours
+    function renderPeakHours() {
+        const tableBody = document.getElementById('peakHoursTableBody');
+        const noDataElement = document.getElementById('peakHoursNoData');
+        
+        if (!analysisData?.peak_hours || analysisData.peak_hours.length === 0) {
+            tableBody.innerHTML = '';
+            noDataElement.classList.remove('hidden');
+            return;
+        }
+
+        const peakHours = analysisData.peak_hours;
+        
+        noDataElement.classList.add('hidden');
+        
+        let html = '';
+        peakHours.forEach((hour, index) => {
+            // Determine intensity color
+            let intensityColor = 'bg-gray-100 text-gray-700';
+            let intensityBg = 'bg-gray-50';
+            if (hour.transaction_count >= 30) {
+                intensityColor = 'bg-red-100 text-red-700';
+                intensityBg = 'bg-red-50';
+            } else if (hour.transaction_count >= 20) {
+                intensityColor = 'bg-orange-100 text-orange-700';
+                intensityBg = 'bg-orange-50';
+            } else if (hour.transaction_count >= 10) {
+                intensityColor = 'bg-yellow-100 text-yellow-700';
+                intensityBg = 'bg-yellow-50';
+            }
+
+            html += `
+                <tr class="${intensityBg}">
+                    <td class="py-3 px-4 font-medium">${hour.time_range || '00:00-00:00'}</td>
+                    <td class="py-3 px-4 text-center">
+                        <span class="px-3 py-1 ${intensityColor} rounded-full text-sm font-medium">
+                            ${hour.transaction_count || 0} transaksi
+                        </span>
+                    </td>
+                </tr>
+            `;
+        });
+
+        tableBody.innerHTML = html;
+    }
+
+    // Render insights
+    function renderInsights() {
+        const insightsContent = document.getElementById('insightsContent');
+        const noDataElement = document.getElementById('insightsNoData');
+        
+        if (!analysisData?.insights || analysisData.insights.length === 0) {
+            insightsContent.classList.add('hidden');
+            noDataElement.classList.remove('hidden');
+            return;
+        }
+
+        const insights = analysisData.insights;
+        
+        noDataElement.classList.add('hidden');
+        insightsContent.classList.remove('hidden');
+        
+        let html = '';
+        insights.forEach((insight, index) => {
+            // Determine icon based on insight content
+            let icon = 'lightbulb';
+            let iconColor = 'text-yellow-600';
+            let bgColor = 'bg-yellow-100';
+            
+            if (insight.includes('Kombinasi terbaik') || insight.includes('SANGAT DIREKOMENDASIKAN')) {
+                icon = 'star';
+                iconColor = 'text-yellow-500';
+                bgColor = 'bg-yellow-50';
+            } else if (insight.includes('Potensi revenue') || insight.includes('Rp')) {
+                icon = 'dollar-sign';
+                iconColor = 'text-green-600';
+                bgColor = 'bg-green-50';
+            } else if (insight.includes('kombinasi memiliki lift')) {
+                icon = 'trending-up';
+                iconColor = 'text-blue-600';
+                bgColor = 'bg-blue-50';
+            }
+
+            html += `
+                <div class="flex items-start gap-3">
+                    <div class="${bgColor} p-2 rounded-lg flex-shrink-0">
+                        <i data-lucide="${icon}" class="w-4 h-4 ${iconColor}"></i>
+                    </div>
+                    <div class="flex-1">
+                        <div class="text-sm font-medium text-gray-800">${insight}</div>
+                    </div>
+                </div>
+            `;
+        });
+
+        insightsContent.innerHTML = html;
+        
+        // Reinitialize icons
+        if (window.lucide) {
+            lucide.createIcons();
+        }
+    }
+
+    // Setup event listeners
+    function setupEventListeners() {
+        // Filter confidence
+        const confidenceFilter = document.getElementById('confidenceFilter');
+        if (confidenceFilter) {
+            confidenceFilter.addEventListener('change', function() {
+                filterBundleTable();
+            });
+        }
+        
+        // Filter lift
+        const liftFilter = document.getElementById('liftFilter');
+        if (liftFilter) {
+            liftFilter.addEventListener('change', function() {
+                filterBundleTable();
+            });
+        }
+    }
+
+    // Filter bundle table
+    function filterBundleTable() {
+        const confidenceFilter = document.getElementById('confidenceFilter').value;
+        const liftFilter = document.getElementById('liftFilter').value;
+        const tableRows = document.querySelectorAll('#bundleTableBody tr[data-confidence]');
+        
+        if (tableRows.length === 0) return;
+        
+        let visibleCount = 0;
+        
+        tableRows.forEach(row => {
+            const confidenceLevel = row.getAttribute('data-confidence');
+            const liftLevel = row.getAttribute('data-lift');
+            const confidenceValue = parseFloat(row.getAttribute('data-confidence-value'));
+            const liftValue = parseFloat(row.getAttribute('data-lift-value'));
+            
+            let shouldShow = true;
+            
+            // Apply confidence filter
+            if (confidenceFilter !== 'all') {
+                switch(confidenceFilter) {
+                    case 'high':
+                        shouldShow = shouldShow && confidenceValue >= 50;
+                        break;
+                    case 'medium':
+                        shouldShow = shouldShow && confidenceValue >= 30 && confidenceValue < 50;
+                        break;
+                    case 'low':
+                        shouldShow = shouldShow && confidenceValue < 30;
+                        break;
+                }
+            }
+            
+            // Apply lift filter
+            if (liftFilter !== 'all') {
+                switch(liftFilter) {
+                    case 'high':
+                        shouldShow = shouldShow && liftValue >= 15;
+                        break;
+                    case 'medium':
+                        shouldShow = shouldShow && liftValue >= 10 && liftValue < 15;
+                        break;
+                    case 'low':
+                        shouldShow = shouldShow && liftValue < 10;
+                        break;
+                }
+            }
+            
+            row.style.display = shouldShow ? '' : 'none';
+            if (shouldShow) visibleCount++;
+        });
+        
+        if (visibleCount === 0) {
+            showAlert('info', `Tidak ada bundle yang sesuai dengan filter yang dipilih`);
         }
     }
 
@@ -653,724 +1135,7 @@
         document.getElementById('outletModal').classList.add('hidden');
     }
 
-    function updateAnalysisUI() {
-        if (!analysisData) {
-            showEmptyStates();
-            return;
-        }
-
-        // Update period info
-        const startDate = document.getElementById('startDate').value;
-        const endDate = document.getElementById('endDate').value;
-        
-        if (startDate && endDate) {
-            document.getElementById('periodRange').textContent = 
-                `${formatDateDisplay(startDate)} - ${formatDateDisplay(endDate)}`;
-        }
-        
-        // Update total bundles
-        if (analysisData.bundling_recommendations) {
-            document.getElementById('totalBundles').textContent = 
-                analysisData.bundling_recommendations.length;
-        }
-
-        // Update outlet info
-        document.getElementById('outletInfo').textContent = getCurrentOutletName();
-
-        // Update bundle table
-        renderBundleTable();
-
-        // Update statistics
-        renderStatistics();
-
-        // Update top bundle cards
-        renderTopBundleCards();
-
-        // Update insights
-        renderInsights();
-    }
-
-    function renderBundleTable() {
-        const tableBody = document.getElementById('bundleTableBody');
-        const loadingRow = document.getElementById('loadingRow');
-        
-        if (!analysisData?.bundling_recommendations || 
-            analysisData.bundling_recommendations.length === 0) {
-            
-            if (loadingRow) loadingRow.remove();
-            
-            tableBody.innerHTML = `
-                <tr>
-                    <td colspan="8" class="py-8 text-center text-gray-500">
-                        <div class="flex flex-col items-center gap-2">
-                            <i data-lucide="package" class="w-8 h-8 text-gray-400"></i>
-                            <span class="font-medium">Tidak ada data rekomendasi bundle</span>
-                            <p class="text-sm text-gray-400">Tambah data transaksi untuk mendapatkan analisis bundle</p>
-                        </div>
-                    </td>
-                </tr>
-            `;
-            
-            // Reinitialize icons
-            if (window.lucide) {
-                lucide.createIcons();
-            }
-            return;
-        }
-
-        const bundles = analysisData.bundling_recommendations;
-        
-        let html = '';
-        bundles.forEach((bundle, index) => {
-            const confidence = bundle.confidence;
-            const lift = bundle.lift;
-            const support = bundle.support;
-            
-            // Determine confidence level and color
-            let confidenceLevel = 'low';
-            let confidenceColor = 'bg-red-100 text-red-700';
-            
-            if (confidence >= 0.3) {
-                confidenceLevel = 'high';
-                confidenceColor = 'bg-green-100 text-green-700';
-            } else if (confidence >= 0.2) {
-                confidenceLevel = 'medium';
-                confidenceColor = 'bg-yellow-100 text-yellow-700';
-            }
-            
-            // Determine lift level
-            let liftLevel = 'low';
-            let liftColor = 'bg-gray-100 text-gray-700';
-            
-            if (lift >= 4) {
-                liftLevel = 'high';
-                liftColor = 'bg-purple-100 text-purple-700';
-            } else if (lift >= 3) {
-                liftLevel = 'medium';
-                liftColor = 'bg-blue-100 text-blue-700';
-            }
-            
-            // Determine best time color
-            let timeColor = 'bg-gray-100 text-gray-700';
-            if (bundle.best_time === 'peak hours') {
-                timeColor = 'bg-red-100 text-red-700';
-            }
-
-            html += `
-                <tr class="hover:bg-gray-50 transition-colors duration-200" 
-                    data-confidence="${confidenceLevel}" 
-                    data-lift="${liftLevel}"
-                    data-confidence-value="${confidence}"
-                    data-lift-value="${lift}">
-                    <td class="py-4 px-4 text-center font-medium">${index + 1}</td>
-                    <td class="py-4 px-4">
-                        <div class="font-medium text-gray-800">
-                            <span class="text-green-600">${bundle.product_1}</span>
-                            <i data-lucide="arrow-right" class="w-4 h-4 inline mx-2 text-gray-400"></i>
-                            <span class="text-blue-600">${bundle.product_2}</span>
-                        </div>
-                        <div class="text-xs text-gray-500 mt-1">
-                            Jika membeli ${bundle.product_1.split(',').length} produk pertama, 
-                            cenderung membeli ${bundle.product_2.split(',').length} produk kedua
-                        </div>
-                    </td>
-                    <td class="py-4 px-4 text-center font-bold">${bundle.frequency}</td>
-                    <td class="py-4 px-4 text-center">
-                        <span class="px-2 py-1 bg-gray-100 text-gray-700 rounded text-xs font-medium">
-                            ${(support * 100).toFixed(2)}%
-                        </span>
-                    </td>
-                    <td class="py-4 px-4 text-center">
-                        <span class="px-2 py-1 ${confidenceColor} rounded text-xs font-medium">
-                            ${(confidence * 100).toFixed(1)}%
-                        </span>
-                    </td>
-                    <td class="py-4 px-4 text-center">
-                        <span class="px-2 py-1 ${liftColor} rounded text-xs font-medium">
-                            ${lift.toFixed(2)}
-                        </span>
-                    </td>
-                    <td class="py-4 px-4 text-center">
-                        <span class="px-2 py-1 ${timeColor} rounded text-xs font-medium">
-                            <i data-lucide="clock" class="w-3 h-3 inline mr-1"></i>
-                            ${getBestTimeText(bundle.best_time)}
-                        </span>
-                    </td>
-                    <td class="py-4 px-4 text-center">
-                        <button onclick="createBundlePromo(${index})" 
-                                class="px-3 py-1 text-xs bg-[#3b6b0d] text-white rounded-lg hover:bg-[#2d550a] flex items-center gap-1">
-                            <i data-lucide="tag" class="w-3 h-3"></i>
-                            Promo
-                        </button>
-                    </td>
-                </tr>
-            `;
-        });
-
-        if (loadingRow) loadingRow.remove();
-        tableBody.innerHTML = html;
-        
-        // Reinitialize icons
-        if (window.lucide) {
-            lucide.createIcons();
-        }
-    }
-
-    function getBestTimeText(bestTime) {
-        const timeMap = {
-            'peak hours': 'Jam Sibuk',
-            'morning': 'Pagi',
-            'afternoon': 'Siang',
-            'evening': 'Sore',
-            'night': 'Malam'
-        };
-        return timeMap[bestTime] || bestTime;
-    }
-
-    function renderStatistics() {
-        const statsContent = document.getElementById('statisticsContent');
-        const noDataElement = document.getElementById('statisticsNoData');
-        
-        if (!analysisData?.bundling_recommendations || 
-            analysisData.bundling_recommendations.length === 0) {
-            statsContent.classList.add('hidden');
-            noDataElement.classList.remove('hidden');
-            return;
-        }
-
-        const bundles = analysisData.bundling_recommendations;
-        
-        // Calculate statistics
-        const totalBundles = bundles.length;
-        const avgConfidence = bundles.reduce((sum, b) => sum + b.confidence, 0) / totalBundles;
-        const avgLift = bundles.reduce((sum, b) => sum + b.lift, 0) / totalBundles;
-        const maxFrequency = Math.max(...bundles.map(b => b.frequency));
-        const highConfidenceBundles = bundles.filter(b => b.confidence >= 0.3).length;
-        const highLiftBundles = bundles.filter(b => b.lift >= 4).length;
-        
-        const peakHours = analysisData.peak_hours || {};
-        const peakHourTime = Object.keys(peakHours)[0] || '00:00-01:00';
-        const peakHourValue = peakHours[peakHourTime] || 0;
-
-        noDataElement.classList.add('hidden');
-        statsContent.classList.remove('hidden');
-        
-        const html = `
-            <div class="space-y-4">
-                <div class="grid grid-cols-2 gap-4">
-                    <div class="bg-gray-50 p-4 rounded-lg border border-gray-200">
-                        <div class="text-sm text-gray-600 mb-1">Total Bundle</div>
-                        <div class="text-2xl font-bold text-gray-800">${totalBundles}</div>
-                    </div>
-                    <div class="bg-gray-50 p-4 rounded-lg border border-gray-200">
-                        <div class="text-sm text-gray-600 mb-1">Frekuensi Tertinggi</div>
-                        <div class="text-2xl font-bold text-gray-800">${maxFrequency}</div>
-                    </div>
-                </div>
-                
-                <div class="bg-gray-50 p-4 rounded-lg border border-gray-200">
-                    <div class="text-sm text-gray-600 mb-1">Rata-rata Confidence</div>
-                    <div class="flex items-center gap-2">
-                        <div class="text-2xl font-bold text-gray-800">${(avgConfidence * 100).toFixed(1)}%</div>
-                        <div class="text-sm ${avgConfidence >= 0.3 ? 'text-green-600' : avgConfidence >= 0.2 ? 'text-yellow-600' : 'text-red-600'}">
-                            ${avgConfidence >= 0.3 ? 'Tinggi' : avgConfidence >= 0.2 ? 'Sedang' : 'Rendah'}
-                        </div>
-                    </div>
-                </div>
-                
-                <div class="bg-gray-50 p-4 rounded-lg border border-gray-200">
-                    <div class="text-sm text-gray-600 mb-1">Rata-rata Lift</div>
-                    <div class="flex items-center gap-2">
-                        <div class="text-2xl font-bold text-gray-800">${avgLift.toFixed(2)}</div>
-                        <div class="text-sm ${avgLift >= 4 ? 'text-purple-600' : avgLift >= 3 ? 'text-blue-600' : 'text-gray-600'}">
-                            ${avgLift >= 4 ? 'Tinggi' : avgLift >= 3 ? 'Sedang' : 'Rendah'}
-                        </div>
-                    </div>
-                </div>
-                
-                <div class="bg-gray-50 p-4 rounded-lg border border-gray-200">
-                    <div class="text-sm text-gray-600 mb-1">Jam Sibuk Terbaik</div>
-                    <div class="flex items-center justify-between">
-                        <div class="text-lg font-bold text-gray-800">${peakHourTime}</div>
-                        <div class="text-sm text-gray-600">${peakHourValue} transaksi</div>
-                    </div>
-                </div>
-                
-                <div class="grid grid-cols-2 gap-4">
-                    <div class="bg-green-50 p-4 rounded-lg border border-green-200">
-                        <div class="text-sm text-green-600 mb-1">Bundle Confidence Tinggi</div>
-                        <div class="text-xl font-bold text-green-700">${highConfidenceBundles}</div>
-                    </div>
-                    <div class="bg-purple-50 p-4 rounded-lg border border-purple-200">
-                        <div class="text-sm text-purple-600 mb-1">Bundle Lift Tinggi</div>
-                        <div class="text-xl font-bold text-purple-700">${highLiftBundles}</div>
-                    </div>
-                </div>
-            </div>
-        `;
-
-        statsContent.innerHTML = html;
-    }
-
-    function renderTopBundleCards() {
-        const bundleCards = document.getElementById('topBundleCards');
-        const noDataElement = document.getElementById('topBundleNoData');
-        
-        if (!analysisData?.bundling_recommendations || 
-            analysisData.bundling_recommendations.length === 0) {
-            bundleCards.classList.add('hidden');
-            noDataElement.classList.remove('hidden');
-            return;
-        }
-
-        const bundles = [...analysisData.bundling_recommendations]
-            .sort((a, b) => b.confidence - a.confidence)
-            .slice(0, 6); // Get top 6 bundles
-        
-        noDataElement.classList.add('hidden');
-        bundleCards.classList.remove('hidden');
-        
-        let html = '';
-        bundles.forEach((bundle, index) => {
-            const confidencePercent = (bundle.confidence * 100).toFixed(1);
-            const supportPercent = (bundle.support * 100).toFixed(2);
-            
-            // Determine rating based on confidence
-            let rating = '⭐⭐⭐';
-            let ratingColor = 'text-green-600';
-            
-            if (bundle.confidence >= 0.4) {
-                rating = '⭐⭐⭐⭐⭐';
-                ratingColor = 'text-yellow-500';
-            } else if (bundle.confidence >= 0.3) {
-                rating = '⭐⭐⭐⭐';
-                ratingColor = 'text-yellow-400';
-            } else if (bundle.confidence >= 0.2) {
-                rating = '⭐⭐⭐';
-                ratingColor = 'text-yellow-300';
-            }
-            
-            html += `
-                <div class="border border-gray-200 rounded-xl p-5 hover:shadow-lg transition-all duration-300 bg-white">
-                    <div class="flex items-start justify-between mb-4">
-                        <div class="flex-1">
-                            <div class="flex items-center gap-2 mb-2">
-                                <span class="px-2 py-1 bg-gray-100 text-gray-700 rounded text-xs font-medium">
-                                    #${index + 1}
-                                </span>
-                                <span class="${ratingColor} text-sm">${rating}</span>
-                            </div>
-                            <h4 class="font-bold text-lg text-gray-800 mb-2">Bundle ${index + 1}</h4>
-                        </div>
-                        <div class="text-right">
-                            <div class="text-xl font-bold ${bundle.confidence >= 0.3 ? 'text-green-600' : 'text-yellow-600'}">
-                                ${confidencePercent}%
-                            </div>
-                            <div class="text-xs text-gray-500">Confidence</div>
-                        </div>
-                    </div>
-                    
-                    <div class="mb-4">
-                        <div class="text-sm font-medium text-gray-700 mb-1">Jika membeli:</div>
-                        <div class="text-sm text-gray-600 bg-gray-50 p-3 rounded-lg mb-2">
-                            ${bundle.product_1}
-                        </div>
-                        
-                        <div class="text-sm font-medium text-gray-700 mb-1">Maka cenderung membeli:</div>
-                        <div class="text-sm text-gray-600 bg-blue-50 p-3 rounded-lg">
-                            ${bundle.product_2}
-                        </div>
-                    </div>
-                    
-                    <div class="pt-4 border-t border-gray-200">
-                        <div class="grid grid-cols-2 gap-4 mb-4">
-                            <div>
-                                <div class="text-sm text-gray-500">Frekuensi</div>
-                                <div class="font-bold text-gray-800">${bundle.frequency}</div>
-                            </div>
-                            <div>
-                                <div class="text-sm text-gray-500">Lift</div>
-                                <div class="font-bold ${bundle.lift >= 4 ? 'text-purple-600' : 'text-blue-600'}">
-                                    ${bundle.lift.toFixed(2)}
-                                </div>
-                            </div>
-                        </div>
-                        
-                        <div class="text-sm text-gray-500 mb-1">Waktu Terbaik:</div>
-                        <div class="flex items-center justify-between">
-                            <span class="px-2 py-1 bg-red-100 text-red-700 rounded text-xs">
-                                ${getBestTimeText(bundle.best_time)}
-                            </span>
-                            <button onclick="createBundlePromo(${index})" 
-                                    class="px-3 py-1 text-xs bg-[#3b6b0d] text-white rounded hover:bg-[#2d550a]">
-                                Buat Promo
-                            </button>
-                        </div>
-                    </div>
-                </div>
-            `;
-        });
-
-        bundleCards.innerHTML = html;
-    }
-
-    function renderInsights() {
-        const strategyInsights = document.getElementById('strategyInsights');
-        const operationalInsights = document.getElementById('operationalInsights');
-        const strategyNoData = document.getElementById('strategyNoData');
-        const operationalNoData = document.getElementById('operationalNoData');
-
-        if (!analysisData?.bundling_recommendations || 
-            analysisData.bundling_recommendations.length === 0) {
-            strategyInsights.classList.add('hidden');
-            operationalInsights.classList.add('hidden');
-            strategyNoData.classList.remove('hidden');
-            operationalNoData.classList.remove('hidden');
-            return;
-        }
-
-        const bundles = analysisData.bundling_recommendations;
-        const peakHours = analysisData.peak_hours || {};
-        
-        // Generate strategy insights
-        const topBundle = bundles.sort((a, b) => b.confidence - a.confidence)[0];
-        const highConfidenceBundles = bundles.filter(b => b.confidence >= 0.3);
-        const peakHourTime = Object.keys(peakHours)[0] || '00:00-01:00';
-        
-        let strategyHtml = '';
-        if (topBundle) {
-            strategyHtml += `
-                <div class="flex items-start gap-3">
-                    <div class="bg-green-100 p-2 rounded-lg flex-shrink-0">
-                        <i data-lucide="target" class="w-4 h-4 text-green-600"></i>
-                    </div>
-                    <div>
-                        <div class="font-medium text-green-800 mb-1">Fokus pada Bundle Terbaik</div>
-                        <div class="text-sm text-green-700">
-                            "${topBundle.product_1} → ${topBundle.product_2}" memiliki confidence tertinggi (${(topBundle.confidence * 100).toFixed(1)}%)
-                        </div>
-                    </div>
-                </div>
-            `;
-        }
-        
-        if (highConfidenceBundles.length > 0) {
-            strategyHtml += `
-                <div class="flex items-start gap-3">
-                    <div class="bg-blue-100 p-2 rounded-lg flex-shrink-0">
-                        <i data-lucide="tag" class="w-4 h-4 text-blue-600"></i>
-                    </div>
-                    <div>
-                        <div class="font-medium text-blue-800 mb-1">Buat Promo Bundle</div>
-                        <div class="text-sm text-blue-700">
-                            ${highConfidenceBundles.length} bundle memiliki confidence tinggi (≥30%) - ideal untuk promo paket
-                        </div>
-                    </div>
-                </div>
-            `;
-        }
-        
-        strategyHtml += `
-            <div class="flex items-start gap-3">
-                <div class="bg-purple-100 p-2 rounded-lg flex-shrink-0">
-                    <i data-lucide="clock" class="w-4 h-4 text-purple-600"></i>
-                </div>
-                <div>
-                    <div class="font-medium text-purple-800 mb-1">Waktu Promosi Optimal</div>
-                    <div class="text-sm text-purple-700">
-                        Jalankan promosi bundle pada ${peakHourTime} (jam sibuk)
-                    </div>
-                </div>
-            </div>
-        `;
-        
-        strategyInsights.innerHTML = strategyHtml;
-        strategyInsights.classList.remove('hidden');
-        strategyNoData.classList.add('hidden');
-        
-        // Generate operational insights
-        const avgLift = bundles.reduce((sum, b) => sum + b.lift, 0) / bundles.length;
-        const bundlesWithPeakHours = bundles.filter(b => b.best_time === 'peak hours').length;
-        
-        let operationalHtml = '';
-        
-        operationalHtml += `
-            <div class="flex items-start gap-3">
-                <div class="bg-orange-100 p-2 rounded-lg flex-shrink-0">
-                    <i data-lucide="package" class="w-4 h-4 text-orange-600"></i>
-                </div>
-                <div>
-                    <div class="font-medium text-orange-800 mb-1">Persiapan Stok</div>
-                    <div class="text-sm text-orange-700">
-                        Siapkan stok ekstra untuk produk dalam ${bundlesWithPeakHours} bundle yang populer di jam sibuk
-                    </div>
-                </div>
-            </div>
-        `;
-        
-        if (avgLift >= 4) {
-            operationalHtml += `
-                <div class="flex items-start gap-3">
-                    <div class="bg-green-100 p-2 rounded-lg flex-shrink-0">
-                        <i data-lucide="trending-up" class="w-4 h-4 text-green-600"></i>
-                    </div>
-                    <div>
-                        <div class="font-medium text-green-800 mb-1">Potensi Penjualan Tinggi</div>
-                        <div class="text-sm text-green-700">
-                            Rata-rata lift ${avgLift.toFixed(2)} menunjukkan bundle ini dapat meningkatkan penjualan signifikan
-                        </div>
-                    </div>
-                </div>
-            `;
-        }
-        
-        operationalHtml += `
-            <div class="flex items-start gap-3">
-                <div class="bg-red-100 p-2 rounded-lg flex-shrink-0">
-                    <i data-lucide="alert-circle" class="w-4 h-4 text-red-600"></i>
-                </div>
-                <div>
-                    <div class="font-medium text-red-800 mb-1">Monitor Performa</div>
-                    <div class="text-sm text-red-700">
-                        Pantau konversi dari ${bundles.length} bundle rekomendasi dan sesuaikan strategi
-                    </div>
-                </div>
-            </div>
-        `;
-        
-        operationalInsights.innerHTML = operationalHtml;
-        operationalInsights.classList.remove('hidden');
-        operationalNoData.classList.add('hidden');
-        
-        // Reinitialize icons
-        if (window.lucide) {
-            lucide.createIcons();
-        }
-    }
-
-    function initializePeakHoursChart() {
-        // Destroy existing chart if exists
-        if (peakHoursChart) {
-            peakHoursChart.destroy();
-        }
-
-        // Check if we have peak hours data
-        const hasPeakHoursData = analysisData?.peak_hours && 
-                                Object.keys(analysisData.peak_hours).length > 0;
-
-        // Peak Hours Chart
-        const peakHoursCanvas = document.getElementById('peakHoursChart');
-        const peakHoursNoData = document.getElementById('peakHoursNoData');
-        
-        if (hasPeakHoursData) {
-            peakHoursCanvas.closest('div').classList.remove('hidden');
-            peakHoursNoData.classList.add('hidden');
-            
-            const peakHoursCtx = peakHoursCanvas.getContext('2d');
-            const peakHoursData = preparePeakHoursChartData();
-            
-            peakHoursChart = new Chart(peakHoursCtx, {
-                type: 'bar',
-                data: {
-                    labels: peakHoursData.labels,
-                    datasets: [{
-                        label: 'Jumlah Transaksi',
-                        data: peakHoursData.data,
-                        backgroundColor: peakHoursData.colors,
-                        borderColor: peakHoursData.borderColors,
-                        borderWidth: 1,
-                        borderRadius: 4,
-                        borderSkipped: false,
-                    }]
-                },
-                options: {
-                    responsive: true,
-                    maintainAspectRatio: false,
-                    plugins: {
-                        legend: {
-                            display: false
-                        },
-                        tooltip: {
-                            callbacks: {
-                                label: function(context) {
-                                    return `Transaksi: ${context.raw}`;
-                                }
-                            }
-                        }
-                    },
-                    scales: {
-                        y: {
-                            beginAtZero: true,
-                            grid: {
-                                drawBorder: false
-                            },
-                            ticks: {
-                                stepSize: 10,
-                                precision: 0
-                            },
-                            title: {
-                                display: true,
-                                text: 'Jumlah Transaksi',
-                                font: {
-                                    weight: 'bold'
-                                }
-                            }
-                        },
-                        x: {
-                            grid: {
-                                display: false
-                            },
-                            title: {
-                                display: true,
-                                text: 'Rentang Waktu',
-                                font: {
-                                    weight: 'bold'
-                                }
-                            }
-                        }
-                    }
-                }
-            });
-        } else {
-            peakHoursCanvas.closest('div').classList.add('hidden');
-            peakHoursNoData.classList.remove('hidden');
-        }
-    }
-
-    function preparePeakHoursChartData() {
-        if (!analysisData?.peak_hours) {
-            return { labels: [], data: [], colors: [], borderColors: [] };
-        }
-
-        const peakHours = analysisData.peak_hours;
-        
-        // Convert object to arrays
-        const labels = Object.keys(peakHours);
-        const data = Object.values(peakHours);
-        
-        // Sort by hour
-        const sortedIndices = labels.map((label, index) => ({ label, index }))
-            .sort((a, b) => {
-                const timeA = a.label.split('-')[0];
-                const timeB = b.label.split('-')[0];
-                return timeA.localeCompare(timeB);
-            });
-        
-        const sortedLabels = sortedIndices.map(item => labels[item.index]);
-        const sortedData = sortedIndices.map(item => data[item.index]);
-        
-        // Generate gradient colors based on intensity
-        const maxValue = Math.max(...sortedData);
-        const colors = sortedData.map(value => {
-            const intensity = value / maxValue;
-            if (intensity > 0.8) return 'rgba(220, 38, 38, 0.8)'; // Red
-            if (intensity > 0.6) return 'rgba(234, 88, 12, 0.8)'; // Orange
-            if (intensity > 0.4) return 'rgba(59, 130, 246, 0.8)'; // Blue
-            if (intensity > 0.2) return 'rgba(16, 185, 129, 0.8)'; // Green
-            return 'rgba(156, 163, 175, 0.8)'; // Gray
-        });
-        
-        const borderColors = colors.map(color => color.replace('0.8', '1'));
-
-        return { labels: sortedLabels, data: sortedData, colors, borderColors };
-    }
-
-    function setupEventListeners() {
-        // Filter tingkat kepercayaan
-        const confidenceFilter = document.getElementById('confidenceFilter');
-        if (confidenceFilter) {
-            confidenceFilter.addEventListener('change', function() {
-                filterBundleTable();
-            });
-        }
-        
-        // Filter lift
-        const liftFilter = document.getElementById('liftFilter');
-        if (liftFilter) {
-            liftFilter.addEventListener('change', function() {
-                filterBundleTable();
-            });
-        }
-    }
-
-    function filterBundleTable() {
-        const confidenceFilter = document.getElementById('confidenceFilter').value;
-        const liftFilter = document.getElementById('liftFilter').value;
-        const tableRows = document.querySelectorAll('#bundleTableBody tr[data-confidence]');
-        
-        if (tableRows.length === 0) return;
-        
-        let visibleCount = 0;
-        
-        tableRows.forEach(row => {
-            const confidenceLevel = row.getAttribute('data-confidence');
-            const liftLevel = row.getAttribute('data-lift');
-            const confidenceValue = parseFloat(row.getAttribute('data-confidence-value'));
-            const liftValue = parseFloat(row.getAttribute('data-lift-value'));
-            
-            let shouldShow = true;
-            
-            // Apply confidence filter
-            if (confidenceFilter !== 'all') {
-                switch(confidenceFilter) {
-                    case 'high':
-                        shouldShow = shouldShow && confidenceValue >= 0.3;
-                        break;
-                    case 'medium':
-                        shouldShow = shouldShow && confidenceValue >= 0.2 && confidenceValue < 0.3;
-                        break;
-                    case 'low':
-                        shouldShow = shouldShow && confidenceValue < 0.2;
-                        break;
-                }
-            }
-            
-            // Apply lift filter
-            if (liftFilter !== 'all') {
-                switch(liftFilter) {
-                    case 'high':
-                        shouldShow = shouldShow && liftValue >= 4;
-                        break;
-                    case 'medium':
-                        shouldShow = shouldShow && liftValue >= 3 && liftValue < 4;
-                        break;
-                    case 'low':
-                        shouldShow = shouldShow && liftValue < 3;
-                        break;
-                }
-            }
-            
-            row.style.display = shouldShow ? '' : 'none';
-            if (shouldShow) visibleCount++;
-        });
-        
-        if (visibleCount === 0) {
-            showAlert('info', `Tidak ada bundle yang sesuai dengan filter yang dipilih`);
-        }
-    }
-
-    function createBundlePromo(bundleIndex) {
-        if (!analysisData?.bundling_recommendations?.[bundleIndex]) {
-            showAlert('error', 'Bundle tidak ditemukan');
-            return;
-        }
-        
-        const bundle = analysisData.bundling_recommendations[bundleIndex];
-        const product1 = bundle.product_1;
-        const product2 = bundle.product_2;
-        const confidence = (bundle.confidence * 100).toFixed(1);
-        
-        showAlert('success', `🚀 Membuat promo untuk bundle: ${product1} → ${product2} (Confidence: ${confidence}%)`);
-        
-        // You can implement modal or form to create promotion here
-        const promoName = `Promo Bundle: ${product1.split(',')[0].trim()} + ${product2.split(',')[0].trim()}`;
-        
-        // Simulate API call to create promotion
-        setTimeout(() => {
-            showAlert('info', `Promo "${promoName}" berhasil dibuat!`);
-        }, 1500);
-    }
-
+    // Refresh analysis
     function refreshAnalysis() {
         const startDate = document.getElementById('startDate').value;
         const endDate = document.getElementById('endDate').value;
@@ -1383,6 +1148,7 @@
         fetchDataWithDates();
     }
 
+    // Export analysis
     function exportAnalysis() {
         if (!analysisData) {
             showAlert('error', '❌ Tidak ada data untuk diekspor');
@@ -1398,41 +1164,53 @@
         const startDate = document.getElementById('startDate').value;
         const endDate = document.getElementById('endDate').value;
         csv += 'Periode Analisis,' + formatDateDisplay(startDate) + ' - ' + formatDateDisplay(endDate) + '\n';
-        csv += 'Total Bundle,' + (analysisData.bundling_recommendations?.length || 0) + '\n';
+        csv += 'Total Bundle,' + (analysisData.bundling_opportunities?.length || 0) + '\n';
         csv += 'Outlet,' + getCurrentOutletName() + '\n\n';
         
         // Bundle recommendations
         csv += 'REKOMENDASI BUNDLE\n';
-        csv += 'No,Produk 1,Produk 2,Frekuensi,Support,Confidence,Lift,Waktu Terbaik\n';
+        csv += 'No,Produk 1,Produk 2,Produk Lengkap,Frekuensi,Confidence (%),Lift,Harga Bundle,Rekomendasi\n';
         
-        if (analysisData.bundling_recommendations) {
-            analysisData.bundling_recommendations.forEach((bundle, index) => {
-                csv += `${index + 1},"${bundle.product_1}","${bundle.product_2}",${bundle.frequency},${bundle.support.toFixed(4)},${bundle.confidence.toFixed(4)},${bundle.lift.toFixed(2)},"${bundle.best_time}"\n`;
+        if (analysisData.bundling_opportunities) {
+            analysisData.bundling_opportunities.forEach((bundle, index) => {
+                csv += `${index + 1},"${bundle.product_1 || ''}","${bundle.product_2 || ''}","${bundle.products?.join(', ') || ''}",${bundle.frequency || 0},${bundle.confidence || 0},${bundle.lift || 0},${bundle.bundle_price || 0},"${bundle.recommendation || ''}"\n`;
             });
         }
         
-        csv += '\nJAM SIBUK (PEAK HOURS)\n';
-        csv += 'Waktu,Transaksi\n';
-        
-        if (analysisData.peak_hours) {
-            Object.entries(analysisData.peak_hours).forEach(([time, count]) => {
-                csv += `"${time}",${count}\n`;
-            });
-        }
-        
-        csv += '\nSTATISTIK ANALISIS\n';
+        csv += '\nSTATISTIK\n';
         csv += 'Metrik,Nilai\n';
         
-        if (analysisData.bundling_recommendations) {
-            const totalBundles = analysisData.bundling_recommendations.length;
-            const avgConfidence = analysisData.bundling_recommendations.reduce((sum, b) => sum + b.confidence, 0) / totalBundles;
-            const avgLift = analysisData.bundling_recommendations.reduce((sum, b) => sum + b.lift, 0) / totalBundles;
-            const maxFrequency = Math.max(...analysisData.bundling_recommendations.map(b => b.frequency));
-            
-            csv += `Total Bundle,${totalBundles}\n`;
-            csv += `Rata-rata Confidence,${avgConfidence.toFixed(4)}\n`;
-            csv += `Rata-rata Lift,${avgLift.toFixed(2)}\n`;
-            csv += `Frekuensi Tertinggi,${maxFrequency}\n`;
+        if (analysisData.statistics) {
+            Object.entries(analysisData.statistics).forEach(([key, value]) => {
+                csv += `${key},${value}\n`;
+            });
+        }
+        
+        csv += '\nKOMBINASI TERATAS\n';
+        csv += 'No,Produk,Frekuensi,Support (%)\n';
+        
+        if (analysisData.top_combinations) {
+            analysisData.top_combinations.forEach((combo, index) => {
+                csv += `${index + 1},"${combo.products?.join(', ') || ''}",${combo.frequency || 0},${combo.support || 0}\n`;
+            });
+        }
+        
+        csv += '\nJAM SIBUK\n';
+        csv += 'Rentang Waktu,Jumlah Transaksi\n';
+        
+        if (analysisData.peak_hours) {
+            analysisData.peak_hours.forEach((hour) => {
+                csv += `"${hour.time_range || ''}",${hour.transaction_count || 0}\n`;
+            });
+        }
+        
+        csv += '\nINSIGHTS\n';
+        csv += 'No,Insight\n';
+        
+        if (analysisData.insights) {
+            analysisData.insights.forEach((insight, index) => {
+                csv += `${index + 1},"${insight}"\n`;
+            });
         }
         
         // Create and download CSV
@@ -1443,7 +1221,7 @@
         const outletName = getCurrentOutletName().replace(/\s+/g, '-');
         
         link.setAttribute('href', url);
-        link.setAttribute('download', `analisis-pola-pembelian-bundle-${outletName}-${startDate}-${endDate}.csv`);
+        link.setAttribute('download', `analisis-pola-pembelian-${outletName}-${startDate}-${endDate}.csv`);
         link.style.visibility = 'hidden';
         
         document.body.appendChild(link);
@@ -1453,6 +1231,7 @@
         showAlert('success', '✅ Data analisis berhasil diekspor!');
     }
 
+    // Show empty states
     function showEmptyStates() {
         const startDate = document.getElementById('startDate').value;
         const endDate = document.getElementById('endDate').value;
@@ -1472,11 +1251,11 @@
         
         tableBody.innerHTML = `
             <tr>
-                <td colspan="8" class="py-8 text-center text-gray-500">
+                <td colspan="7" class="py-8 text-center text-gray-500">
                     <div class="flex flex-col items-center gap-2">
                         <i data-lucide="alert-circle" class="w-8 h-8 text-gray-400"></i>
                         <span class="font-medium">Tidak ada data yang tersedia</span>
-                        <p class="text-sm text-gray-400">Refresh halaman atau coba lagi nanti</p>
+                        <p class="text-sm text-gray-400">Tidak ada data untuk periode yang dipilih</p>
                     </div>
                 </td>
             </tr>
@@ -1485,18 +1264,22 @@
         document.getElementById('statisticsContent').classList.add('hidden');
         document.getElementById('statisticsNoData').classList.remove('hidden');
         
-        document.getElementById('topBundleCards').classList.add('hidden');
-        document.getElementById('topBundleNoData').classList.remove('hidden');
+        document.getElementById('topCombinationsContent').classList.add('hidden');
+        document.getElementById('topCombinationsNoData').classList.remove('hidden');
         
-        document.getElementById('strategyInsights').classList.add('hidden');
-        document.getElementById('strategyNoData').classList.remove('hidden');
-        document.getElementById('operationalInsights').classList.add('hidden');
-        document.getElementById('operationalNoData').classList.remove('hidden');
+        document.getElementById('peakHoursTableBody').innerHTML = `
+            <tr>
+                <td colspan="2" class="py-8 text-center text-gray-500">
+                    <div class="flex flex-col items-center gap-2">
+                        <i data-lucide="alert-circle" class="w-8 h-8 text-gray-400"></i>
+                        <span class="font-medium">Tidak ada data jam sibuk</span>
+                    </div>
+                </td>
+            </tr>
+        `;
         
-        // Hide chart and show no data message
-        const peakHoursDiv = document.getElementById('peakHoursChart').closest('div');
-        peakHoursDiv.classList.add('hidden');
-        document.getElementById('peakHoursNoData').classList.remove('hidden');
+        document.getElementById('insightsContent').classList.add('hidden');
+        document.getElementById('insightsNoData').classList.remove('hidden');
         
         // Reinitialize icons
         if (window.lucide) {
@@ -1504,6 +1287,7 @@
         }
     }
 
+    // Show loading overlay
     function showLoading(show) {
         const overlay = document.getElementById('loadingOverlay');
         if (show) {
@@ -1513,21 +1297,7 @@
         }
     }
 
-    // Helper functions
-    function formatDateDisplay(dateString) {
-        if (!dateString) return '-';
-        try {
-            const date = new Date(dateString);
-            return date.toLocaleDateString('id-ID', {
-                day: '2-digit',
-                month: 'short',
-                year: 'numeric'
-            });
-        } catch (e) {
-            return dateString;
-        }
-    }
-
+    // Show alert
     function showAlert(type, message) {
         const alertContainer = document.getElementById('alertContainer');
         
