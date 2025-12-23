@@ -33,7 +33,7 @@
         <i data-lucide="package-plus" class="w-5 h-5 text-gray-600 mt-1"></i>
         <div>
             <h2 class="text-lg font-bold text-gray-800" id="outletName">Menampilkan stok untuk : loading...</h2>
-            <p class="text-sm font-medium text-gray-600">Lakukan penyesuaian stok produk di outlet Kifa Bakery.</p>
+            <p class="text-sm font-medium text-gray-600">Lakukan penyesuaian stok produk di outlet M-COffee.</p>
         </div>
     </div>
     <!-- Outlet Display + Date Selection -->

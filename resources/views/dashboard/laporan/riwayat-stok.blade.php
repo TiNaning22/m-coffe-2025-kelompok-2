@@ -40,7 +40,7 @@
 <!-- Main Content -->
 <div class="bg-white rounded-lg shadow p-6 mb-6">
      <h1 class="text-3xl font-bold text-gray-800">Laporan Stok</h1>
-        <p class="text-sm text-gray-600">Perubahan stok produk di <span id="outletName2">Kifa Bakery Pusat</span></p>
+        <p class="text-sm text-gray-600">Perubahan stok produk di <span id="outletName2">M-Coffe Pusat</span></p>
         
     <!-- Filter + Search -->
     <div class="flex flex-col md:flex-row md:items-end gap-4 mt-4 w-full">
@@ -800,7 +800,7 @@
                 </head>
                 <body>
                     <div class="report-header">
-                        <img src="/images/logo.png" alt="Logo Kifa Bakery" class="logo">
+                        <img src="/images/m-coffe.png" alt="Logo M-Coffe" class="logo">
                         <div>
                             <h1>LAPORAN RIWAYAT STOK</h1>
                             <div class="header-info">
@@ -863,7 +863,7 @@
             printWindow.document.write(`
                     <div class="footer">
                         Laporan ini dicetak secara otomatis oleh sistem.<br>
-                        © ${new Date().getFullYear()} Kifa Bakery
+                        © ${new Date().getFullYear()} M-Coffe.
                     </div>
                 </body>
                 </html>

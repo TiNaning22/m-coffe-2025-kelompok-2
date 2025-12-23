@@ -480,7 +480,7 @@
             </head>
             <body>
                 <div class="report-header">
-                    <img src="/images/logo.png" alt="Logo Kifa Bakery" class="logo">
+                    <img src="/images/m-coffe.png" alt="Logo M-Coffe" class="logo">
                     <div>
                         <h1>LAPORAN PENJUALAN PER KATEGORI</h1>
                         <div class="header-info">

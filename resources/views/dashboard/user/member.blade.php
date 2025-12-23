@@ -66,7 +66,7 @@
         <i data-lucide="users" class="w-5 h-5 text-gray-600 mt-1"></i>
         <div>
             <h2 class="text-lg font-semibold text-gray-800">Manajemen Member</h2>
-            <p class="text-sm text-gray-600">Kelola semua member Kifa Bakery di sini.</p>
+            <p class="text-sm text-gray-600">Kelola semua member M-COffee di sini.</p>
         </div>
     </div>
 </div>
