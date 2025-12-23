@@ -397,7 +397,7 @@
                 <!DOCTYPE html>
                 <html>
                 <head>
-                    <title>Laporan Penjualan - Kifa Bakery</title>
+                    <title>Laporan Penjualan - M-Coffe</title>
                     <style>
                         body { font-family: Arial, sans-serif; margin: 0; padding: 20px; }
                         h1 { font-size: 18px; margin: 0 0 10px 0; }
@@ -417,7 +417,7 @@
                 </head>
                 <body>
                     <div class="report-header">
-                        <img src="/images/logo.png" alt="Logo Kifa Bakery" class="logo">
+                        <img src="/images/m-coffe.png" alt="Logo M-Coffe" class="logo">
                         <div>
                             <h1>LAPORAN PENJUALAN</h1>
                             <div class="header-info">
@@ -468,7 +468,7 @@
 
                     <div class="footer">
                         Laporan ini dibuat secara otomatis oleh sistem.<br>
-                        © ${new Date().getFullYear()} Kifa Bakery
+                        © ${new Date().getFullYear()} M-Coffe
                     </div>
                 </body>
                 </html>

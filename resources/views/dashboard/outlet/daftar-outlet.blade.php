@@ -66,7 +66,7 @@
         <i data-lucide="store" class="w-5 h-5 text-gray-600 mt-1"></i>
         <div>
             <h2 class="text-lg font-semibold text-gray-800">Manajemen Outlet</h2>
-            <p class="text-sm text-gray-600">Kelola semua outlet Kifa Bakery di sini.</p>
+            <p class="text-sm text-gray-600">Kelola semua outlet M-Coffee di sini.</p>
         </div>
     </div>
 </div>

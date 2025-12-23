@@ -322,12 +322,12 @@
             console.error('Error fetching receipt template:', error);
             // Return default template when fetch fails
             return {
-                company_name: 'Kifa Bakery',
-                company_slogan: 'Roti dan Kue Terbaik',
-                logo_url: '/images/logo.png',
+                company_name: 'M-Coffe',
+                company_slogan: 'Teman Produktifku',
+                logo_url: '/images/m-coffe.png',
                 footer_message: 'Terima kasih telah berbelanja',
                 outlet: {
-                    name: 'Kifa Bakery',
+                    name: 'M-Coffe',
                     address: 'Jl. Contoh No. 123',
                     phone: '0812-3456-7890'
                 }
@@ -541,14 +541,14 @@
 
         // Get outlet data from template or use defaults
         const outletData = templateData.outlet || {
-            name: templateData.company_name || 'Kifa Bakery UHUY',
+            name: templateData.company_name || 'M-Coffe',
             address: '',
             phone: '',
             tax: 0
         };
 
         // Use logo from template or default
-        const logoPath = templateData.logo_url || 'public/images/logo.png';
+        const logoPath = templateData.logo_url || 'public/images/m-coffe.png';
         
         // Data order yang aman
         const safeOrder = {

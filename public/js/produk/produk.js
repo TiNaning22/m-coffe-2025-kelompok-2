@@ -6,7 +6,7 @@ const ProductManager = (() => {
     // Private variables
     let produkHapusId = null;
     let currentOutletId = localStorage.getItem('selectedOutletId') || 1;
-    let currentOutletName = localStorage.getItem('currentOutletName') || 'Kifa Bakery Pusat';
+    let currentOutletName = localStorage.getItem('currentOutletName') || 'M-Coffe Pusat';
     let bahanBakuList = []; // Untuk menyimpan daftar bahan baku
     let selectedBahanBaku = []; // Untuk menyimpan bahan baku yang dipilih
     let editSelectedBahanBaku = []; // Untuk edit modal
@@ -1694,7 +1694,7 @@ const ProductManager = (() => {
                 </head>
                 <body>
                     <div class="header">
-                        <img src="/images/logo.png" class="logo" alt="Logo">
+                        <img src="/images/m-coffe.png" class="logo" alt="Logo">
                         <div class="title">
                             <h1>LAPORAN PRODUK</h1>
                             <h2>Outlet: ${outletName}</h2>
@@ -1763,7 +1763,7 @@ const ProductManager = (() => {
                     
                     <div class="footer">
                         Laporan ini dibuat otomatis oleh Sistem Manajemen Penjualan<br>
-                        © ${new Date().getFullYear()} Kifa Bakery
+                        © ${new Date().getFullYear()} M-Coffe
                     </div>
     
                     <div class="no-print" style="text-align: center; margin-top: 20px;">

@@ -451,7 +451,7 @@
         };
 
         // Use logo from template or default
-        const logoPath = templateData.logo_url || '/images/logo.png';
+        const logoPath = templateData.logo_url || '/images/m-coffe.png';
 
         // Data transaksi yang aman
         const safeTransaction = {
@@ -475,7 +475,7 @@
         const total = safeNumber(transaction.total);
         const total_paid = safeNumber(transaction.total_paid);
         const change = safeNumber(transaction.change);
-        const logoUrl = templateData.logo_url || '/images/logo.png';
+        const logoUrl = templateData.logo_url || '/images/m-coffe.png';
 
 
         console.log("DEBUG nilai-nilai transaksi:", {
