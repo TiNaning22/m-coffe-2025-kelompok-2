@@ -102,7 +102,7 @@ Route::get('/laporan-riwayat-stok', function () {
 
 Route::get('/laporan-bahan-baku', function () {
     return view('dashboard.laporan.bahan-baku');
-})->name('bahan-baku');
+})->name('laporan-bahan-baku');
 
 Route::get('/menu-favorit', function () {
     return view('dashboard.insight.menu-favorit');
