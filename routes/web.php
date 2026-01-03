@@ -98,7 +98,7 @@ Route::get('/stok', function () {
 
 Route::get('/laporan-riwayat-stok', function () {
     return view('dashboard.laporan.riwayat-stok');
-})->name('riwayat-stok');
+})->name('laporan-riwayat-stok');
 
 Route::get('/laporan-bahan-baku', function () {
     return view('dashboard.laporan.bahan-baku');
