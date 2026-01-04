@@ -477,10 +477,20 @@
             if (response.data.success) {
                 analysisData = response.data.data;
                 updateAnalysisUI();
-                showAlert('success', '✅ Data analisis berhasil dimuat!');
-            } else {
-                throw new Error(response.data.message || 'Gagal memuat data');
+
+                const totalTransactions = analysisData.statistics?.total_transactions ?? 0;
+
+                // 🔔 ALERT KHUSUS JIKA DATA TERLALU SEDIKIT
+                if (totalTransactions < 50) {
+                    showAlert(
+                        'warning',
+                        `Data transaksi terlalu sedikit (${totalTransactions}). Minimal 50 transaksi diperlukan untuk analisis Market Basket.`
+                    );
+                } else {
+                    showAlert('success', 'Data analisis berhasil dimuat!');
+                }
             }
+
         } catch (error) {
             console.error('Error fetching analysis data:', error);
             
@@ -521,7 +531,7 @@
                 errorMessage = error.message;
             }
             
-            showAlert('error', `❌ ${errorMessage}`);
+            showAlert('error', ` ${errorMessage}`);
             showEmptyStates();
         } finally {
             isLoading = false;
