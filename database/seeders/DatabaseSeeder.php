@@ -32,6 +32,7 @@ class DatabaseSeeder extends Seeder
             RawMaterialSeeder::class,
             RawMaterialPurchaseSeeder::class,
             RawMaterialStockSeeder::class,
+            ProductRecipeSeeder::class,
         ]);
 
     }

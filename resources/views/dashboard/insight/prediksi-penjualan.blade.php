@@ -181,7 +181,7 @@
                     <th class="py-3 px-4 font-bold border-b text-center">Interval Keyakinan (Bawah)</th>
                     <th class="py-3 px-4 font-bold border-b text-center">Interval Keyakinan (Atas)</th>
                     <th class="py-3 px-4 font-bold border-b text-center">Rentang</th>
-                    <th class="py-3 px-4 font-bold border-b text-center">Aksi</th>
+                    {{-- <th class="py-3 px-4 font-bold border-b text-center">Aksi</th> --}}
                 </tr>
             </thead>
             <tbody id="forecastTableBody" class="text-gray-700 divide-y divide-gray-200">
@@ -786,13 +786,7 @@
                             ${range.toFixed(2)} ${forecastData.product_info?.unit || 'unit'} (${confidenceText})
                         </span>
                     </td>
-                    <td class="py-4 px-4 text-center">
-                        <button onclick="setStockReminder('${forecast.date}', ${predictedQty.toFixed(2)})" 
-                                class="px-3 py-1 text-xs bg-[#3b6b0d] text-white rounded-lg hover:bg-[#2d550a] flex items-center gap-1">
-                            <i data-lucide="bell" class="w-3 h-3"></i>
-                            Set Reminder
-                        </button>
-                    </td>
+                    
                 </tr>
             `;
         }).join('');

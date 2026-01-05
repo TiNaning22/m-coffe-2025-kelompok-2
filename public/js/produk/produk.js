@@ -598,7 +598,7 @@ const ProductManager = (() => {
             row.innerHTML = `
                 <td class="py-3 px-4">${index + 1}</td>
                 <td class="py-3 px-4 flex items-center space-x-3">
-                    <img src="${product.image_url || "/images/default-product.png"}" 
+                    <img src="${product.image_url || "/images/cup.png"}" 
                         alt="${product.name}" 
                         class="w-10 h-10 bg-gray-100 rounded object-cover" />
                     <div>

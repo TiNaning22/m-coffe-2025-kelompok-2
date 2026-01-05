@@ -780,9 +780,6 @@
                 <tr class="hover:bg-gray-50 transition-colors duration-150">
                     <td class="px-6 py-4 whitespace-nowrap">
                         <div class="flex items-center">
-                            <div class="w-10 h-10 bg-green-100 rounded-lg flex items-center justify-center mr-3">
-                                <i data-lucide="package" class="w-5 h-5 text-green-600"></i>
-                            </div>
                             <div>
                                 <div class="text-sm font-medium text-gray-900">${item.name}</div>
                                 <div class="text-sm text-gray-500">${item.description || 'Tidak ada deskripsi'}</div>

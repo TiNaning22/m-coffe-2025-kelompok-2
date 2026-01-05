@@ -95,7 +95,7 @@ class MLService
     /**
      * ✅ IMPROVED: Dashboard dengan cache yang lebih lama
      */
-    public function getDashboardSummary(?string $startDate = null, ?string $endDate = null): array
+    public function getDashboardSummary(?string $startDate = null, ?string $endDate = null, $forceRefresh = false): array
     {
         try {
             $params = [];
@@ -104,9 +104,13 @@ class MLService
             
             // Cache key yang konsisten untuk periode yang sama
             $cacheKey = 'mba_dashboard_' . md5(json_encode($params));
+
+            if ($forceRefresh) {
+                Cache::forget($cacheKey);
+            }
             
             // Dashboard bisa cache lebih lama (30 menit) karena tidak perlu real-time
-            return Cache::remember($cacheKey, 1800, function () use ($params) {
+            return Cache::remember($cacheKey, 300, function () use ($params) {
                 $response = Http::timeout(45)
                     ->get("{$this->baseUrl}/api/v1/mba/dashboard", $params);
                 

@@ -15,7 +15,7 @@ return new class extends Migration
             $table->id();
             $table->string('name');
             $table->string('code')->unique();
-            $table->enum('unit', ['gram', 'milliliter', 'kilogram', 'liter', 'piece', 'sachet', 'pack', 'botol', 'kaleng']);
+            $table->enum('unit', ['gram', 'milliliter', 'kilogram', 'liter', 'pcs', 'sachet', 'pack', 'botol', 'kaleng', 'box']);
             $table->decimal('cost_per_unit', 15, 2)->nullable();
             $table->decimal('min_stock', 10, 2);
             $table->text('description')->nullable();

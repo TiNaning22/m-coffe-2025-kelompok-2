@@ -19,7 +19,7 @@ class Product extends Model
     protected $fillable = [
         'name',
         'sku',
-        'barcode', // Tambahkan barcode ke fillable
+        'barcode',
         'description',
         'category_id',
         'price',

@@ -31,7 +31,7 @@ class OrderSeeder extends Seeder
         
         // Rentang waktu: 2025-04-01 sampai 2025-12-10
         $startDate = Carbon::create(2025, 4, 1);
-        $endDate = Carbon::create(2025, 12, 10);
+        $endDate = Carbon::create(2026, 01, 04);
         $totalDays = $startDate->diffInDays($endDate);
         
         // Membuat 500 order sebagai contoh
