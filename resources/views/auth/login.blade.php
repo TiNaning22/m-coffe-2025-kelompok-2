@@ -633,6 +633,7 @@
                 // Send to backend for face recognition
                 const response = await fetch('/authenticate', {
                     method: 'POST',
+                    credentials: 'same-origin',
                     headers: {
                         'Content-Type': 'application/json',
                         'Accept': 'application/json',
@@ -819,6 +820,7 @@
             try {
                 const response = await fetch('/login', {
                     method: 'POST',
+                    credentials: 'same-origin',
                     headers: {
                         'Content-Type': 'application/json',
                         'Accept': 'application/json',
