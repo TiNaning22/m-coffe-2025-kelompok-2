@@ -1,0 +1,16 @@
+[build]
+# Railway akan pakai Dockerfile secara otomatis bila file ini ada
+builder      = "dockerfile"
+dockerfilePath = "Dockerfile"
+
+[deploy]
+# Health check ke endpoint /up yang disediakan Laravel 12
+healthcheckPath    = "/up"
+healthcheckTimeout = 300          # tunggu maks 5 menit saat deploy
+
+# Restart otomatis saat crash (queue worker bisa OOM setelah lama berjalan)
+restartPolicyType       = "on_failure"
+restartPolicyMaxRetries = 5
+
+# Minimal satu instance selalu berjalan
+numReplicas = 1

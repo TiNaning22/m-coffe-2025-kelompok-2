@@ -1,0 +1,49 @@
+# ── Version control ───────────────────────────────────────────────────────────
+.git
+.gitignore
+
+# ── Dependencies (di-install ulang di dalam image) ───────────────────────────
+/vendor
+/node_modules
+
+# ── Build output (di-build ulang di dalam image) ─────────────────────────────
+/public/build
+/public/hot
+
+# ── Environment & secrets ─────────────────────────────────────────────────────
+.env
+.env.*
+!.env.example
+
+# ── Storage runtime (jangan masuk image) ─────────────────────────────────────
+/storage/logs/*.log
+/storage/framework/cache
+/storage/framework/sessions
+/storage/framework/views
+
+# ── Testing ───────────────────────────────────────────────────────────────────
+/tests
+phpunit.xml
+.phpunit.result.cache
+.phpunit.cache
+
+# ── IDE & tools ───────────────────────────────────────────────────────────────
+.idea
+.vscode
+.fleet
+.zed
+.nova
+.qodo
+*.swp
+*.swo
+
+# ── OS files ──────────────────────────────────────────────────────────────────
+.DS_Store
+Thumbs.db
+
+# ── Development tools ─────────────────────────────────────────────────────────
+CLAUDE.md
+README.md
+docker-compose*.yml
+Homestead.*
+auth.json
