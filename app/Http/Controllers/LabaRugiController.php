@@ -67,12 +67,12 @@ class LabaRugiController extends Controller
         // Hitung total biaya bahan baku
         $rawMaterialCost = $this->calculateRawMaterialCost($start, $end, $outletId);
         
-        // Hitung laba kotor
-        $grossProfit = max(0, $revenueData['total_revenue'] - $rawMaterialCost);
-        
+        // Hitung laba kotor (bisa negatif jika rugi)
+        $grossProfit = $revenueData['total_revenue'] - $rawMaterialCost;
+
         // Hitung margin laba (%)
-        $profitMargin = $revenueData['total_revenue'] > 0 
-            ? max(0, ($grossProfit / $revenueData['total_revenue']) * 100)
+        $profitMargin = $revenueData['total_revenue'] > 0
+            ? ($grossProfit / $revenueData['total_revenue']) * 100
             : 0;
         
         // Hitung persentase biaya bahan baku terhadap pendapatan (%)
@@ -144,17 +144,24 @@ class LabaRugiController extends Controller
     }
 
     /**
-     * Hitung total biaya bahan baku
+     * Hitung HPP (Harga Pokok Penjualan) dari order items yang completed.
+     * Menggunakan products.cost (dihitung dari resep × cost_per_unit bahan baku)
+     * dikalikan quantity yang terjual, sehingga mencerminkan biaya riil produksi,
+     * bukan jumlah pembelian bahan baku di periode tersebut.
      */
     private function calculateRawMaterialCost($start, $end, $outletId = null)
     {
-        $query = RawMaterialPurchase::whereBetween('purchase_date', [$start, $end]);
+        $query = DB::table('order_items')
+            ->join('orders', 'order_items.order_id', '=', 'orders.id')
+            ->join('products', 'order_items.product_id', '=', 'products.id')
+            ->where('orders.status', 'completed')
+            ->whereBetween('orders.created_at', [$start, $end]);
 
         if ($outletId) {
-            $query->where('outlet_id', $outletId);
+            $query->where('orders.outlet_id', $outletId);
         }
 
-        return $query->sum('total_amount') ?? 0;
+        return (float) ($query->sum(DB::raw('order_items.quantity * COALESCE(products.cost, 0)')) ?? 0);
     }
 
     /**
@@ -186,16 +193,20 @@ class LabaRugiController extends Controller
             $revenueQuery = Order::where('status', 'completed')
                 ->whereBetween('created_at', [$dayStart, $dayEnd]);
 
-            $costQuery = RawMaterialPurchase::whereDate('purchase_date', $currentDate);
+            $cogQuery = DB::table('order_items')
+                ->join('orders', 'order_items.order_id', '=', 'orders.id')
+                ->join('products', 'order_items.product_id', '=', 'products.id')
+                ->where('orders.status', 'completed')
+                ->whereBetween('orders.created_at', [$dayStart, $dayEnd]);
 
             if ($outletId) {
                 $revenueQuery->where('outlet_id', $outletId);
-                $costQuery->where('outlet_id', $outletId);
+                $cogQuery->where('orders.outlet_id', $outletId);
             }
 
-            $dailyRevenue = $revenueQuery->sum('total') ?? 0;
-            $dailyCost = $costQuery->sum('total_amount') ?? 0;
-            $dailyProfit = $dailyRevenue - $dailyCost;
+            $dailyRevenue = (float) ($revenueQuery->sum('total') ?? 0);
+            $dailyCost    = (float) ($cogQuery->sum(DB::raw('order_items.quantity * COALESCE(products.cost, 0)')) ?? 0);
+            $dailyProfit  = $dailyRevenue - $dailyCost;
 
             $dailyData[] = [
                 'date' => $currentDate->format('Y-m-d'),

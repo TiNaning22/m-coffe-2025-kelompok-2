@@ -143,39 +143,42 @@ class OrderController extends Controller
         ]);
 
         try {
+            DB::beginTransaction();
 
+            // Validasi stok bahan baku di dalam transaksi dengan lock agar race condition tidak terjadi
             foreach ($request->items as $item) {
-                $product = Product::find($item['product_id']);
-                $recipes = $product->recipes;
-                
-                foreach ($recipes as $recipe) {
+                $product = Product::findOrFail($item['product_id']);
+
+                foreach ($product->recipes as $recipe) {
                     $required = $recipe->quantity * $item['quantity'];
-                    $available = RawMaterialStock::where('outlet_id', $request->outlet_id)
+                    $stock = RawMaterialStock::where('outlet_id', $request->outlet_id)
                         ->where('raw_material_id', $recipe->raw_material_id)
-                        ->value('current_stock') ?? 0;
-                        
+                        ->lockForUpdate()
+                        ->first();
+                    $available = $stock ? (float) $stock->current_stock : 0;
+
                     if ($available < $required) {
+                        DB::rollBack();
                         return $this->errorResponse(
                             "Stock {$recipe->rawMaterial->name} tidak cukup. Dibutuhkan: {$required}, Tersedia: {$available}"
                         );
                     }
                 }
             }
-            
-            DB::beginTransaction();
 
             // 1. Hitung subtotal awal (tanpa diskon)
             $rawSubtotal = collect($request->items)->sum(function ($item) {
                 return $item['quantity'] * $item['price'];
             });
 
-            // 2. Hitung total diskon item (pastikan ini nilai NOMINAL, bukan persentase)
+            // 2. Hitung total diskon: per-item + diskon level order (misal kupon/member)
             $itemDiscountTotal = collect($request->items)->sum(function ($item) {
                 return floatval($item['discount'] ?? 0);
             });
+            $orderLevelDiscount = floatval($request->discount ?? 0);
 
-            // 3. Batasi diskon agar tidak melebihi subtotal
-            $totalDiscount = min($itemDiscountTotal, $rawSubtotal);
+            // 3. Batasi total diskon agar tidak melebihi subtotal
+            $totalDiscount = min($itemDiscountTotal + $orderLevelDiscount, $rawSubtotal);
 
             // 4. Hitung subtotal setelah diskon
             $orderSubtotal = $rawSubtotal - $totalDiscount;
@@ -371,6 +374,59 @@ class OrderController extends Controller
         }
     }
 
+    private function restoreRawMaterialStock($productId, $quantity, $outletId, $orderId, $orderNumber, $userId)
+    {
+        $recipes = ProductRecipe::where('product_id', $productId)
+            ->with('rawMaterial')
+            ->get();
+
+        if ($recipes->isEmpty()) {
+            return;
+        }
+
+        foreach ($recipes as $recipe) {
+            $restoredQuantity = $recipe->quantity * $quantity;
+            $rawMaterialStock = RawMaterialStock::where('outlet_id', $outletId)
+                ->where('raw_material_id', $recipe->raw_material_id)
+                ->first();
+
+            if (!$rawMaterialStock) {
+                continue;
+            }
+
+            $stockBefore = (float) $rawMaterialStock->current_stock;
+            $valueBefore = (float) $rawMaterialStock->total_value;
+
+            // Gunakan weighted average saat ini, simetris dengan cara deductRawMaterialStock
+            // mengurangi nilai (AVCO reversal). Fallback ke cost_per_unit jika stok = 0.
+            $currentValuePerUnit = $stockBefore > 0
+                ? $valueBefore / $stockBefore
+                : (float) $recipe->rawMaterial->cost_per_unit;
+
+            $restoredValue = $restoredQuantity * $currentValuePerUnit;
+            $newStock = $stockBefore + $restoredQuantity;
+            $newValue = $valueBefore + $restoredValue;
+
+            $rawMaterialStock->update([
+                'current_stock' => $newStock,
+                'total_value'   => $newValue,
+            ]);
+
+            RawMaterialStockHistory::create([
+                'outlet_id'       => $outletId,
+                'raw_material_id' => $recipe->raw_material_id,
+                'stock_before'    => $stockBefore,
+                'stock_after'     => $newStock,
+                'quantity_change' => $restoredQuantity,
+                'type'            => 'adjustment',
+                'notes'           => "Pembatalan order #{$orderNumber} - pengembalian {$recipe->rawMaterial->name}",
+                'user_id'         => $userId,
+                'product_id'      => $productId,
+                'order_id'        => $orderId,
+            ]);
+        }
+    }
+
     /**
      * Display the specified resource.
      */
@@ -405,48 +461,54 @@ class OrderController extends Controller
 
     public function cancelOrder($orderId)
     {
-        // Mulai transaksi
         DB::beginTransaction();
 
         try {
             $order = Order::find($orderId);
 
             if (!$order) {
+                DB::rollBack();
                 return $this->errorResponse('Order tidak ditemukan', 404);
             }
 
-            // Kembalikan stok produk
             foreach ($order->items as $item) {
+                // Kembalikan stok produk jadi
                 $inventory = Inventory::where('outlet_id', $order->outlet_id)
                     ->where('product_id', $item->product_id)
                     ->first();
 
                 if ($inventory) {
                     $quantityBefore = $inventory->quantity;
-                    $inventory->quantity += $item->quantity; // Tambahkan stok kembali
-                    $inventory->save();
+                    $inventory->increment('quantity', $item->quantity);
 
-                    // Catat riwayat perubahan stok
                     InventoryHistory::create([
                         'outlet_id' => $order->outlet_id,
                         'product_id' => $item->product_id,
                         'quantity_before' => $quantityBefore,
                         'quantity_after' => $inventory->quantity,
-                        'quantity_change' => $item->quantity, // Nilai positif karena penambahan
-                        'type' => 'sale',
+                        'quantity_change' => $item->quantity,
+                        'type' => 'cancellation',
                         'notes' => 'Pembatalan Order #' . $order->order_number,
                         'user_id' => $order->user_id,
                     ]);
                 }
+
+                // Kembalikan stok bahan baku
+                $this->restoreRawMaterialStock(
+                    $item->product_id,
+                    $item->quantity,
+                    $order->outlet_id,
+                    $order->id,
+                    $order->order_number,
+                    $order->user_id
+                );
             }
 
-            // Update status order menjadi cancelled
             $order->update(['status' => 'cancelled']);
 
             $cashRegister = CashRegister::where('outlet_id', $order->outlet_id)->first();
             $cashRegister->subtractCash($order->total, $order->user_id, $order->shift_id, 'Pembatalan Order #' . $order->order_number, 'pos');
 
-            // Commit transaksi jika semua operasi berhasil
             DB::commit();
 
             return $this->successResponse($order, 'Order berhasil dibatalkan');

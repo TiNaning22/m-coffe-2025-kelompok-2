@@ -23,6 +23,7 @@ class Product extends Model
         'description',
         'category_id',
         'price',
+        'cost',
         'image',
         'is_active',
         'unit'

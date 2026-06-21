@@ -137,6 +137,10 @@ Route::middleware('auth:sanctum')->group(function () {
         Route::controller(RawMaterialController::class)->group(function(){
             Route::get('/raw-material', 'index');
             Route::post('/raw-material', 'store');
+            Route::get('/raw-material/{id}', 'show');
+            Route::put('/raw-material/{id}', 'update');
+            Route::delete('/raw-material/{id}', 'destroy');
+            // Alias lama untuk backward compatibility dengan frontend yang masih pakai URL ini
             Route::delete('/material-delete/{id}', 'destroy');
         });
 

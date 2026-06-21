@@ -5,11 +5,19 @@
 const ProductManager = (() => {
     // Private variables
     let produkHapusId = null;
-    let currentOutletId = localStorage.getItem('selectedOutletId') || 1;
+    let currentOutletId = parseInt(localStorage.getItem('selectedOutletId')) || 1;
     let currentOutletName = localStorage.getItem('currentOutletName') || 'M-Coffe Pusat';
     let bahanBakuList = []; // Untuk menyimpan daftar bahan baku
     let selectedBahanBaku = []; // Untuk menyimpan bahan baku yang dipilih
     let editSelectedBahanBaku = []; // Untuk edit modal
+
+    // Pagination & search state
+    let allProducts = [];
+    let currentPage = 1;
+    let currentPerPage = 10;
+    let currentSearch = '';
+    let paginationMeta = { current_page: 1, per_page: 10, total: 0, last_page: 1 };
+    let searchDebounceTimer = null;
 
     // DOM Elements
     const elements = {
@@ -69,20 +77,18 @@ const ProductManager = (() => {
 
     // Initialize the module
     const init = () => {
-        setupOutletChangeListener();
-        loadProducts();
         setupModals();
         createAuthInterceptor();
         setupEventListeners();
         loadInitialData();
         initLucideIcons();
 
-        // Preload outlets and initialize display
         preloadOutlets().then(() => {
-            const outletId = getSelectedOutletId();
-            loadProductData(outletId);
+            currentOutletId = getSelectedOutletId();
+            loadProducts(currentOutletId);
         });
 
+        setupOutletChangeListener();
         connectOutletSelectionToProducts();
     };
 
@@ -114,15 +120,17 @@ const ProductManager = (() => {
             document.getElementById('editGambar').click();
         });
 
-        // Search input
+        // Search input — debounced 300ms, triggers server-side search via loadProducts
         document.getElementById(elements.inputs.search)?.addEventListener('input', (e) => {
-            const searchTerm = e.target.value.toLowerCase();
-            
-            if (searchTerm.trim() === '') {
+            // Tampilkan spinner kecil di search box saat debounce berjalan
+            document.getElementById('searchSpinner')?.classList.remove('hidden');
+            clearTimeout(searchDebounceTimer);
+            searchDebounceTimer = setTimeout(() => {
+                currentSearch = e.target.value.trim();
+                currentPage = 1;
                 loadProducts(currentOutletId);
-            } else {
-                filterProducts(searchTerm);
-            }
+                // Spinner disembunyikan oleh hideTableLoading() setelah fetch selesai
+            }, 300);
         });
 
         // Form submission
@@ -254,12 +262,11 @@ const ProductManager = (() => {
         return Math.floor(1000000000000 + Math.random() * 9000000000000).toString();
     };
 
-    // Load initial data
+    // Load initial data (products loaded separately after outlets preload)
     const loadInitialData = async () => {
         try {
             currentOutletId = getSelectedOutletId();
             await Promise.all([
-                loadProducts(),
                 loadKategoriOptions(),
                 loadOutletCheckboxes(),
                 loadBahanBakuOptions(),
@@ -533,37 +540,69 @@ const ProductManager = (() => {
         renderEditDaftarBahanBaku();
     };
 
-    // Load products from API
+    // ── Loading state helpers ─────────────────────────────────────────────────
+    const showTableLoading = () => {
+        document.getElementById('tableLoadingOverlay')?.classList.remove('hidden');
+        document.getElementById('productPagination')?.classList.add('is-loading');
+        const search = document.getElementById(elements.inputs.search);
+        if (search) search.disabled = true;
+        document.getElementById('searchSpinner')?.classList.remove('hidden');
+    };
+
+    const hideTableLoading = () => {
+        document.getElementById('tableLoadingOverlay')?.classList.add('hidden');
+        document.getElementById('productPagination')?.classList.remove('is-loading');
+        const search = document.getElementById(elements.inputs.search);
+        if (search) search.disabled = false;
+        document.getElementById('searchSpinner')?.classList.add('hidden');
+    };
+
+    // Load products from API — paginated, with optional server-side search
     async function loadProducts(outletId = currentOutletId) {
+        showTableLoading();
         try {
             currentOutletId = outletId;
             currentOutletName = await getOutletName(outletId);
-            
-            const response = await fetch(`/api/products/outlet/${outletId}`);
+
+            const params = new URLSearchParams({ page: currentPage, per_page: currentPerPage });
+            if (currentSearch) params.set('search', currentSearch);
+
+            const response = await fetch(`/api/products/outlet/${outletId}?${params}`);
             const responseData = await response.json();
-            
-            renderProducts(responseData);
+
+            // responseData.data is the Laravel paginator object
+            const paginator    = responseData?.data || {};
+            allProducts        = paginator.data     || [];
+            paginationMeta     = {
+                current_page: paginator.current_page || 1,
+                per_page:     paginator.per_page     || currentPerPage,
+                total:        paginator.total        || 0,
+                last_page:    paginator.last_page    || 1,
+            };
+
+            renderProducts(allProducts);
+            renderPagination();
             updateOutletDisplay();
-            
+
             localStorage.setItem('selectedOutletId', outletId);
             localStorage.setItem('currentOutletName', currentOutletName);
-            
+
         } catch (error) {
             console.error("Error loading products:", error);
             showAlert("error", "Gagal memuat data produk");
+        } finally {
+            hideTableLoading();
         }
     }
 
-    // Render products to table
-    const renderProducts = (responseData) => {
+    // Render products to table — accepts plain array from paginated allProducts
+    const renderProducts = (products) => {
         const tbody = document.getElementById(elements.containers.tableBody);
         if (!tbody) return;
 
         tbody.innerHTML = "";
 
-        const products = responseData?.data || [];
-
-        if (products.length === 0) {
+        if (!Array.isArray(products) || products.length === 0) {
             tbody.innerHTML = `
                 <tr class="border-b">
                     <td colspan="9" class="py-4 text-center text-gray-500">
@@ -575,28 +614,15 @@ const ProductManager = (() => {
         }
 
         products.forEach((product, index) => {
-            let quantity = 0;
-            let min_stock = 0;
-            let unit = product.unit || "pcs";
+            const rowNumber = (paginationMeta.current_page - 1) * paginationMeta.per_page + index + 1;
+            const quantity  = product.quantity  ?? 0;
+            const min_stock = product.min_stock ?? 0;
+            const unit      = product.unit || "pcs";
 
-            if (product.inventory) {
-                quantity = product.inventory.quantity || 0;
-                min_stock = product.inventory.min_stock || 0;
-            } else if (product.quantity !== undefined) {
-                quantity = product.quantity;
-                min_stock = product.min_stock || 0;
-            } else if (Array.isArray(product.inventories) && product.inventories.length > 0) {
-                const mainInventory = product.inventories.find(
-                    (inv) => inv.outlet_id == currentOutletId
-                ) || product.inventories[0];
-                quantity = mainInventory.quantity || 0;
-                min_stock = mainInventory.min_stock || 0;
-            }
-                
             const row = document.createElement("tr");
             row.className = "border-b hover:bg-gray-50";
             row.innerHTML = `
-                <td class="py-3 px-4">${index + 1}</td>
+                <td class="py-3 px-4">${rowNumber}</td>
                 <td class="py-3 px-4 flex items-center space-x-3">
                     <img src="${product.image_url || "/images/cup.png"}" 
                         alt="${product.name}" 
@@ -669,6 +695,135 @@ const ProductManager = (() => {
         
         JsBarcode(".barcode").init();
         if (window.lucide) window.lucide.createIcons();
+    };
+
+    // Build page-number buttons with ellipsis for large ranges
+    const generatePageButtons = (current, last) => {
+        if (last <= 1) return '';
+        const pages = new Set([1, last]);
+        for (let i = Math.max(1, current - 2); i <= Math.min(last, current + 2); i++) pages.add(i);
+        const sorted = [...pages].sort((a, b) => a - b);
+        let html = '';
+        let prev = null;
+        for (const page of sorted) {
+            if (prev !== null && page - prev > 1) {
+                html += '<span class="px-2 text-gray-400 select-none">…</span>';
+            }
+            const active = page === current
+                ? 'bg-orange-500 text-white border-orange-500 font-medium'
+                : 'hover:bg-gray-100 text-gray-700';
+            html += `<button class="page-num-btn px-3 py-1.5 text-sm border rounded-lg transition-colors ${active}" data-page="${page}">${page}</button>`;
+            prev = page;
+        }
+        return html;
+    };
+
+    // Render pagination controls — uses #productPagination placeholder dari blade
+    const renderPagination = () => {
+        // Cari container yang sudah ada di blade; jika tidak ada, buat di luar scroll wrapper
+        let container = document.getElementById('productPagination');
+        if (!container) {
+            const productCard = document.getElementById('productCard');
+            if (!productCard) return;
+            container = document.createElement('div');
+            container.id = 'productPagination';
+            productCard.appendChild(container);
+        }
+
+        const { current_page: cp, per_page: pp, total, last_page: lp } = paginationMeta;
+        const from = total === 0 ? 0 : (cp - 1) * pp + 1;
+        const to   = Math.min(cp * pp, total);
+
+        // Saat total 0, tampilkan pesan ringkas tanpa nav halaman
+        if (total === 0) {
+            container.className = 'px-4 py-3 border-t border-gray-100 rounded-b-xl bg-gray-50/60 text-sm text-gray-500 text-center';
+            container.innerHTML = currentSearch
+                ? `Tidak ada produk yang cocok dengan pencarian "<strong>${currentSearch}</strong>".`
+                : 'Belum ada produk pada outlet ini.';
+            return;
+        }
+
+        container.className = [
+            'flex flex-wrap items-center justify-between gap-y-2 gap-x-3',
+            'px-4 py-3 border-t border-gray-100 rounded-b-xl bg-gray-50/60 text-sm',
+        ].join(' ');
+
+        container.innerHTML = `
+            <div class="flex items-center gap-2 text-gray-600 whitespace-nowrap">
+                <span class="text-xs">Tampilkan</span>
+                <select id="perPageSelect"
+                        class="border border-gray-200 rounded-lg px-2 py-1 text-xs bg-white
+                               focus:outline-none focus:ring-2 focus:ring-orange-200 focus:border-orange-400
+                               shadow-sm cursor-pointer">
+                    ${[10, 25, 50, 100].map(n =>
+                        `<option value="${n}"${n == pp ? ' selected' : ''}>${n}</option>`
+                    ).join('')}
+                </select>
+                <span class="text-xs">/ halaman</span>
+            </div>
+
+            <p class="text-xs text-gray-500 tabular-nums">
+                ${from}–${to} dari <strong class="text-gray-700">${total}</strong> produk
+                ${currentSearch ? `&mdash; pencarian "<em>${currentSearch}</em>"` : ''}
+            </p>
+
+            <div class="flex items-center gap-1">
+                <button id="prevPageBtn"
+                        class="inline-flex items-center gap-1 px-2.5 py-1.5 border border-gray-200 rounded-lg
+                               text-xs font-medium transition-colors
+                               ${cp <= 1
+                                    ? 'bg-gray-50 text-gray-300 cursor-not-allowed'
+                                    : 'bg-white text-gray-600 hover:bg-gray-100 hover:border-gray-300 cursor-pointer'}"
+                        ${cp <= 1 ? 'disabled' : ''}>
+                    <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7"/>
+                    </svg>
+                    Prev
+                </button>
+
+                <div class="flex items-center gap-0.5">
+                    ${generatePageButtons(cp, lp)}
+                </div>
+
+                <button id="nextPageBtn"
+                        class="inline-flex items-center gap-1 px-2.5 py-1.5 border border-gray-200 rounded-lg
+                               text-xs font-medium transition-colors
+                               ${cp >= lp
+                                    ? 'bg-gray-50 text-gray-300 cursor-not-allowed'
+                                    : 'bg-white text-gray-600 hover:bg-gray-100 hover:border-gray-300 cursor-pointer'}"
+                        ${cp >= lp ? 'disabled' : ''}>
+                    Next
+                    <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"/>
+                    </svg>
+                </button>
+            </div>
+        `;
+
+        // Event: per-page dropdown
+        document.getElementById('perPageSelect')?.addEventListener('change', (e) => {
+            currentPerPage = parseInt(e.target.value);
+            currentPage = 1;
+            loadProducts(currentOutletId);
+        });
+
+        // Event: Prev
+        document.getElementById('prevPageBtn')?.addEventListener('click', () => {
+            if (currentPage > 1) { currentPage--; loadProducts(currentOutletId); }
+        });
+
+        // Event: Next
+        document.getElementById('nextPageBtn')?.addEventListener('click', () => {
+            if (currentPage < lp) { currentPage++; loadProducts(currentOutletId); }
+        });
+
+        // Event: page number buttons
+        document.querySelectorAll('.page-num-btn').forEach(btn => {
+            btn.addEventListener('click', () => {
+                const p = parseInt(btn.dataset.page);
+                if (p !== currentPage) { currentPage = p; loadProducts(currentOutletId); }
+            });
+        });
     };
 
     // Add new product
@@ -904,10 +1059,10 @@ const ProductManager = (() => {
             // Load recipes if product is minuman
             if (productType === 'minuman' && product.recipes) {
                 editSelectedBahanBaku = product.recipes.map(recipe => ({
-                    ingredient_id: recipe.ingredient_id,
+                    ingredient_id:   recipe.raw_material_id,
                     ingredient_name: recipe.raw_material?.name || 'Bahan Baku',
-                    quantity: parseFloat(recipe.quantity),
-                    unit: recipe.unit
+                    quantity:        parseFloat(recipe.quantity),
+                    unit:            recipe.raw_material?.unit || '',
                 }));
                 renderEditDaftarBahanBaku();
             } else {
@@ -1016,9 +1171,8 @@ const ProductManager = (() => {
                 
                 // Add recipes data hanya untuk minuman
                 editSelectedBahanBaku.forEach((bahan, index) => {
-                    formData.append(`recipes[${index}][ingredient_id]`, bahan.ingredient_id);
+                    formData.append(`recipes[${index}][raw_material_id]`, bahan.ingredient_id);
                     formData.append(`recipes[${index}][quantity]`, bahan.quantity);
-                    formData.append(`recipes[${index}][unit]`, bahan.unit);
                 });
             } else {
                 // Untuk makanan, hapus data resep jika ada
@@ -1173,24 +1327,15 @@ const ProductManager = (() => {
         }
     };
 
-    // Setup outlet change listener
+    // Setup outlet change listener — cross-tab via storage event (no polling)
     const setupOutletChangeListener = () => {
-        let lastOutletId = currentOutletId;
-        
-        setInterval(() => {
-            const newOutletId = localStorage.getItem('selectedOutletId') || currentOutletId;
-            if (newOutletId !== lastOutletId) {
-                lastOutletId = newOutletId;
-                loadProducts(newOutletId);
-            }
-        }, 500);
-        
-        document.addEventListener('click', (e) => {
-            if (e.target.closest('#outletListContainer li')) {
-                setTimeout(() => {
-                    const newOutletId = localStorage.getItem('selectedOutletId') || currentOutletId;
-                    loadProducts(newOutletId);
-                }, 100);
+        window.addEventListener('storage', (e) => {
+            if (e.key === 'selectedOutletId' && e.newValue && e.newValue !== String(currentOutletId)) {
+                currentPage = 1;
+                currentSearch = '';
+                const searchInput = document.getElementById(elements.inputs.search);
+                if (searchInput) searchInput.value = '';
+                loadProducts(parseInt(e.newValue));
             }
         });
     };
@@ -1232,7 +1377,7 @@ const ProductManager = (() => {
             const data = await response.json();
 
             if (!window.outletCache) window.outletCache = {};
-            window.outletCache[outletId] = data.name || `Outlet ${outletId}`;
+            window.outletCache[outletId] = data.data?.name || data.name || `Outlet ${outletId}`;
 
             return window.outletCache[outletId];
         } catch (error) {
@@ -1265,14 +1410,20 @@ const ProductManager = (() => {
         }
     };
 
-    // Connect outlet selection to products
+    // Connect outlet selection to products — resets pagination & search on outlet change
     const connectOutletSelectionToProducts = () => {
         const outletListContainer = document.getElementById("outletListContainer");
         if (outletListContainer) {
-            outletListContainer.addEventListener("click", function (event) {
+            outletListContainer.addEventListener("click", () => {
                 setTimeout(() => {
-                    currentOutletId = getSelectedOutletId();
-                    loadProducts();
+                    const newOutletId = getSelectedOutletId();
+                    if (newOutletId != currentOutletId) {
+                        currentPage = 1;
+                        currentSearch = '';
+                        const searchInput = document.getElementById(elements.inputs.search);
+                        if (searchInput) searchInput.value = '';
+                        loadProducts(newOutletId);
+                    }
                 }, 100);
             });
         }
@@ -1486,25 +1637,11 @@ const ProductManager = (() => {
     // Format number
     const formatNumber = (num) => new Intl.NumberFormat("id-ID").format(num);
 
-    // Filter products
+    // Filter products — delegates to server-side search via loadProducts
     const filterProducts = async (searchTerm) => {
-        try {
-            const outletId = currentOutletId;
-            const response = await fetch(`/api/products/outlet/${outletId}`);
-            if (!response.ok) throw new Error("Gagal memuat data produk");
-    
-            const { data: products } = await response.json();
-    
-            const filtered = products.filter(product => 
-                product.name.toLowerCase().includes(searchTerm) ||
-                (product.description && product.description.toLowerCase().includes(searchTerm)) ||
-                (product.sku && product.sku.toLowerCase().includes(searchTerm))
-            );
-    
-            renderProducts({ data: filtered });
-        } catch (error) {
-            showAlert("error", error.message);
-        }
+        currentSearch = (searchTerm || '').trim();
+        currentPage = 1;
+        await loadProducts(currentOutletId);
     };
 
     // Load kategori options
@@ -1585,39 +1722,16 @@ const ProductManager = (() => {
         }
     };
 
-    // Hapus produk
-    const hapusProduk = async (id) => {
-        try {
-            const token = localStorage.getItem("token");
-            if (!token) throw new Error("Token tidak ditemukan");
-
-            const response = await fetch(`/api/products/outlet/${currentOutletId}`, {
-                headers: { Authorization: `Bearer ${token}`, Accept: "application/json" }
-            });
-
-            if (!response.ok) {
-                const errorData = await response.json();
-                throw new Error(errorData.message || `Error: ${response.status}`);
-            }
-
-            const responseData = await response.json();
-            const products = responseData.data;
-
-            if (!products) throw new Error("Data produk tidak valid");
-
-            const product = products.find(p => p.id === id);
-            if (!product) throw new Error("Produk tidak ditemukan");
-
-            produkHapusId = id;
-            document.getElementById("hapusNamaProduk").textContent = product.name;
-            openModal("modalKonfirmasiHapus");
-        } catch (error) {
-            showAlert("error", `Gagal memuat produk: ${error.message}`);
-
-            if (error.message.includes("token") || error.message.includes("401")) {
-                window.location.href = "/login";
-            }
+    // Hapus produk — name resolved from in-memory allProducts (no extra API call)
+    const hapusProduk = (id) => {
+        const product = allProducts.find(p => p.id === id);
+        if (!product) {
+            showAlert("error", "Produk tidak ditemukan di halaman ini");
+            return;
         }
+        produkHapusId = id;
+        document.getElementById("hapusNamaProduk").textContent = product.name;
+        openModal("modalKonfirmasiHapus");
     };
 
     // Konfirmasi hapus produk
@@ -1660,12 +1774,12 @@ const ProductManager = (() => {
                 year: "numeric",
             });
 
-            // Ambil data produk
-            const response = await fetch(`/api/products/outlet/${outletId}`);
+            // Ambil semua data produk untuk cetak (per_page=1000 agar semua termuat)
+            const response = await fetch(`/api/products/outlet/${outletId}?per_page=1000`);
             if (!response.ok) throw new Error(`Error: ${response.status}`);
 
             const responseData = await response.json();
-            const products = responseData?.data || [];
+            const products = responseData?.data?.data || [];
 
             // Buat konten HTML untuk print
             const printContent = `
@@ -1824,12 +1938,12 @@ const ProductManager = (() => {
                 minute: "2-digit",
             });
 
-            // Ambil data produk
-            const response = await fetch(`/api/products/outlet/${outletId}`);
+            // Ambil semua data produk untuk ekspor (per_page=1000 agar semua termuat)
+            const response = await fetch(`/api/products/outlet/${outletId}?per_page=1000`);
             if (!response.ok) throw new Error(`Error: ${response.status}`);
 
             const responseData = await response.json();
-            const products = responseData?.data || [];
+            const products = responseData?.data?.data || [];
 
             // Buat header CSV
             let csvContent = "LAPORAN PRODUK BERDASARKAN RENTANG TANGGAL\n";

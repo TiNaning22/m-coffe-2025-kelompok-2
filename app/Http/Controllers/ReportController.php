@@ -278,33 +278,34 @@ class ReportController extends Controller
                 ->where('product_id', $product->id)
                 ->first();
 
-            // Hitung transaksi dengan tanda yang benar
-            $sales = InventoryHistory::where('outlet_id', $outlet->id)
+            $base = InventoryHistory::where('outlet_id', $outlet->id)
                 ->where('product_id', $product->id)
-                ->whereBetween('created_at', [$startDate, $endDate])
-                ->where('type', 'sale')
-                ->sum('quantity_change'); // seharusnya negatif
+                ->whereBetween('created_at', [$startDate, $endDate]);
 
-            $purchases = InventoryHistory::where('outlet_id', $outlet->id)
-                ->where('product_id', $product->id)
-                ->whereBetween('created_at', [$startDate, $endDate])
-                ->where('type', 'purchase')
-                ->sum('quantity_change'); // seharusnya positif
+            // Penjualan (selalu negatif)
+            $sales = (clone $base)->where('type', 'sale')->sum('quantity_change');
 
-            $adjustments = InventoryHistory::where('outlet_id', $outlet->id)
-                ->where('product_id', $product->id)
-                ->whereBetween('created_at', [$startDate, $endDate])
-                ->where('type', 'adjustment')
-                ->sum('quantity_change');
+            // Pembelian / restocking (selalu positif)
+            $purchases = (clone $base)->where('type', 'purchase')->sum('quantity_change');
 
+            // Pembatalan order (positif — stok dikembalikan)
+            $cancellations = (clone $base)->where('type', 'cancellation')->sum('quantity_change');
+
+            // Adjustment (net, bisa + atau -)
+            $adjustments = (clone $base)->where('type', 'adjustment')->sum('quantity_change');
+
+            // opening = closing - net_change_periode
+            // net_change = purchases + cancellations + sales (negatif) + adjustments
+            // → opening = closing - purchases - cancellations + abs(sales) - adjustments
             $results[] = [
-                'product_id' => $product->id,
-                'product_name' => $product->name,
-                'opening_stock' => $inventory->quantity - $purchases + abs($sales) - $adjustments,
-                'closing_stock' => $inventory->quantity,
-                'sales_quantity' => abs($sales),
-                'purchase_quantity' => $purchases,
-                'adjustment_quantity' => $adjustments
+                'product_id'          => $product->id,
+                'product_name'        => $product->name,
+                'opening_stock'       => $inventory->quantity - $purchases - $cancellations + abs($sales) - $adjustments,
+                'closing_stock'       => $inventory->quantity,
+                'sales_quantity'      => abs($sales),
+                'cancellation_quantity' => (int) $cancellations,
+                'purchase_quantity'   => $purchases,
+                'adjustment_quantity' => $adjustments,
             ];
         }
 
@@ -562,7 +563,7 @@ class ReportController extends Controller
 
             $saldoAwal = $isNewProduct ? 0 : ($previousInventory ? $previousInventory->quantity_after : ($currentInventory ? $currentInventory->quantity : 0));
 
-            // 2. STOCK MASUK - Kiriman pabrik, pembelian, dan adjustment plus
+            // 2. STOCK MASUK - Kiriman pabrik, pembelian, pembatalan order, dan adjustment plus
             $stockMasuk = InventoryHistory::where('outlet_id', $outlet->id)
                 ->where('product_id', $product->id)
                 ->whereBetween('created_at', [$startDate, $endDate])
@@ -571,6 +572,7 @@ class ReportController extends Controller
                         ->orWhere('type', 'transfer_in')        // Transfer masuk
                         ->orWhere('type', 'shipment')           // Kiriman pabrik
                         ->orWhere('type', 'other')              // Lainnya (jika positif)
+                        ->orWhere('type', 'cancellation')       // Pembatalan order (stok dikembalikan)
                         ->orWhere(function ($q) {
                             $q->where('type', 'adjustment')
                                 ->where('quantity_change', '>', 0); // Adjustment plus

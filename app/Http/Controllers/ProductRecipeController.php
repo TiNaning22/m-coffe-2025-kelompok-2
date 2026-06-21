@@ -389,8 +389,6 @@ class ProductRecipeController extends Controller
                 return $recipe->quantity * $recipe->rawMaterial->cost_per_unit;
             });
 
-        // Update product cost (jika ada field cost di products table)
-        // Uncomment jika table products punya field 'cost'
-        // $product->update(['cost' => $totalCost]);
+        $product->update(['cost' => $totalCost]);
     }
 }

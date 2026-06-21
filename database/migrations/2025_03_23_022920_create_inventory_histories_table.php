@@ -18,7 +18,7 @@ return new class extends Migration
             $table->integer('quantity_before')->nullable();
             $table->integer('quantity_after')->nullable();
             $table->integer('quantity_change')->nullable();
-            $table->enum('type', ['purchase', 'sale', 'adjustment', 'other', 'stocktake', 'shipment', 'transfer_in', 'transfer_out']);
+            $table->enum('type', ['purchase', 'sale', 'adjustment', 'other', 'stocktake', 'shipment', 'transfer_in', 'transfer_out', 'cancellation']);
             $table->text('notes')->nullable();
             $table->foreignId('user_id')->constrained('users');
 

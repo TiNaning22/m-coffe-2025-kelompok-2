@@ -228,6 +228,7 @@ class ProductController extends Controller
                 'category_id' => $request->category_id,
                 'image' => $imagePath,
                 'is_active' => $request->is_active,
+                'unit' => $request->unit ?? 'pcs',
             ]);
 
             // Create product recipes jika ada (PINDAH KE SINI SEBELUM INVENTORY)
@@ -522,6 +523,7 @@ class ProductController extends Controller
                 'category_id' => $request->category_id,
                 'image' => $imagePath,
                 'is_active' => $request->is_active,
+                'unit' => $request->unit ?? $product->unit,
             ]);
 
             // Update inventory
@@ -596,10 +598,11 @@ class ProductController extends Controller
         try {
             $productData = $product->load([
                 'category:id,name',
-                'outlets:id,name', // Ini hanya load outlet yang BENAR-BENAR dimiliki produk
+                'outlets:id,name',
                 'inventory' => function($query) {
                     $query->select('id', 'product_id', 'outlet_id', 'quantity', 'min_stock');
-                }
+                },
+                'recipes.rawMaterial:id,name,unit',
             ]);
 
             // Ambil hanya outlet yang benar-benar memiliki produk ini
@@ -607,21 +610,33 @@ class ProductController extends Controller
 
             // Format response untuk frontend
             $response = [
-                'id' => $productData->id,
-                'name' => $productData->name,
-                'sku' => $productData->sku,
-                'barcode' => $productData->barcode,
+                'id'          => $productData->id,
+                'name'        => $productData->name,
+                'sku'         => $productData->sku,
+                'barcode'     => $productData->barcode,
                 'description' => $productData->description,
-                'price' => $productData->price,
-                'image' => $productData->image,
-                'image_url' => $productData->image_url,
-                'is_active' => $productData->is_active,
-                'category' => $productData->category,
-                'outlets' => $productData->outlets, // Hanya outlet yang dipilih
-                'inventory' => $productData->inventory,
-                'outlet_ids' => $selectedOutletIds, // Hanya ID outlet yang dipilih
-                'quantity' => $productData->inventory->first()->quantity ?? 0,
-                'min_stock' => $productData->inventory->first()->min_stock ?? 0,
+                'price'       => $productData->price,
+                'image'       => $productData->image,
+                'image_url'   => $productData->image_url,
+                'is_active'   => $productData->is_active,
+                'unit'        => $productData->unit ?? 'pcs',
+                'category'    => $productData->category,
+                'outlets'     => $productData->outlets,
+                'inventory'   => $productData->inventory,
+                'outlet_ids'  => $selectedOutletIds,
+                'quantity'    => $productData->inventory->first()->quantity  ?? 0,
+                'min_stock'   => $productData->inventory->first()->min_stock ?? 0,
+                'recipes'     => $productData->recipes->map(fn($r) => [
+                    'id'              => $r->id,
+                    'raw_material_id' => $r->raw_material_id,
+                    'quantity'        => (float) $r->quantity,
+                    'notes'           => $r->notes,
+                    'raw_material'    => $r->rawMaterial ? [
+                        'id'   => $r->rawMaterial->id,
+                        'name' => $r->rawMaterial->name,
+                        'unit' => $r->rawMaterial->unit,
+                    ] : null,
+                ]),
             ];
 
             Log::info('Product detail loaded', [
@@ -643,66 +658,70 @@ class ProductController extends Controller
     public function getOutletProducts(Request $request, $outletId)
     {
         try {
-            $user = $request->user(); 
-            $outlet = Outlet::findOrFail($outletId);
-
+            $user    = $request->user();
+            $outlet  = Outlet::findOrFail($outletId);
             $isCashier = strtolower($user->role) === 'kasir';
 
-            $products = $outlet->products()
+            $perPage = max(1, min(1000, (int) $request->query('per_page', 10)));
+            $search  = trim((string) $request->query('search', ''));
+
+            $paginator = $outlet->products()
                 ->with([
                     'category',
                     'outlets',
                     'inventoryHistory' => function ($query) {
                         $query->select('id', 'product_id', 'quantity_before', 'quantity_after', 'quantity_change', 'type')
-                            ->latest()
-                            ->limit(1);
-                    }
+                              ->latest()
+                              ->limit(1);
+                    },
                 ])
-                ->when($isCashier, function ($query) {
-                    $query->where('is_active', true);
+                ->when($isCashier, fn($q) => $q->where('products.is_active', true))
+                ->when($search, function ($q) use ($search) {
+                    $lower = strtolower($search);
+                    $q->where(function ($inner) use ($lower) {
+                        $inner->whereRaw('LOWER(products.name) LIKE ?', ["%{$lower}%"])
+                              ->orWhereRaw('LOWER(products.sku) LIKE ?', ["%{$lower}%"])
+                              ->orWhereRaw('LOWER(COALESCE(products.barcode,\'\')) LIKE ?', ["%{$lower}%"]);
+                    });
                 })
-                ->get()
-                ->map(function ($product) use ($outlet) {
-                    return [
-                        'id' => $product->id,
-                        'name' => $product->name,
-                        'sku' => $product->sku,
-                        'barcode' => $product->barcode,
-                        'description' => $product->description,
-                        'price' => $product->price,
-                        'image_url' => $product->image_url,
-                        'is_active' => $product->is_active,
-                        'category' => [
-                            'id' => $product->category->id,
-                            'name' => $product->category->name,
-                        ],
-                        'min_stock' => $product->pivot->min_stock ?? null,
-                        'quantity' => $product->pivot->quantity ?? 0,
-                        'outlets' => $product->outlets
-                            ->filter(function ($o) use ($outlet) {
-                                return $o->id === $outlet->id;
-                            })
-                            ->values()
-                            ->map(function ($o) {
-                                return [
-                                    'id' => $o->id,
-                                    'name' => $o->name,
-                                    'qris_url' => $o->qris_url,
-                                    'tax' => $o->tax,
-                                ];
-                            }),
-                        'inventory_history' => $product->inventoryHistory->map(function ($history) {
-                            return [
-                                'quantity_before' => $history->quantity_before,
-                                'quantity_after' => $history->quantity_after,
-                                'quantity_change' => $history->quantity_change,
-                                'type' => $history->type,
-                            ];
-                        }),
-                    ];
-                });
+                ->paginate($perPage);
 
-            return $this->successResponse($products, 'Products retrieved successfully');
+            $paginator->getCollection()->transform(function ($product) use ($outlet) {
+                return [
+                    'id'          => $product->id,
+                    'name'        => $product->name,
+                    'sku'         => $product->sku,
+                    'barcode'     => $product->barcode,
+                    'description' => $product->description,
+                    'price'       => $product->price,
+                    'image_url'   => $product->image_url,
+                    'is_active'   => $product->is_active,
+                    'unit'        => $product->unit ?? 'pcs',
+                    'category'    => [
+                        'id'   => $product->category->id,
+                        'name' => $product->category->name,
+                    ],
+                    'min_stock' => $product->pivot->min_stock ?? null,
+                    'quantity'  => $product->pivot->quantity  ?? 0,
+                    'outlets'   => $product->outlets
+                        ->filter(fn($o) => $o->id === $outlet->id)
+                        ->values()
+                        ->map(fn($o) => [
+                            'id'       => $o->id,
+                            'name'     => $o->name,
+                            'qris_url' => $o->qris_url,
+                            'tax'      => $o->tax,
+                        ]),
+                    'inventory_history' => $product->inventoryHistory->map(fn($h) => [
+                        'quantity_before' => $h->quantity_before,
+                        'quantity_after'  => $h->quantity_after,
+                        'quantity_change' => $h->quantity_change,
+                        'type'            => $h->type,
+                    ]),
+                ];
+            });
+
+            return $this->successResponse($paginator, 'Products retrieved successfully');
         } catch (\Throwable $th) {
             return $this->errorResponse($th->getMessage());
         }

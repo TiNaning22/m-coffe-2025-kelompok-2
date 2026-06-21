@@ -6,6 +6,7 @@ use App\Models\RawMaterial;
 use App\Models\RawMaterialPurchase;
 use App\Models\RawMaterialPurchaseItem;
 use App\Models\RawMaterialStock;
+use App\Models\RawMaterialStockHistory;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Database\Eloquent\ModelNotFoundException;
@@ -87,21 +88,14 @@ class RawMaterialPurchaseController extends Controller
                     'total_cost' => $itemTotal
                 ]);
 
-                // Update cost_per_unit dengan weighted average method
-                $this->updateRawMaterialCost(
-                    $item['raw_material_id'],
-                    $validated['outlet_id'],
-                    $item['quantity'],
-                    $item['unit_cost']
-                );
-
-                // Update stock di outlet
                 $this->updateStock(
                     $item['raw_material_id'],
                     $validated['outlet_id'],
                     $item['quantity'],
                     'in',
-                    "Purchase #{$purchaseNumber}"
+                    "Purchase #{$purchaseNumber}",
+                    $item['unit_cost'],
+                    $validated['created_by']
                 );
             }
 
@@ -216,21 +210,13 @@ class RawMaterialPurchaseController extends Controller
                         'total_cost' => $itemTotal
                     ]);
 
-                    // Update cost_per_unit
-                    $this->updateRawMaterialCost(
-                        $item['raw_material_id'],
-                        $purchase->outlet_id,
-                        $item['quantity'],
-                        $item['unit_cost']
-                    );
-
-                    // Update stok dengan items baru
                     $this->updateStock(
                         $item['raw_material_id'],
                         $purchase->outlet_id,
                         $item['quantity'],
                         'in',
-                        "Update Purchase #{$purchase->purchase_number}"
+                        "Update Purchase #{$purchase->purchase_number}",
+                        $item['unit_cost']
                     );
                 }
 
@@ -314,94 +300,72 @@ class RawMaterialPurchaseController extends Controller
     }
 
     /**
-     * Update cost_per_unit menggunakan Weighted Average Method
+     * Update stok raw material di outlet.
+     *
+     * Untuk type 'in': gunakan $unitCost aktual pembelian agar total_value akurat,
+     * lalu perbarui cost_per_unit pada raw_material dengan metode weighted average.
+     * Untuk type 'out': kurangi value secara proporsional dari nilai stok yang ada.
+     * History dibuat hanya bila $userId disediakan.
      */
-    private function updateRawMaterialCost($rawMaterialId, $outletId, $newQuantity, $newUnitCost)
-    {
+    private function updateStock(
+        $rawMaterialId,
+        $outletId,
+        $quantity,
+        string $type = 'in',
+        ?string $reference = null,
+        ?float $unitCost = null,
+        ?int $userId = null
+    ): void {
         $rawMaterial = RawMaterial::findOrFail($rawMaterialId);
-        
-        // Dapatkan stok saat ini di outlet
-        $stock = RawMaterialStock::where('raw_material_id', $rawMaterialId)
-            ->where('outlet_id', $outletId)
-            ->first();
 
-        $currentStock = $stock ? $stock->current_stock : 0;
-        $currentTotalValue = $stock ? $stock->total_value : 0;
-
-        // Hitung total value baru
-        $newTotalValue = ($newQuantity * $newUnitCost);
-        
-        // Hitung weighted average cost
-        // Formula: (Current Total Value + New Total Value) / (Current Stock + New Quantity)
-        $totalStock = $currentStock + $newQuantity;
-        
-        if ($totalStock > 0) {
-            $newWeightedCost = ($currentTotalValue + $newTotalValue) / $totalStock;
-            
-            $rawMaterial->update([
-                'cost_per_unit' => round($newWeightedCost, 2)
-            ]);
-        }
-    }
-
-    /**
-     * Update stok raw material di outlet
-     */
-    private function updateStock($rawMaterialId, $outletId, $quantity, $type = 'in', $reference = null)
-    {
-        $rawMaterial = RawMaterial::findOrFail($rawMaterialId);
-        
         $stock = RawMaterialStock::firstOrCreate(
-            [
-                'raw_material_id' => $rawMaterialId,
-                'outlet_id' => $outletId
-            ],
-            [
-                'current_stock' => 0,
-                'total_value' => 0
-            ]
+            ['raw_material_id' => $rawMaterialId, 'outlet_id' => $outletId],
+            ['current_stock' => 0, 'total_value' => 0]
         );
 
+        $stockBefore = (float) $stock->current_stock;
+        $valueBefore = (float) $stock->total_value;
+
         if ($type === 'in') {
-            // Tambah stok
-            $newStock = $stock->current_stock + $quantity;
-            $addedValue = $quantity * $rawMaterial->cost_per_unit;
-            $newTotalValue = $stock->total_value + $addedValue;
-            
+            $actualUnitCost = $unitCost ?? (float) ($rawMaterial->cost_per_unit ?? 0);
+            $addedValue  = $quantity * $actualUnitCost;
+            $newStock    = $stockBefore + $quantity;
+            $newTotalValue = $valueBefore + $addedValue;
+
             $stock->update([
                 'current_stock' => $newStock,
-                'total_value' => $newTotalValue
+                'total_value'   => $newTotalValue,
             ]);
-        } else {
-            // Kurangi stok
-            $newStock = $stock->current_stock - $quantity;
-            
-            // Hitung proporsi value yang dikurangi
-            if ($stock->current_stock > 0) {
-                $valuePerUnit = $stock->total_value / $stock->current_stock;
-                $reducedValue = $quantity * $valuePerUnit;
-                $newTotalValue = max(0, $stock->total_value - $reducedValue);
-            } else {
-                $newTotalValue = 0;
+
+            // Perbarui weighted average cost_per_unit pada master bahan baku
+            if ($newStock > 0) {
+                $rawMaterial->update([
+                    'cost_per_unit' => round($newTotalValue / $newStock, 2),
+                ]);
             }
-            
+        } else {
+            $valuePerUnit  = $stockBefore > 0 ? $valueBefore / $stockBefore : 0;
+            $reducedValue  = $quantity * $valuePerUnit;
+            $newStock      = max(0, $stockBefore - $quantity);
+            $newTotalValue = max(0, $valueBefore - $reducedValue);
+
             $stock->update([
-                'current_stock' => max(0, $newStock),
-                'total_value' => $newTotalValue
+                'current_stock' => $newStock,
+                'total_value'   => $newTotalValue,
             ]);
         }
 
-        // Opsional: Buat history untuk tracking
-        // RawMaterialStockHistory::create([
-        //     'raw_material_id' => $rawMaterialId,
-        //     'outlet_id' => $outletId,
-        //     'type' => $type,
-        //     'quantity' => $quantity,
-        //     'reference' => $reference,
-        //     'stock_before' => $stock->current_stock - ($type === 'in' ? $quantity : -$quantity),
-        //     'stock_after' => $stock->current_stock,
-        //     'value_before' => $stock->total_value - ($type === 'in' ? $addedValue : -$reducedValue),
-        //     'value_after' => $stock->total_value,
-        // ]);
+        if ($userId !== null) {
+            RawMaterialStockHistory::create([
+                'outlet_id'       => $outletId,
+                'raw_material_id' => $rawMaterialId,
+                'stock_before'    => $stockBefore,
+                'stock_after'     => $newStock,
+                'quantity_change' => $type === 'in' ? $quantity : -$quantity,
+                'type'            => $type === 'in' ? 'purchase' : 'adjustment',
+                'notes'           => $reference,
+                'user_id'         => $userId,
+            ]);
+        }
     }
 }
