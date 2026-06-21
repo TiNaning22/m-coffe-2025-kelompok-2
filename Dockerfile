@@ -8,10 +8,14 @@ WORKDIR /app
 COPY package*.json ./
 RUN npm ci
 
-# Hanya salin file yang diperlukan untuk build
-COPY vite.config.js ./
-COPY resources/ ./resources/
-COPY public/ ./public/
+# Salin seluruh project (kecuali yang dikecualikan .dockerignore: vendor, node_modules, .env, dll)
+# laravel-vite-plugin butuh bootstrap/, public/, dan file Laravel lainnya
+COPY . .
+
+# vendor/ tidak masuk build context (diexclude .dockerignore), tapi app.css punya
+# @source ke vendor/laravel/framework/.../Pagination/views — buat stub kosong agar
+# glob Tailwind tidak error (tidak ada file di dalamnya, jadi tidak ada class yang di-scan)
+RUN mkdir -p vendor/laravel/framework/src/Illuminate/Pagination/resources/views
 
 RUN npm run build
 

@@ -19,7 +19,8 @@
 /storage/logs/*.log
 /storage/framework/cache
 /storage/framework/sessions
-/storage/framework/views
+# /storage/framework/views dikecualikan hanya file compiled (.php) bukan direktorinya
+# karena app.css punya @source ke path ini untuk Tailwind class scanning
 
 # ── Testing ───────────────────────────────────────────────────────────────────
 /tests
