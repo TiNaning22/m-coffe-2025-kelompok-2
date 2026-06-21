@@ -96,10 +96,12 @@ RUN mkdir -p \
         public/uploads/products \
         public/uploads/logos \
         public/uploads/qris \
+        /var/www/.postgresql \
     && chown -R www-data:www-data \
         storage \
         bootstrap/cache \
         public/uploads \
+        /var/www \
     && chmod -R 755 storage bootstrap/cache \
     && chmod +x start.sh
 
