@@ -152,6 +152,9 @@ Route::middleware('auth:sanctum')->group(function () {
         Route::controller(RawMaterialPurchaseController::class)->group(function(){
             Route::get('/material-purchase', 'index');
             Route::post('/material-purchase', 'store');
+            Route::get('/material-purchase/{id}', 'show');
+            Route::put('/material-purchase/{id}', 'update');
+            Route::delete('/material-purchase/{id}', 'destroy');
         });
 
         Route::controller(RawMaterialStockController::class)->group(function(){

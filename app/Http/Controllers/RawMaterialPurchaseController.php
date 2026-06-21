@@ -7,85 +7,159 @@ use App\Models\RawMaterialPurchase;
 use App\Models\RawMaterialPurchaseItem;
 use App\Models\RawMaterialStock;
 use App\Models\RawMaterialStockHistory;
+use App\Traits\ApiResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Database\Eloquent\ModelNotFoundException;
 use Illuminate\Validation\ValidationException;
-use Exception;
 
 class RawMaterialPurchaseController extends Controller
 {
-    public function index()
+    use ApiResponse;
+
+    /**
+     * GET /api/material-purchase
+     *
+     * Query params:
+     *   outlet_id  — filter per outlet
+     *   search     — cari purchase_number atau notes
+     *   date_from  — filter tanggal dari (Y-m-d)
+     *   date_to    — filter tanggal sampai (Y-m-d)
+     *   sort_dir   — asc | desc  (default: desc)
+     *   per_page   — 1–100       (default: 10)
+     *   page       — nomor halaman
+     */
+    public function index(Request $request)
     {
         try {
-            $purchases = RawMaterialPurchase::with([
-                'outlet',
-                'createdBy',
-                'items.rawMaterial'
-            ])->get();
+            $perPage  = max(1, min(100, (int) $request->query('per_page', 10)));
+            $search   = trim((string) $request->query('search', ''));
+            $outletId = $request->query('outlet_id');
+            $dateFrom = $request->query('date_from');
+            $dateTo   = $request->query('date_to');
+            $sortDir  = $request->query('sort_dir') === 'asc' ? 'asc' : 'desc';
 
-            return response()->json([
-                'success' => true,
-                'message' => 'Purchases retrieved successfully',
-                'data' => $purchases
-            ], 200);
-        } catch (Exception $e) {
-            return response()->json([
-                'success' => false,
-                'message' => 'Failed to retrieve purchases',
-                'error' => $e->getMessage()
-            ], 500);
+            $paginator = RawMaterialPurchase::query()
+                ->with(['outlet:id,name', 'createdBy:id,name'])
+                ->withCount('items')
+                ->when($outletId, fn($q) => $q->where('outlet_id', $outletId))
+                ->when($search, function ($q) use ($search) {
+                    $lower = strtolower($search);
+                    $q->where(function ($inner) use ($lower) {
+                        $inner->whereRaw('LOWER(purchase_number) LIKE ?', ["%{$lower}%"])
+                              ->orWhereRaw('LOWER(notes) LIKE ?', ["%{$lower}%"]);
+                    });
+                })
+                ->when($dateFrom, fn($q) => $q->whereDate('purchase_date', '>=', $dateFrom))
+                ->when($dateTo,   fn($q) => $q->whereDate('purchase_date', '<=', $dateTo))
+                ->orderBy('purchase_date', $sortDir)
+                ->orderBy('id', $sortDir)
+                ->paginate($perPage);
+
+            $paginator->getCollection()->transform(fn($p) => [
+                'id'              => $p->id,
+                'purchase_number' => $p->purchase_number,
+                'outlet'          => $p->outlet ? ['id' => $p->outlet->id, 'name' => $p->outlet->name] : null,
+                'purchase_date'   => $p->purchase_date,
+                'total_amount'    => (float) $p->total_amount,
+                'notes'           => $p->notes,
+                'items_count'     => $p->items_count,
+                'created_by'      => $p->createdBy
+                    ? ['id' => $p->createdBy->id, 'name' => $p->createdBy->name]
+                    : null,
+                'created_at'      => $p->created_at,
+            ]);
+
+            return $this->successResponse($paginator, 'Pembelian bahan baku berhasil dimuat.');
+
+        } catch (\Throwable $th) {
+            return $this->errorResponse($th->getMessage(), null, 500);
         }
     }
 
+    /**
+     * GET /api/material-purchase/{id}
+     */
+    public function show($id)
+    {
+        try {
+            $purchase = RawMaterialPurchase::with([
+                'outlet:id,name',
+                'createdBy:id,name',
+                'items.rawMaterial:id,name,unit,cost_per_unit',
+            ])->findOrFail($id);
+
+            return $this->successResponse($purchase, 'Detail pembelian berhasil dimuat.');
+
+        } catch (ModelNotFoundException) {
+            return $this->errorResponse("Pembelian dengan ID {$id} tidak ditemukan.", null, 404);
+        } catch (\Throwable $th) {
+            return $this->errorResponse($th->getMessage(), null, 500);
+        }
+    }
+
+    /**
+     * POST /api/material-purchase
+     *
+     * Body:
+     *   outlet_id      — required
+     *   purchase_date  — required (Y-m-d)
+     *   notes          — optional
+     *   items[]        — required array
+     *     .raw_material_id — required
+     *     .quantity        — required, min: 0.01
+     *     .unit_cost       — required, min: 0
+     *
+     * `created_by` diambil dari sesi auth, bukan dari request klien.
+     */
     public function store(Request $request)
     {
         try {
             $validated = $request->validate([
-                'outlet_id' => 'required|exists:outlets,id',
-                'purchase_date' => 'required|date',
-                'notes' => 'nullable|string',
-                'created_by' => 'required|exists:users,id',
-                'items' => 'required|array|min:1',
+                'outlet_id'               => 'required|exists:outlets,id',
+                'purchase_date'           => 'required|date',
+                'notes'                   => 'nullable|string|max:500',
+                'items'                   => 'required|array|min:1',
                 'items.*.raw_material_id' => 'required|exists:raw_materials,id',
-                'items.*.quantity' => 'required|numeric|min:0.01',
-                'items.*.unit_cost' => 'required|numeric|min:0'
+                'items.*.quantity'        => 'required|numeric|min:0.01',
+                'items.*.unit_cost'       => 'required|numeric|min:0',
             ]);
+
+            $userId = auth()->id();
 
             DB::beginTransaction();
 
-            // Generate purchase number dengan prefix RMP (Raw Material Purchase)
-            $lastPurchase = RawMaterialPurchase::whereDate('created_at', today())->count();
-            $purchaseNumber = 'RMP-' . date('Ymd') . '-' . sprintf('%04d', $lastPurchase + 1);
+            // Generate nomor pembelian unik per hari
+            $date  = date('Ymd');
+            $count = RawMaterialPurchase::whereDate('created_at', today())->count();
+            $purchaseNumber = 'RMP-' . $date . '-' . sprintf('%04d', $count + 1);
 
-            // Avoid duplicate purchase number
             while (RawMaterialPurchase::where('purchase_number', $purchaseNumber)->exists()) {
-                $lastPurchase++;
-                $purchaseNumber = 'RMP-' . date('Ymd') . '-' . sprintf('%04d', $lastPurchase + 1);
+                $count++;
+                $purchaseNumber = 'RMP-' . $date . '-' . sprintf('%04d', $count + 1);
             }
 
             $purchase = RawMaterialPurchase::create([
                 'purchase_number' => $purchaseNumber,
-                'outlet_id' => $validated['outlet_id'],
-                'purchase_date' => $validated['purchase_date'],
-                'total_amount' => 0,
-                'notes' => $validated['notes'] ?? null,
-                'created_by' => $validated['created_by'],
+                'outlet_id'       => $validated['outlet_id'],
+                'purchase_date'   => $validated['purchase_date'],
+                'total_amount'    => 0,
+                'notes'           => $validated['notes'] ?? null,
+                'created_by'      => $userId,
             ]);
 
             $totalAmount = 0;
 
             foreach ($validated['items'] as $item) {
-                $itemTotal = $item['quantity'] * $item['unit_cost'];
+                $itemTotal    = $item['quantity'] * $item['unit_cost'];
                 $totalAmount += $itemTotal;
 
-                // Create purchase item
                 RawMaterialPurchaseItem::create([
-                    'purchase_id' => $purchase->id,
+                    'purchase_id'     => $purchase->id,
                     'raw_material_id' => $item['raw_material_id'],
-                    'quantity' => $item['quantity'],
-                    'unit_cost' => $item['unit_cost'],
-                    'total_cost' => $itemTotal
+                    'quantity'        => $item['quantity'],
+                    'unit_cost'       => $item['unit_cost'],
+                    'total_cost'      => $itemTotal,
                 ]);
 
                 $this->updateStock(
@@ -93,9 +167,9 @@ class RawMaterialPurchaseController extends Controller
                     $validated['outlet_id'],
                     $item['quantity'],
                     'in',
-                    "Purchase #{$purchaseNumber}",
+                    "Pembelian #{$purchaseNumber}",
                     $item['unit_cost'],
-                    $validated['created_by']
+                    $userId
                 );
             }
 
@@ -103,55 +177,31 @@ class RawMaterialPurchaseController extends Controller
 
             DB::commit();
 
-            return response()->json([
-                'success' => true,
-                'message' => 'Purchase created successfully',
-                'data' => $purchase->load(['outlet', 'createdBy', 'items.rawMaterial'])
-            ], 201);
+            return $this->successResponse(
+                $purchase->load([
+                    'outlet:id,name',
+                    'createdBy:id,name',
+                    'items.rawMaterial:id,name,unit',
+                ]),
+                'Pembelian bahan baku berhasil disimpan.',
+                201
+            );
 
         } catch (ValidationException $e) {
             DB::rollBack();
-            return response()->json([
-                'success' => false,
-                'message' => 'Validation failed',
-                'errors' => $e->errors()
-            ], 422);
-        } catch (Exception $e) {
+            return $this->errorResponse('Validasi gagal.', $e->errors(), 422);
+        } catch (\Throwable $th) {
             DB::rollBack();
-            return response()->json([
-                'success' => false,
-                'message' => 'Failed to create purchase',
-                'error' => $e->getMessage()
-            ], 500);
+            return $this->errorResponse($th->getMessage(), null, 500);
         }
     }
 
-    public function show($id)
-    {
-        try {
-            $purchase = RawMaterialPurchase::with(['outlet', 'createdBy', 'items.rawMaterial'])
-                ->findOrFail($id);
-
-            return response()->json([
-                'success' => true,
-                'message' => 'Purchase retrieved successfully',
-                'data' => $purchase
-            ], 200);
-        } catch (ModelNotFoundException $e) {
-            return response()->json([
-                'success' => false,
-                'message' => 'Purchase not found',
-                'error' => "Purchase with ID {$id} does not exist"
-            ], 404);
-        } catch (Exception $e) {
-            return response()->json([
-                'success' => false,
-                'message' => 'Failed to retrieve purchase',
-                'error' => $e->getMessage()
-            ], 500);
-        }
-    }
-
+    /**
+     * PUT /api/material-purchase/{id}
+     *
+     * Hanya mendukung update notes dan purchase_date.
+     * Perubahan items memerlukan delete + create baru untuk menjaga integritas AVCO.
+     */
     public function update(Request $request, $id)
     {
         try {
@@ -159,158 +209,79 @@ class RawMaterialPurchaseController extends Controller
 
             $validated = $request->validate([
                 'purchase_date' => 'sometimes|required|date',
-                'notes' => 'nullable|string',
-                'items' => 'sometimes|array|min:1',
-                'items.*.raw_material_id' => 'required_with:items|exists:raw_materials,id',
-                'items.*.quantity' => 'required_with:items|numeric|min:0.01',
-                'items.*.unit_cost' => 'required_with:items|numeric|min:0'
+                'notes'         => 'nullable|string|max:500',
             ]);
 
-            DB::beginTransaction();
+            $purchase->update($validated);
 
-            $updateData = [];
-            if (isset($validated['purchase_date'])) {
-                $updateData['purchase_date'] = $validated['purchase_date'];
-            }
-            if (array_key_exists('notes', $validated)) {
-                $updateData['notes'] = $validated['notes'];
-            }
+            return $this->successResponse(
+                $purchase->fresh(['outlet:id,name', 'createdBy:id,name', 'items.rawMaterial:id,name,unit']),
+                'Pembelian berhasil diperbarui.'
+            );
 
-            if (!empty($updateData)) {
-                $purchase->update($updateData);
-            }
-
-            // Update items if provided
-            if (isset($validated['items'])) {
-                // Kembalikan stok dari items lama
-                foreach ($purchase->items as $oldItem) {
-                    $this->updateStock(
-                        $oldItem->raw_material_id,
-                        $purchase->outlet_id,
-                        $oldItem->quantity,
-                        'out',
-                        "Reversal - Update Purchase #{$purchase->purchase_number}"
-                    );
-                }
-
-                // Hapus items lama
-                $purchase->items()->delete();
-
-                // Buat items baru dan update stok
-                $totalAmount = 0;
-                foreach ($validated['items'] as $item) {
-                    $itemTotal = $item['quantity'] * $item['unit_cost'];
-                    $totalAmount += $itemTotal;
-
-                    RawMaterialPurchaseItem::create([
-                        'purchase_id' => $purchase->id,
-                        'raw_material_id' => $item['raw_material_id'],
-                        'quantity' => $item['quantity'],
-                        'unit_cost' => $item['unit_cost'],
-                        'total_cost' => $itemTotal
-                    ]);
-
-                    $this->updateStock(
-                        $item['raw_material_id'],
-                        $purchase->outlet_id,
-                        $item['quantity'],
-                        'in',
-                        "Update Purchase #{$purchase->purchase_number}",
-                        $item['unit_cost']
-                    );
-                }
-
-                $purchase->update(['total_amount' => $totalAmount]);
-            }
-
-            DB::commit();
-
-            return response()->json([
-                'success' => true,
-                'message' => 'Purchase updated successfully',
-                'data' => $purchase->fresh(['outlet', 'createdBy', 'items.rawMaterial'])
-            ], 200);
-
-        } catch (ModelNotFoundException $e) {
-            DB::rollBack();
-            return response()->json([
-                'success' => false,
-                'message' => 'Purchase not found',
-                'error' => "Purchase with ID {$id} does not exist"
-            ], 404);
+        } catch (ModelNotFoundException) {
+            return $this->errorResponse("Pembelian dengan ID {$id} tidak ditemukan.", null, 404);
         } catch (ValidationException $e) {
-            DB::rollBack();
-            return response()->json([
-                'success' => false,
-                'message' => 'Validation failed',
-                'errors' => $e->errors()
-            ], 422);
-        } catch (Exception $e) {
-            DB::rollBack();
-            return response()->json([
-                'success' => false,
-                'message' => 'Failed to update purchase',
-                'error' => $e->getMessage()
-            ], 500);
+            return $this->errorResponse('Validasi gagal.', $e->errors(), 422);
+        } catch (\Throwable $th) {
+            return $this->errorResponse($th->getMessage(), null, 500);
         }
     }
 
+    /**
+     * DELETE /api/material-purchase/{id}
+     *
+     * Membalik semua perubahan stok sebelum menghapus.
+     * Item pembelian di-hard-delete (bukan soft delete) karena tidak pakai SoftDeletes.
+     * History stok reversal tetap dicatat untuk keperluan audit.
+     */
     public function destroy($id)
     {
         try {
-            $purchase = RawMaterialPurchase::findOrFail($id);
+            $purchase = RawMaterialPurchase::with('items')->findOrFail($id);
+            $userId   = auth()->id();
 
             DB::beginTransaction();
 
-            // Kembalikan stok sebelum hapus
             foreach ($purchase->items as $item) {
                 $this->updateStock(
                     $item->raw_material_id,
                     $purchase->outlet_id,
                     $item->quantity,
                     'out',
-                    "Delete Purchase #{$purchase->purchase_number}"
+                    "Pembatalan Pembelian #{$purchase->purchase_number}",
+                    null,
+                    $userId
                 );
             }
 
             $purchase->items()->delete();
             $purchase->delete();
-            
+
             DB::commit();
 
-            return response()->json([
-                'success' => true,
-                'message' => 'Purchase deleted successfully'
-            ], 200);
-        } catch (ModelNotFoundException $e) {
+            return $this->successResponse(null, 'Pembelian berhasil dihapus dan stok telah dikembalikan.');
+
+        } catch (ModelNotFoundException) {
+            return $this->errorResponse("Pembelian dengan ID {$id} tidak ditemukan.", null, 404);
+        } catch (\Throwable $th) {
             DB::rollBack();
-            return response()->json([
-                'success' => false,
-                'message' => 'Purchase not found',
-                'error' => "Purchase with ID {$id} does not exist"
-            ], 404);
-        } catch (Exception $e) {
-            DB::rollBack();
-            return response()->json([
-                'success' => false,
-                'message' => 'Failed to delete purchase',
-                'error' => $e->getMessage()
-            ], 500);
+            return $this->errorResponse($th->getMessage(), null, 500);
         }
     }
 
     /**
      * Update stok raw material di outlet.
      *
-     * Untuk type 'in': gunakan $unitCost aktual pembelian agar total_value akurat,
-     * lalu perbarui cost_per_unit pada raw_material dengan metode weighted average.
-     * Untuk type 'out': kurangi value secara proporsional dari nilai stok yang ada.
-     * History dibuat hanya bila $userId disediakan.
+     * type 'in'  → tambah stok, perbarui AVCO (cost_per_unit) dengan weighted average.
+     * type 'out' → kurangi stok, kurangi nilai proporsional (tidak ubah AVCO).
+     *
+     * History hanya dicatat bila $userId disediakan.
      */
     private function updateStock(
-        $rawMaterialId,
-        $outletId,
-        $quantity,
+        int $rawMaterialId,
+        int $outletId,
+        float $quantity,
         string $type = 'in',
         ?string $reference = null,
         ?float $unitCost = null,
@@ -328,16 +299,16 @@ class RawMaterialPurchaseController extends Controller
 
         if ($type === 'in') {
             $actualUnitCost = $unitCost ?? (float) ($rawMaterial->cost_per_unit ?? 0);
-            $addedValue  = $quantity * $actualUnitCost;
-            $newStock    = $stockBefore + $quantity;
-            $newTotalValue = $valueBefore + $addedValue;
+            $addedValue     = $quantity * $actualUnitCost;
+            $newStock       = $stockBefore + $quantity;
+            $newTotalValue  = $valueBefore + $addedValue;
 
             $stock->update([
                 'current_stock' => $newStock,
                 'total_value'   => $newTotalValue,
             ]);
 
-            // Perbarui weighted average cost_per_unit pada master bahan baku
+            // Perbarui weighted average cost_per_unit pada master bahan baku (AVCO)
             if ($newStock > 0) {
                 $rawMaterial->update([
                     'cost_per_unit' => round($newTotalValue / $newStock, 2),

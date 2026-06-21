@@ -226,8 +226,6 @@
 
 {{-- ===== Scripts ===== --}}
 <script>
-// Injeksi user ID dari sesi Laravel agar tidak perlu request tambahan
-const AUTH_USER_ID = {{ auth()->id() ?? 1 }};
 
 // ── State ────────────────────────────────────────────────────────────────────
 let currentOutletId    = parseInt(localStorage.getItem('selectedOutletId')) || 1;
@@ -766,10 +764,17 @@ function showTambahStokModal(id) {
     const item = allBahanBakuData.find(b => b.id == id);
     if (!item) return;
 
-    document.getElementById('modalBahanNama').textContent    = item.name;
+    document.getElementById('modalBahanNama').textContent   = item.name;
     document.getElementById('currentStock').textContent     = `${parseFloat(item.total_stock)} ${item.unit}`;
     document.getElementById('currentAvgPrice').textContent  = formatRupiah(parseFloat(item.cost_per_unit));
-    document.getElementById('tambahStokBahanId').value      = item.id;
+
+    // Tampilkan satuan di label jumlah
+    const unitLabel = document.getElementById('unitLabel');
+    if (unitLabel) unitLabel.textContent = `(${item.unit})`;
+
+    // Reset form kemudian isi hidden field & tanggal (reset menghapus semua value)
+    document.getElementById('tambahStokForm').reset();
+    document.getElementById('tambahStokBahanId').value = item.id;
     document.querySelector('input[name="tanggal_masuk"]').value = new Date().toISOString().split('T')[0];
 
     openModal('modalTambahStok');
@@ -779,17 +784,20 @@ window.simpanTambahStok = async function() {
     const form = document.getElementById('tambahStokForm');
     const d    = Object.fromEntries(new FormData(form).entries());
 
-    if (!d.jumlah || !d.harga_beli || !d.tanggal_masuk) {
-        showAlert('error', 'Harap lengkapi semua field!');
+    if (!d.jumlah || parseFloat(d.jumlah) <= 0 || !d.harga_beli || !d.tanggal_masuk) {
+        showAlert('error', 'Jumlah, harga beli, dan tanggal wajib diisi.');
         return;
     }
 
-    const item    = allBahanBakuData.find(b => b.id == d.bahan_baku_id);
+    const item     = allBahanBakuData.find(b => b.id == d.bahan_baku_id);
+    const baseNote = `Tambah stok: ${item?.name || 'Bahan baku'}`;
+    const notes    = d.notes?.trim() ? `${baseNote} — ${d.notes.trim()}` : baseNote;
+
     const payload = {
         outlet_id:     parseInt(currentOutletId),
         purchase_date: d.tanggal_masuk,
-        notes:         `Tambah stok: ${item?.name || 'Bahan baku'}`,
-        created_by:    AUTH_USER_ID,
+        notes,
+        // created_by tidak dikirim — server mengambil dari auth()->id()
         items: [{
             raw_material_id: parseInt(d.bahan_baku_id),
             quantity:        parseFloat(d.jumlah),
@@ -805,7 +813,7 @@ window.simpanTambahStok = async function() {
             closeModal('modalTambahStok');
             await Promise.all([loadStats(), loadBahanBakuData()]);
         } else {
-            const errors = result.errors ? Object.values(result.errors).flat().join(' · ') : result.message;
+            const errors = result.data ? Object.values(result.data).flat().join(' · ') : result.message;
             showAlert('error', `Gagal menambah stok: ${errors}`);
         }
     } catch (err) {
