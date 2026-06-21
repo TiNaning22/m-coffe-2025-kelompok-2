@@ -635,8 +635,8 @@
                     method: 'POST',
                     headers: {
                         'Content-Type': 'application/json',
-                        'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]').getAttribute('content'),
-                        'Accept': 'application/json'
+                        'Accept': 'application/json',
+                        'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]').getAttribute('content')
                     },
                     body: JSON.stringify({
                         image: imageDataUrl,
@@ -819,8 +819,9 @@
             try {
                 const response = await fetch('/login', {
                     method: 'POST',
-                    headers: { 
+                    headers: {
                         'Content-Type': 'application/json',
+                        'Accept': 'application/json',
                         'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]').getAttribute('content')
                     },
                     body: JSON.stringify({ email, password }),
@@ -863,7 +864,7 @@
 
             } catch (error) {
                 console.error('Login error:', error);
-                showError('Terjadi kesalahan pada server.');
+                showError('Tidak dapat terhubung ke server. Periksa koneksi Anda.');
             }
         });
 
