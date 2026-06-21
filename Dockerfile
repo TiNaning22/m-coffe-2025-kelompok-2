@@ -112,6 +112,10 @@ COPY docker/php.ini         $PHP_INI_DIR/conf.d/99-app.ini
 COPY docker/opcache.ini     $PHP_INI_DIR/conf.d/99-opcache.ini
 COPY docker/www.conf        /usr/local/etc/php-fpm.d/www.conf
 
+# Hapus zz-docker.conf bawaan image PHP yang meng-override listen ke TCP port 9000
+# (bertentangan dengan Unix socket kita di www.conf)
+RUN rm -f /usr/local/etc/php-fpm.d/zz-docker.conf
+
 EXPOSE 8080
 
 CMD ["/bin/bash", "start.sh"]
