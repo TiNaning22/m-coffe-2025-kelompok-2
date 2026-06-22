@@ -963,7 +963,7 @@ class ReportController extends Controller
             // Data untuk response
             $responseData = [
                 'outlet' => $outlet->name,
-                'cash' => $outlet->cashRegisters->balance,
+                'cash' => $outlet->cashRegisters?->balance ?? 0,
                 'period' => [
                     'start_date' => $startDate->format('Y-m-d'),
                     'end_date' => $endDate->format('Y-m-d'),
