@@ -8,6 +8,7 @@ use Illuminate\Http\Request;
 use Illuminate\Http\JsonResponse;
 use Inertia\Response as InertiaResponse;
 use App\Http\Controllers\Controller;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
 use Inertia\Inertia;
 use Illuminate\Support\Facades\Validator;
@@ -200,7 +201,7 @@ class MLAnalyticsController extends Controller
             
             $products = \App\Models\Product::with(['category'])
                 ->whereIn('id', $recommendedIds)
-                ->where('is_active', true)
+                ->where('is_active', DB::raw('true'))
                 ->get()
                 ->keyBy('id');
 
@@ -305,7 +306,7 @@ class MLAnalyticsController extends Controller
             $products = $outlet->products()
                 ->with(['category'])
                 ->whereIn('products.id', $recommendedIds)
-                ->where('products.is_active', true)
+                ->where('products.is_active', DB::raw('true'))
                 ->get()
                 ->keyBy('id');
 

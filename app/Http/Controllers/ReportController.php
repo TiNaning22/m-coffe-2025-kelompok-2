@@ -1327,7 +1327,7 @@ class ReportController extends Controller
             ->leftJoin('members', 'orders.member_id', '=', 'members.id')
             ->select(
                 'members.id as member_id',
-                DB::raw('COALESCE(members.name, "Member Umum") as member_name'),
+                DB::raw("COALESCE(members.name, 'Member Umum') as member_name"),
                 DB::raw('COUNT(DISTINCT orders.id) as total_orders'),
                 DB::raw('SUM(orders.total) as total_spent')
             )

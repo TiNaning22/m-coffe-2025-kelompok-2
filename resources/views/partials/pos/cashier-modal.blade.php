@@ -148,8 +148,7 @@
             }
 
             const outletId = getCurrentOutletId();
-            
-            // Get cash register for this outlet
+
             const registerResponse = await fetch(`/api/cash-registers/${outletId}`, {
                 headers: {
                     'Authorization': `Bearer ${token}`,
@@ -157,19 +156,26 @@
                 }
             });
 
+            // Kas belum dibuat untuk outlet ini — tampilkan saldo 0 tanpa alert error
+            if (registerResponse.status === 404) {
+                updateCashDisplay(0, 'Kas Belum Dibuat');
+                return;
+            }
+
             if (!registerResponse.ok) {
                 throw new Error(`HTTP error! Status: ${registerResponse.status}`);
             }
 
             const registerResult = await registerResponse.json();
-            
+
             if (!registerResult.success || !registerResult.data) {
-                throw new Error('Cash register not found for this outlet');
+                updateCashDisplay(0, 'Kas Belum Dibuat');
+                return;
             }
 
             currentCashRegisterId = registerResult.data.id;
             currentCashBalance = parseFloat(registerResult.data.balance) || 0;
-            
+
             updateCashDisplay(currentCashBalance, `Kasir #${currentCashRegisterId}`);
         } catch (error) {
             console.error('Error fetching cash balance:', error);

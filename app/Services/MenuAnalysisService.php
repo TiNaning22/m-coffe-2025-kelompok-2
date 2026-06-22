@@ -1053,7 +1053,7 @@ class MenuAnalysisService
         $recipes = DB::table('product_recipes')
             ->join('raw_materials', 'product_recipes.raw_material_id', '=', 'raw_materials.id')
             ->where('product_recipes.product_id', $productId)
-            ->where('raw_materials.is_active', true)
+            ->where('raw_materials.is_active', DB::raw('true'))
             ->select(
                 'raw_materials.id',
                 'raw_materials.name',

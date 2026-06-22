@@ -318,10 +318,12 @@ const ProductManager = (() => {
     // Load bahan baku options from RawMaterial model
     const loadBahanBakuOptions = async () => {
         try {
-            const response = await fetch('/api/raw-material?active=true');
+            const response = await fetch('/api/raw-material?per_page=1000');
             if (!response.ok) throw new Error('Gagal memuat bahan baku');
-            
-            const { data: rawMaterials } = await response.json();
+
+            // API returns paginated response: { data: { data: [...], total: N, ... } }
+            const { data: paginator } = await response.json();
+            const rawMaterials = Array.isArray(paginator) ? paginator : (paginator?.data ?? []);
             bahanBakuList = rawMaterials;
 
             // For create modal

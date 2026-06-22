@@ -212,7 +212,7 @@
             </li>
 
             {{-- Insight Penjualan --}}
-            <li class="menu-item" data-dropdown="insightSalesDropdown">
+            {{-- <li class="menu-item" data-dropdown="insightSalesDropdown">
                 <button class="sidebar-dropdown-trigger w-full flex items-center justify-between px-3 py-2.5 rounded-lg text-gray-700 hover:bg-gray-100 hover:text-green-700 transition-colors group"
                     aria-expanded="false" aria-controls="insightSalesDropdown">
                     <div class="flex items-center min-w-0">
@@ -244,7 +244,7 @@
                         <span class="ml-2.5 text-sm sidebar-text">Analisis Pembelian</span>
                     </a>
                 </div>
-            </li>
+            </li> --}}
 
             {{-- Laporan --}}
             <li class="menu-item" data-dropdown="reportDropdown">

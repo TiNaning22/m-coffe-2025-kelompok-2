@@ -122,18 +122,14 @@ function getCurrentOutletId() {
 
     // Function untuk mengambil data revenue dari API
     function fetchRevenueData(outletId) {
-        // Get token from localStorage
         const token = localStorage.getItem('token');
         if (!token) {
-            console.error('No token found in localStorage');
             showAuthError();
             return;
         }
-        
-        // URL API dari backend Anda
+
         const apiUrl = `/api/orders/revenue/${outletId}`;
-        console.log('API URL:', apiUrl);
-        
+
         fetch(apiUrl, {
             headers: {
                 'Authorization': `Bearer ${token}`,
@@ -141,7 +137,6 @@ function getCurrentOutletId() {
             }
         })
             .then(response => {
-                console.log('API Response status:', response.status);
                 if (response.status === 401) {
                     // Token expired or invalid
                     showAuthError('Sesi telah berakhir, silakan login kembali');
@@ -153,8 +148,6 @@ function getCurrentOutletId() {
                 return response.json();
             })
             .then(result => {
-                console.log('API Response data:', result);
-                
                 if (!result.success && !result.data) {
                     throw new Error(result.message || 'Server returned error response');
                 }
@@ -227,8 +220,6 @@ function getCurrentOutletId() {
 
     // Function untuk render data revenue ke UI
     function renderRevenueData(revenueData) {
-        console.log('Rendering revenue data:', revenueData);
-        
         // Simpan data untuk kemungkinan ekspor
         currentRevenueData = revenueData;
         
@@ -338,33 +329,21 @@ function getCurrentOutletId() {
 
     // Initialize event listeners when document is ready
     document.addEventListener('DOMContentLoaded', function() {
-        console.log('Document ready, initializing income modal');
-        
-        // Check if modal exists
-        const modal = document.getElementById('incomeModal');
-        if (!modal) {
-            console.error('Income modal element not found on page load!');
-        } else {
-            console.log('Income modal found and ready');
-        }
-
         if (!localStorage.getItem('outlet_id')) {
-            console.warn('Setting default outlet_id');
             localStorage.setItem('outlet_id', '1');
         }
 
-        // Load initial data
+        // Load initial data untuk update button revenue
         const outletId = localStorage.getItem('outlet_id');
-        if (outletId) {
+        const token = localStorage.getItem('token');
+        if (outletId && token) {
             fetchRevenueData(parseInt(outletId));
         }
         
         // Initialize click handler for income button
         const btnIncomeModal = document.getElementById('btnIncomeModal');
         if (btnIncomeModal) {
-            console.log('Income button found, adding click handler');
             btnIncomeModal.addEventListener('click', function() {
-                // Check token before showing modal
                 const token = localStorage.getItem('token');
                 if (!token) {
                     showAuthError();
@@ -372,14 +351,6 @@ function getCurrentOutletId() {
                 }
                 showIncomeModal();
             });
-            
-            // Pre-load revenue data to update the button on page load (optional)
-            const token = localStorage.getItem('token');
-            if (token) {
-                fetchRevenueData(getCurrentOutletId());
-            }
-        } else {
-            console.error('Income button not found on page load!');
         }
     });
 </script>

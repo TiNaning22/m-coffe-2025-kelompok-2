@@ -9,6 +9,7 @@ use App\Models\RawMaterialStockHistory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\SoftDeletes;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Support\Facades\DB;
 
 class RawMaterial extends Model
 {
@@ -54,12 +55,12 @@ class RawMaterial extends Model
     // Scopes
     public function scopeActive($query)
     {
-        return $query->where('is_active', true);
+        return $query->where('is_active', DB::raw('true'));
     }
 
     public function scopeInactive($query)
     {
-        return $query->where('is_active', false);
+        return $query->where('is_active', DB::raw('false'));
     }
 
     // Methods

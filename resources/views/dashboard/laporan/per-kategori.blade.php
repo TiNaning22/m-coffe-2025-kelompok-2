@@ -187,7 +187,6 @@
             
             if (apiData.status) {
                 updateUI(apiData.data);
-                showAlert('success', 'Data berhasil dimuat');
             } else {
                 throw new Error('API returned error status');
             }
@@ -652,10 +651,6 @@
         }, 5000);
     }
 
-    // Load data when page loads
-    document.addEventListener('DOMContentLoaded', function() {
-        fetchData();
-    });
 </script>
 
 <style>

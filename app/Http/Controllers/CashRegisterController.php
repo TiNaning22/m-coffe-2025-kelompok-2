@@ -57,6 +57,9 @@ class CashRegisterController extends Controller
     {
         try {
             $cashRegister = CashRegister::where('outlet_id', $outlet_id)->first();
+            if (!$cashRegister) {
+                return $this->errorResponse('Cash register not found for this outlet', 404);
+            }
             return $this->successResponse($cashRegister, 'Successfully get cash register');
         } catch (\Exception $e) {
             return $this->errorResponse($e->getMessage());

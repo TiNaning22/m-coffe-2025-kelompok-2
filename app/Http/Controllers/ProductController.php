@@ -675,7 +675,7 @@ class ProductController extends Controller
                               ->limit(1);
                     },
                 ])
-                ->when($isCashier, fn($q) => $q->where('products.is_active', true))
+                ->when($isCashier, fn($q) => $q->where('products.is_active', DB::raw('true')))
                 ->when($search, function ($q) use ($search) {
                     $lower = strtolower($search);
                     $q->where(function ($inner) use ($lower) {
@@ -738,7 +738,7 @@ class ProductController extends Controller
             $products = $outlet->products()
                 ->with(['category', 'outlets'])
                 ->when($isCashier, function ($query) {
-                    $query->where('is_active', true);
+                    $query->where('is_active', DB::raw('true'));
                 })
                 ->orderBy('name', 'asc')
                 ->get()
@@ -811,7 +811,7 @@ class ProductController extends Controller
             $product = Outlet::findOrFail($outletId)
                 ->products()
                 ->where('products.barcode', $barcode)
-                ->where('products.is_active', true)
+                ->where('products.is_active', DB::raw('true'))
                 ->wherePivot('quantity', '>', 0)
                 ->withPivot('quantity')
                 ->with(['category'])
