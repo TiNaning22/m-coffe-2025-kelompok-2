@@ -1108,7 +1108,8 @@
                 
                 
                 if (data.success) {
-                    products = data.data.map(product => ({
+                    const items = Array.isArray(data.data) ? data.data : data.data.data;
+                    products = items.map(product => ({
                         id: product.id,
                         name: product.name,
                         barcode: product.barcode,
@@ -2242,9 +2243,9 @@
             
         });
 
-        document.getElementById('btnStockModal').addEventListener('click', function() {
+        document.getElementById('btnStockModal')?.addEventListener('click', function() {
             openModal('stockModal');
-            
+
         });
 
         document.getElementById('btnIncomeModal').addEventListener('click', function() {

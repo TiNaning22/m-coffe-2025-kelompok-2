@@ -662,10 +662,9 @@ class ProductController extends Controller
             $outlet  = Outlet::findOrFail($outletId);
             $isCashier = strtolower($user->role) === 'kasir';
 
-            $perPage = max(1, min(1000, (int) $request->query('per_page', 10)));
             $search  = trim((string) $request->query('search', ''));
 
-            $paginator = $outlet->products()
+            $products = $outlet->products()
                 ->with([
                     'category',
                     'outlets',
@@ -684,44 +683,43 @@ class ProductController extends Controller
                               ->orWhereRaw('LOWER(COALESCE(products.barcode,\'\')) LIKE ?', ["%{$lower}%"]);
                     });
                 })
-                ->paginate($perPage);
-
-            $paginator->getCollection()->transform(function ($product) use ($outlet) {
-                return [
-                    'id'          => $product->id,
-                    'name'        => $product->name,
-                    'sku'         => $product->sku,
-                    'barcode'     => $product->barcode,
-                    'description' => $product->description,
-                    'price'       => $product->price,
-                    'image_url'   => $product->image_url,
-                    'is_active'   => $product->is_active,
-                    'unit'        => $product->unit ?? 'pcs',
-                    'category'    => [
-                        'id'   => $product->category->id,
-                        'name' => $product->category->name,
-                    ],
-                    'min_stock' => $product->pivot->min_stock ?? null,
-                    'quantity'  => $product->pivot->quantity  ?? 0,
-                    'outlets'   => $product->outlets
-                        ->filter(fn($o) => $o->id === $outlet->id)
-                        ->values()
-                        ->map(fn($o) => [
-                            'id'       => $o->id,
-                            'name'     => $o->name,
-                            'qris_url' => $o->qris_url,
-                            'tax'      => $o->tax,
+                ->get()
+                ->map(function ($product) use ($outlet) {
+                    return [
+                        'id'          => $product->id,
+                        'name'        => $product->name,
+                        'sku'         => $product->sku,
+                        'barcode'     => $product->barcode,
+                        'description' => $product->description,
+                        'price'       => $product->price,
+                        'image_url'   => $product->image_url,
+                        'is_active'   => $product->is_active,
+                        'unit'        => $product->unit ?? 'pcs',
+                        'category'    => [
+                            'id'   => $product->category->id,
+                            'name' => $product->category->name,
+                        ],
+                        'min_stock' => $product->pivot->min_stock ?? null,
+                        'quantity'  => $product->pivot->quantity  ?? 0,
+                        'outlets'   => $product->outlets
+                            ->filter(fn($o) => $o->id === $outlet->id)
+                            ->values()
+                            ->map(fn($o) => [
+                                'id'       => $o->id,
+                                'name'     => $o->name,
+                                'qris_url' => $o->qris_url,
+                                'tax'      => $o->tax,
+                            ]),
+                        'inventory_history' => $product->inventoryHistory->map(fn($h) => [
+                            'quantity_before' => $h->quantity_before,
+                            'quantity_after'  => $h->quantity_after,
+                            'quantity_change' => $h->quantity_change,
+                            'type'            => $h->type,
                         ]),
-                    'inventory_history' => $product->inventoryHistory->map(fn($h) => [
-                        'quantity_before' => $h->quantity_before,
-                        'quantity_after'  => $h->quantity_after,
-                        'quantity_change' => $h->quantity_change,
-                        'type'            => $h->type,
-                    ]),
-                ];
-            });
+                    ];
+                });
 
-            return $this->successResponse($paginator, 'Products retrieved successfully');
+            return $this->successResponse($products, 'Products retrieved successfully');
         } catch (\Throwable $th) {
             return $this->errorResponse($th->getMessage());
         }
