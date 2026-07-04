@@ -37,7 +37,7 @@ class CashRegisterController extends Controller
     public function store(Request $request)
     {
         $request->validate([
-            'outlet_id' => 'required|exists:outlets,id',
+            'outlet_id' => ['required', TenantRule::exists('outlets')],
             'name' => 'required|string|max:255',
             'is_active' => 'boolean',
             'balance' => 'required|numeric|min:0',
@@ -81,7 +81,7 @@ class CashRegisterController extends Controller
     public function update(Request $request, CashRegister $cashRegister)
     {
         $request->validate([
-            'outlet_id' => 'required|exists:outlets,id',
+            'outlet_id' => ['required', TenantRule::exists('outlets')],
             'name' => 'required|string|max:255',
             'is_active' => 'boolean'
         ]);

@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Models\ProductRecipe;
 use App\Models\Product;
 use App\Models\RawMaterial;
+use App\Support\TenantRule;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Database\Eloquent\ModelNotFoundException;
@@ -36,9 +37,9 @@ class ProductRecipeController extends Controller
     {
         try {
             $validated = $request->validate([
-                'product_id' => 'required|exists:products,id',
+                'product_id' => ['required', TenantRule::exists('products')],
                 'recipes' => 'required|array|min:1',
-                'recipes.*.raw_material_id' => 'required|exists:raw_materials,id|distinct',
+                'recipes.*.raw_material_id' => ['required', TenantRule::exists('raw_materials'), 'distinct'],
                 'recipes.*.quantity' => 'required|numeric|min:0.01',
                 'recipes.*.notes' => 'nullable|string'
             ]);
@@ -137,8 +138,8 @@ class ProductRecipeController extends Controller
             $productRecipe = ProductRecipe::findOrFail($id);
 
             $validated = $request->validate([
-                'product_id' => 'sometimes|required|exists:products,id',
-                'raw_material_id' => 'sometimes|required|exists:raw_materials,id',
+                'product_id' => ['sometimes', 'required', TenantRule::exists('products')],
+                'raw_material_id' => ['sometimes', 'required', TenantRule::exists('raw_materials')],
                 'quantity' => 'sometimes|required|numeric|min:0.01',
                 'notes' => 'nullable|string'
             ]);

@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\Order;
+use App\Support\TenantRule;
 use Illuminate\Http\Request;
 use Illuminate\Support\Carbon;
 use Illuminate\Routing\Controller;
@@ -16,7 +17,7 @@ class LabaRugiController extends Controller
         $request->validate([
             'start_date' => 'required|date',
             'end_date' => 'required|date|after_or_equal:start_date',
-            'outlet_id' => 'nullable|exists:outlets,id',
+            'outlet_id' => ['nullable', TenantRule::exists('outlets')],
         ]);
 
         $data = $this->calculateProfitLoss(
@@ -36,7 +37,7 @@ class LabaRugiController extends Controller
         $request->validate([
             'start_date' => 'required|date',
             'end_date' => 'required|date|after_or_equal:start_date',
-            'outlet_id' => 'nullable|exists:outlets,id',
+            'outlet_id' => ['nullable', TenantRule::exists('outlets')],
         ]);
 
         $data = $this->calculateProfitLoss(

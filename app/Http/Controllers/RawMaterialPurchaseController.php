@@ -7,6 +7,7 @@ use App\Models\RawMaterialPurchase;
 use App\Models\RawMaterialPurchaseItem;
 use App\Models\RawMaterialStock;
 use App\Models\RawMaterialStockHistory;
+use App\Support\TenantRule;
 use App\Traits\ApiResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -116,11 +117,11 @@ class RawMaterialPurchaseController extends Controller
     {
         try {
             $validated = $request->validate([
-                'outlet_id'               => 'required|exists:outlets,id',
+                'outlet_id'               => ['required', TenantRule::exists('outlets')],
                 'purchase_date'           => 'required|date',
                 'notes'                   => 'nullable|string|max:500',
                 'items'                   => 'required|array|min:1',
-                'items.*.raw_material_id' => 'required|exists:raw_materials,id',
+                'items.*.raw_material_id' => ['required', TenantRule::exists('raw_materials')],
                 'items.*.quantity'        => 'required|numeric|min:0.01',
                 'items.*.unit_cost'       => 'required|numeric|min:0',
             ]);

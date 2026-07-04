@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Http\Controllers\Controller;
 use App\Services\MenuAnalysisService;
+use App\Support\TenantRule;
 use Illuminate\Http\Request;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Support\Facades\Log;
@@ -35,7 +36,7 @@ class MenuAnalysisController extends Controller
     {
         try {
             $validated = $request->validate([
-                'outlet_id' => 'required|integer|exists:outlets,id',
+                'outlet_id' => ['required', 'integer', TenantRule::exists('outlets')],
                 'days' => 'nullable|integer|min:1|max:365',
                 'limit' => 'nullable|integer|min:1|max:50'
             ]);
@@ -77,7 +78,7 @@ class MenuAnalysisController extends Controller
     {
         try {
             $validated = $request->validate([
-                'outlet_id' => 'required|integer|exists:outlets,id',
+                'outlet_id' => ['required', 'integer', TenantRule::exists('outlets')],
                 'days' => 'nullable|integer|min:1|max:365',
                 'limit' => 'nullable|integer|min:1|max:50'
             ]);
@@ -134,7 +135,7 @@ class MenuAnalysisController extends Controller
     {
         try {
             $validated = $request->validate([
-                'outlet_id' => 'required|integer|exists:outlets,id',
+                'outlet_id' => ['required', 'integer', TenantRule::exists('outlets')],
                 'days' => 'nullable|integer|min:1|max:365',
                 'min_support' => 'nullable|numeric|min:0|max:1',
                 'min_confidence' => 'nullable|numeric|min:0|max:1',
@@ -192,7 +193,7 @@ class MenuAnalysisController extends Controller
     {
         try {
             $validated = $request->validate([
-                'outlet_id' => 'required|integer|exists:outlets,id',
+                'outlet_id' => ['required', 'integer', TenantRule::exists('outlets')],
                 'days' => 'nullable|integer|min:1|max:365'
             ]);
 
@@ -247,7 +248,7 @@ class MenuAnalysisController extends Controller
     {
         try {
             $validated = $request->validate([
-                'outlet_id' => 'required|integer|exists:outlets,id',
+                'outlet_id' => ['required', 'integer', TenantRule::exists('outlets')],
                 'days' => 'nullable|integer|min:1|max:365',
                 'min_lift' => 'nullable|numeric|min:1',
                 'top' => 'nullable|integer|min:1|max:20'
@@ -324,7 +325,7 @@ class MenuAnalysisController extends Controller
     {
         try {
             $validated = $request->validate([
-                'outlet_id' => 'required|integer|exists:outlets,id'
+                'outlet_id' => ['required', 'integer', TenantRule::exists('outlets')]
             ]);
 
             $this->menuAnalysisService->clearCache($validated['outlet_id']);
@@ -374,7 +375,7 @@ class MenuAnalysisController extends Controller
     {
         try {
             $validated = $request->validate([
-                'outlet_id' => 'required|integer|exists:outlets,id',
+                'outlet_id' => ['required', 'integer', TenantRule::exists('outlets')],
                 'days' => 'nullable|integer|min:1|max:365'
             ]);
 
@@ -452,7 +453,7 @@ class MenuAnalysisController extends Controller
     {
         try {
             $validated = $request->validate([
-                'outlet_id' => 'required|integer|exists:outlets,id',
+                'outlet_id' => ['required', 'integer', TenantRule::exists('outlets')],
                 'days' => 'nullable|integer|min:1|max:365'
             ]);
 

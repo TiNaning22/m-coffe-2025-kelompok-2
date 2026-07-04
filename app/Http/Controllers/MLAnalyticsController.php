@@ -3,8 +3,8 @@
 namespace App\Http\Controllers;
 
 use App\Services\MLService;
+use App\Support\TenantRule;
 use Illuminate\Http\Request;
-// use Illuminate\Http\Request;
 use Illuminate\Http\JsonResponse;
 use Inertia\Response as InertiaResponse;
 use App\Http\Controllers\Controller;
@@ -82,7 +82,7 @@ class MLAnalyticsController extends Controller
             // Validasi input
             $validator = Validator::make($request->all(), [
                 'product_ids' => 'required|array|min:1',
-                'product_ids.*' => 'required|integer|exists:products,id',
+                'product_ids.*' => ['required', 'integer', TenantRule::exists('products')],
                 'limit' => 'nullable|integer|min:1|max:10'
             ]);
 
@@ -157,7 +157,7 @@ class MLAnalyticsController extends Controller
         try {
             $validator = Validator::make($request->all(), [
                 'product_ids' => 'required|array|min:1',
-                'product_ids.*' => 'required|integer|exists:products,id',
+                'product_ids.*' => ['required', 'integer', TenantRule::exists('products')],
                 'limit' => 'nullable|integer|min:1|max:10'
             ]);
 
@@ -264,9 +264,9 @@ class MLAnalyticsController extends Controller
         try {
             $validator = Validator::make($request->all(), [
                 'product_ids' => 'required|array|min:1',
-                'product_ids.*' => 'required|integer|exists:products,id',
+                'product_ids.*' => ['required', 'integer', TenantRule::exists('products')],
                 'limit' => 'nullable|integer|min:1|max:10',
-                'outlet_id' => 'required|integer|exists:outlets,id' // ✅ TAMBAH outlet_id
+                'outlet_id' => ['required', 'integer', TenantRule::exists('outlets')] // ✅ TAMBAH outlet_id
             ]);
 
             if ($validator->fails()) {

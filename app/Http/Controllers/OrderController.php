@@ -642,8 +642,8 @@ class OrderController extends Controller
         // knnnnninini
         try {
             $validator = Validator::make($request->query(), [
-                'outlet_id' => 'nullable|exists:outlets,id',
-                'member_id' => 'nullable|exists:members,id',
+                'outlet_id' => ['nullable', TenantRule::exists('outlets')],
+                'member_id' => ['nullable', TenantRule::exists('members')],
                 'date_from' => 'nullable|date',
                 'date_to' => 'nullable|date|after_or_equal:date_from',
             ]);
@@ -757,7 +757,7 @@ class OrderController extends Controller
         try {
             // Validasi parameter query (hapus validasi date dan per_page)
             $validator = Validator::make($request->query(), [
-                'outlet_id' => 'nullable|exists:outlets,id',
+                'outlet_id' => ['nullable', TenantRule::exists('outlets')],
                 'status' => 'nullable|in:pending,completed,canceled',
                 'search' => 'nullable|string|max:255',
             ]);

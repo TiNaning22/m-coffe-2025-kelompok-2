@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Models\CashRegister;
 use App\Models\CashRegisterTransaction;
 use App\Models\Shift;
+use App\Support\TenantRule;
 use App\Traits\ApiResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -200,7 +201,7 @@ class CashRegisterTransactionController extends Controller
         try {
             $request->validate([
                 'amount' => 'required|numeric|min:0',
-                'outlet_id' => 'required|exists:outlets,id',
+                'outlet_id' => ['required', TenantRule::exists('outlets')],
                 'reason' => 'nullable|string'
             ]);
 
@@ -227,7 +228,7 @@ class CashRegisterTransactionController extends Controller
         try {
             $request->validate([
                 'amount' => 'required|numeric|min:0',
-                'outlet_id' => 'required|exists:outlets,id',
+                'outlet_id' => ['required', TenantRule::exists('outlets')],
                 'reason' => 'nullable|string'
             ]);
 

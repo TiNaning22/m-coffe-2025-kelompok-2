@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\PrintTemplate;
+use App\Support\TenantRule;
 use App\Traits\ApiResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Validator;
@@ -81,7 +82,7 @@ class PrintTemplateController extends Controller
     {
         try {
             $validator = Validator::make($request->all(), [
-                'outlet_id' => 'required|exists:outlets,id',
+                'outlet_id' => ['required', TenantRule::exists('outlets')],
                 'company_name' => 'nullable|string',
                 'company_slogan' => 'nullable|string',
                 'footer_message' => 'nullable|string',
