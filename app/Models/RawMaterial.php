@@ -6,6 +6,7 @@ use App\Models\ProductRecipe;
 use App\Models\RawMaterialStock;
 use App\Models\RawMaterialPurchaseItem;
 use App\Models\RawMaterialStockHistory;
+use App\Models\Concerns\BelongsToTenant;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\SoftDeletes;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
@@ -13,9 +14,10 @@ use Illuminate\Support\Facades\DB;
 
 class RawMaterial extends Model
 {
-    use HasFactory, SoftDeletes;
+    use HasFactory, SoftDeletes, BelongsToTenant;
 
     protected $fillable = [
+        'tenant_id',
         'name',
         'code',
         'unit',

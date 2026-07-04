@@ -19,6 +19,7 @@ class ProductFactory extends Factory
             'description' => $this->faker->sentence(),
             'image' => 'products/gambar.jpg',
             'category_id' => $this->faker->numberBetween(1, 5),
+            'tenant_id' => 1,
             'is_active' => $this->faker->boolean(),
         ];
     }
@@ -28,6 +29,7 @@ class ProductFactory extends Factory
         return $this->afterCreating(function (Product $product) {
             Inventory::create([
                 'product_id' => $product->id,
+                'tenant_id' => $product->tenant_id,
                 'quantity' => $this->faker->numberBetween(1, 100),
                 'min_stock' => $this->faker->numberBetween(1, 20),
                 'outlet_id' => $this->faker->numberBetween(1, 4),

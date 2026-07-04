@@ -8,15 +8,17 @@ use App\Models\Category;
 use App\Models\Inventory;
 use App\Models\OrderItem;
 use App\Models\InventoryHistory;
+use App\Models\Concerns\BelongsToTenant;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\SoftDeletes;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 
 class Product extends Model
 {
-    use HasFactory, SoftDeletes;
-    
+    use HasFactory, SoftDeletes, BelongsToTenant;
+
     protected $fillable = [
+        'tenant_id',
         'name',
         'sku',
         'barcode',

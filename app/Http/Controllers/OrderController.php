@@ -16,6 +16,7 @@ use App\Models\RawMaterialStock;
 use Illuminate\Support\Facades\DB;
 use App\Http\Controllers\Controller;
 use App\Models\RawMaterialStockHistory;
+use App\Support\TenantRule;
 use Illuminate\Support\Facades\Validator;
 
 class OrderController extends Controller
@@ -127,10 +128,10 @@ class OrderController extends Controller
     public function store(Request $request)
     {
         $request->validate([
-            'outlet_id' => 'required|exists:outlets,id',
-            'shift_id' => 'required|exists:shifts,id',
+            'outlet_id' => ['required', TenantRule::exists('outlets')],
+            'shift_id' => ['required', TenantRule::exists('shifts')],
             'items' => 'required|array',
-            'items.*.product_id' => 'required|exists:products,id',
+            'items.*.product_id' => ['required', TenantRule::exists('products')],
             'items.*.quantity' => 'required|integer|min:1',
             'items.*.discount' => 'required|numeric|min:0',
             'items.*.price' => 'required|numeric|min:0',
@@ -139,7 +140,7 @@ class OrderController extends Controller
             'total_paid' => 'nullable|numeric|min:0',
             'tax' => 'nullable|numeric|min:0',
             'discount' => 'required|numeric|min:0',
-            'member_id' => 'nullable|exists:members,id',
+            'member_id' => ['nullable', TenantRule::exists('members')],
         ]);
 
         try {

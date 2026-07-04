@@ -32,6 +32,7 @@ class UserFactory extends Factory
             'password' => static::$password ??= Hash::make('password'),
             'remember_token' => Str::random(10),
             'role' => 'kasir',
+            'tenant_id' => 1,
             'outlet_id' => fake()->numberBetween(1, 4)
         ];
     }
@@ -51,6 +52,7 @@ class UserFactory extends Factory
         return $this->afterCreating(function (User $user) {
             Shift::create([
                 'user_id' => $user->id,
+                'tenant_id' => $user->tenant_id,
                 'outlet_id' => $user->outlet_id,
                 'start_time' => now(),
                 'end_time' => now()->addHours(8),

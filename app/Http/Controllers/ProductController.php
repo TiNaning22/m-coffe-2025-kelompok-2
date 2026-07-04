@@ -7,6 +7,7 @@ use App\Services\ProductService;
 use App\Models\Product;
 use Milon\Barcode\DNS1D;
 use App\Models\Inventory;
+use App\Support\TenantRule;
 use App\Traits\ApiResponse;
 use Illuminate\Http\Request;
 use App\Models\ProductRecipe;
@@ -178,16 +179,16 @@ class ProductController extends Controller
                 ],
                 'description' => 'nullable|string|max:255',
                 'price' => 'required|numeric',
-                'category_id' => 'required|exists:categories,id',
+                'category_id' => ['required', TenantRule::exists('categories')],
                 'image' => 'nullable|sometimes|image|mimes:jpeg,png,jpg,gif,svg|max:2048',
                 'is_active' => 'required|boolean',
                 'outlet_ids' => 'required|array',
-                'outlet_ids.*' => 'exists:outlets,id',
+                'outlet_ids.*' => [TenantRule::exists('outlets')],
                 'quantity' => 'nullable|numeric',
                 'min_stock' => 'nullable|numeric',
                 // Validasi untuk resep produk
                 'recipes' => 'nullable|array',
-                'recipes.*.raw_material_id' => 'required_with:recipes|exists:raw_materials,id|distinct',
+                'recipes.*.raw_material_id' => ['required_with:recipes', TenantRule::exists('raw_materials'), 'distinct'],
                 'recipes.*.quantity' => 'required_with:recipes|numeric|min:0.01',
                 'recipes.*.notes' => 'nullable|string'
             ]);
@@ -460,16 +461,16 @@ class ProductController extends Controller
                 ],
                 'description' => 'nullable|string|max:255',
                 'price' => 'required|numeric',
-                'category_id' => 'required|exists:categories,id',
+                'category_id' => ['required', TenantRule::exists('categories')],
                 'image' => 'nullable|image|mimes:jpeg,png,jpg,gif,svg|max:10048',
                 'is_active' => 'required|boolean',
                 'outlet_ids' => 'required|array',
-                'outlet_ids.*' => 'exists:outlets,id',
+                'outlet_ids.*' => [TenantRule::exists('outlets')],
                 'min_stock' => 'required|numeric',
                 // Validasi untuk resep produk
                 'recipes' => 'nullable|array',
                 'recipes.*.id' => 'nullable|exists:product_recipes,id',
-                'recipes.*.raw_material_id' => 'required_with:recipes|exists:raw_materials,id',
+                'recipes.*.raw_material_id' => ['required_with:recipes', TenantRule::exists('raw_materials')],
                 'recipes.*.quantity' => 'required_with:recipes|numeric|min:0.01',
                 'recipes.*.notes' => 'nullable|string',
                 'recipes.*.is_deleted' => 'nullable|boolean'

@@ -28,8 +28,8 @@ use App\Http\Controllers\CashRegisterTransactionController;
 
 Route::post('/login', [AuthController::class, 'login']);
 Route::post('/authenticate', [FaceRecognitionController::class, 'authenticate']);
-Route::middleware('auth:sanctum')->group(function () {
-    
+Route::middleware(['auth:sanctum', 'tenant'])->group(function () {
+
     Route::controller(AuthController::class)->group(function () {
         Route::get('/me', 'me');
         Route::post('/logout', 'logout');

@@ -5,7 +5,9 @@ namespace App\Http\Controllers;
 use App\Models\User;
 use App\Models\Shift;
 use App\Traits\ApiResponse;
+use App\Support\TenantContext;
 use Illuminate\Http\Request;
+use Illuminate\Validation\Rule;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
 use App\Http\Controllers\Controller;
@@ -81,11 +83,20 @@ class AuthController extends Controller
 
         $user = User::where('email', $request->email)->firstOrFail();
 
+        // Blokir login bila tenant user sedang dinonaktifkan (superadmin dikecualikan).
+        if (! $user->isSuperAdmin()) {
+            $tenant = $user->tenant()->first();
+            if (! $tenant || ! $tenant->is_active) {
+                Auth::logout();
+                return $this->errorResponse('Tenant Anda sedang dinonaktifkan. Hubungi administrator.', 403);
+            }
+        }
+
         // Revoke all existing tokens
         // $user->tokens()->delete();
 
         $data = [
-            'user' => $user->load(['outlet', 'lastShift']),
+            'user' => $user->load(['outlet', 'lastShift', 'tenant']),
             'token' => $user->createToken('auth_token')->plainTextToken
         ];
 
@@ -154,7 +165,7 @@ class AuthController extends Controller
     public function me(Request $request)
     {
         try {
-            $user = $request->user()->load(['outlet', 'lastShift']);
+            $user = $request->user()->load(['outlet', 'lastShift', 'tenant']);
 
             // Format response untuk kebutuhan frontend
             $userData = [
@@ -162,6 +173,13 @@ class AuthController extends Controller
                 'name' => $user->name,
                 'email' => $user->email,
                 'role' => $user->role,
+                'tenant_id' => $user->tenant_id, // null untuk superadmin platform
+                'tenant' => $user->tenant ? [
+                    'id' => $user->tenant->id,
+                    'name' => $user->tenant->name,
+                    'slug' => $user->tenant->slug,
+                    'is_active' => $user->tenant->is_active,
+                ] : null,
                 'outlet_id' => $user->outlet_id, // null atau ID outlet
                 'outlet' => $user->outlet ? [
                     'id' => $user->outlet->id,
@@ -171,6 +189,7 @@ class AuthController extends Controller
                 ] : null,
                 'last_shift' => $user->lastShift,
                 'permissions' => [
+                    'is_platform_admin' => $user->isSuperAdmin(),
                     'can_switch_outlets' => is_null($user->outlet_id), // true jika outlet_id = null
                     'can_manage_products' => in_array($user->role, ['superadmin', 'admin']),
                     'can_manage_staff' => in_array($user->role, ['superadmin', 'admin']),
@@ -250,7 +269,7 @@ class AuthController extends Controller
             'email' => 'required|string|email|max:255|unique:users',
             'password' => 'required|string|min:8',
             'role' => 'required|string|in:admin,kasir,supervisor,manajer',
-            'outlet_id' => 'required|exists:outlets,id',
+            'outlet_id' => ['required', Rule::exists('outlets', 'id')->where('tenant_id', TenantContext::id())],
             'start_time' => 'required|date_format:H:i',
             'end_time' => 'required|date_format:H:i|after:start_time',
             'face_image' => 'nullable|string', // Base64 image (optional)
@@ -405,7 +424,7 @@ class AuthController extends Controller
             'email' => 'required|string|email|max:255|unique:users,email,' . $user->id,
             'password' => 'nullable|string|min:6',
             'role' => 'required|string|in:admin,kasir,supervisor',
-            'outlet_id' => 'nullable|exists:outlets,id',
+            'outlet_id' => ['nullable', Rule::exists('outlets', 'id')->where('tenant_id', TenantContext::id())],
             'start_time' => 'nullable|date_format:H:i',
             'end_time' => 'nullable|date_format:H:i',
         ]);

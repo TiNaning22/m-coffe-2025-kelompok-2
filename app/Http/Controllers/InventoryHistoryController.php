@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\Inventory;
 use App\Models\InventoryHistory;
+use App\Support\TenantRule;
 use App\Traits\ApiResponse;
 use Carbon\Carbon;
 use Illuminate\Http\Request;
@@ -68,8 +69,8 @@ class InventoryHistoryController extends Controller
     {
         try {
             $request->validate([
-                'outlet_id' => 'required|exists:outlets,id',
-                'product_id' => 'required|exists:products,id',
+                'outlet_id' => ['required', TenantRule::exists('outlets')],
+                'product_id' => ['required', TenantRule::exists('products')],
                 'quantity_change' => 'required|integer',
                 'type' => 'required|in:purchase,sale,adjustment,transfer,stocktake,shipment,other',
                 'notes' => 'nullable|string',
@@ -114,8 +115,8 @@ class InventoryHistoryController extends Controller
     {
         try {
             $request->validate([
-                'outlet_id' => 'required|exists:outlets,id',
-                'product_id' => 'required|exists:products,id',
+                'outlet_id' => ['required', TenantRule::exists('outlets')],
+                'product_id' => ['required', TenantRule::exists('products')],
                 'quantity_change' => 'required|integer',
                 'type' => 'required|in:purchase,sale,adjustment,transfer,stocktake,shipment,other',
                 'notes' => 'nullable|string',

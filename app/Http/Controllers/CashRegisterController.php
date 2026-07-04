@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\CashRegister;
+use App\Support\TenantRule;
 use App\Traits\ApiResponse;
 use Illuminate\Http\Request;
 

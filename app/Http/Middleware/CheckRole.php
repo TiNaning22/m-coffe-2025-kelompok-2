@@ -17,7 +17,14 @@ class CheckRole
      */
     public function handle(Request $request, Closure $next, ...$roles): Response
     {
-        if (!in_array($request->user()->role, $roles)) {
+        $user = $request->user();
+
+        // Superadmin platform berhak atas semua route.
+        if ($user->role === 'superadmin') {
+            return $next($request);
+        }
+
+        if (!in_array($user->role, $roles)) {
             return $this->errorResponse('Anda tidak memiliki akses ke halaman ini.', 403);
         }
 

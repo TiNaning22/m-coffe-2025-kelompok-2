@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\Shift;
+use App\Support\TenantRule;
 use App\Traits\ApiResponse;
 use Illuminate\Http\Request;
 
@@ -45,10 +46,10 @@ class ShiftController extends Controller
     public function store(Request $request)
     {
         $request->validate([
-            'user_id' => 'required|exists:users,id',
-            'outlet_id' => 'required|exists:outlets,id',
+            'user_id' => ['required', TenantRule::exists('users')],
+            'outlet_id' => ['required', TenantRule::exists('outlets')],
             'start_time' => 'required|date',
-            'end_time' => 'required|date|after:start_time', // end_time harus setelah start_time
+            'end_time' => 'required|date|after:start_time',
         ]);
 
         try {
@@ -106,8 +107,8 @@ class ShiftController extends Controller
     {
         try {
             $request->validate([
-                'outlet_id' => 'required|exists:outlets,id',
-                'user_id' => 'required|exists:users,id',
+                'outlet_id' => ['required', TenantRule::exists('outlets')],
+                'user_id' => ['required', TenantRule::exists('users')],
                 'start_time' => 'required|date',
                 'end_time' => 'required|date',
                 'starting_cash' => 'required|numeric',

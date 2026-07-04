@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\Inventory;
 use App\Models\InventoryHistory;
+use App\Support\TenantRule;
 use App\Traits\ApiResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -25,11 +26,11 @@ class InventoryController extends Controller
             DB::beginTransaction();
 
             $request->validate([
-                'product_id' => 'required|exists:products,id',
-                'source_outlet_id' => 'required|exists:outlets,id',
-                'target_outlet_id' => 'required|exists:outlets,id|different:source_outlet_id',
+                'product_id' => ['required', TenantRule::exists('products')],
+                'source_outlet_id' => ['required', TenantRule::exists('outlets')],
+                'target_outlet_id' => ['required', TenantRule::exists('outlets'), 'different:source_outlet_id'],
                 'quantity' => 'required|integer|min:1',
-                'user_id' => 'required|exists:users,id',
+                'user_id' => ['required', TenantRule::exists('users')],
                 'notes' => 'nullable|string',
             ]);
 
@@ -141,9 +142,9 @@ class InventoryController extends Controller
     {
         try {
             $request->validate([
-                'product_id' => 'required|exists:products,id',
-                'outlet_id' => 'required|exists:outlets,id',
-                'user_id' => 'required|exists:users,id',
+                'product_id' => ['required', TenantRule::exists('products')],
+                'outlet_id' => ['required', TenantRule::exists('outlets')],
+                'user_id' => ['required', TenantRule::exists('users')],
                 'min_stock' => 'required|integer',
                 'quantity' => 'required|integer',
             ]);
@@ -182,9 +183,9 @@ class InventoryController extends Controller
     {
         try {
             $request->validate([
-                'product_id' => 'required|exists:products,id',
-                'outlet_id' => 'required|exists:outlets,id',
-                'user_id' => 'required|exists:users,id',
+                'product_id' => ['required', TenantRule::exists('products')],
+                'outlet_id' => ['required', TenantRule::exists('outlets')],
+                'user_id' => ['required', TenantRule::exists('users')],
                 'min_stock' => 'required|integer',
                 'quantity' => 'required|integer',
             ]);
