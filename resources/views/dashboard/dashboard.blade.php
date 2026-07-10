@@ -449,8 +449,8 @@
                 datasets: [{
                     label: 'Penjualan (Rp)',
                     data: salesData,
-                    backgroundColor: 'rgba(34, 197, 94, 0.7)', // Green color with transparency
-                    borderColor: 'rgba(34, 197, 94, 1)', // Solid green for border
+                    backgroundColor: 'rgba(37, 99, 235, 0.7)',
+                    borderColor: 'rgba(37, 99, 235, 1)',
                     borderWidth: 1
                 }]
             },

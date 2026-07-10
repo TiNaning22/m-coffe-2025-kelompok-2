@@ -779,7 +779,7 @@
                         th, td { border: 1px solid #ddd; padding: 8px; text-align: left; }
                         th { background-color: #f2f2f2; }
                         .text-right { text-align: right; }
-                        .text-blue-600 { color: green; }
+                        .text-blue-600 { color: #2563eb; }
                         .text-red-600 { color: red; }
                         .report-header {
                             display: flex;

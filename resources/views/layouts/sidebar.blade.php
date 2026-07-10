@@ -1,9 +1,8 @@
 ﻿<div class="sidebar bg-white text-gray-800 flex flex-col fixed h-full z-50" id="sidebar">
     <!-- Logo & Desktop Collapse Toggle -->
-    <div class="flex items-center justify-between px-4 py-4 border-b flex-shrink-0">
-        <div class="flex items-center min-w-0">
-            <img src="/images/m-coffe.png" alt="Laris" class="w-9 h-9 object-contain flex-shrink-0" />
-            <span class="ml-2 font-bold text-lg whitespace-nowrap sidebar-text sidebar-logo-text">Laris</span>
+    <div class="flex items-center justify-between px-2 py-0 flex-shrink-0">
+        <div class="flex items-center justify-center flex-1 min-w-0">
+            <img src="/images/laris.png" alt="Laris" class="w-56 h-24 object-contain flex-shrink-0" />
         </div>
         <button data-sidebar-toggle id="toggleSidebarBtn"
             class="hidden md:flex items-center justify-center w-8 h-8 rounded-lg text-gray-400 hover:text-gray-700 hover:bg-gray-100 transition-colors flex-shrink-0 ml-2"

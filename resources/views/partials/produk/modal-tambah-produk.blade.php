@@ -1,7 +1,7 @@
 ﻿<div id="modalTambahProduk" class="fixed inset-0 bg-black bg-opacity-50 z-50 hidden items-center justify-center p-4">
     <div class="bg-white w-full max-w-4xl rounded-2xl shadow-2xl max-h-[90vh] flex flex-col" onclick="event.stopPropagation()">
         <!-- Header -->
-        <div class="p-6 border-b bg-gradient-to-r from-blue-50 to-emerald-50 rounded-t-2xl">
+        <div class="p-6 border-b bg-gradient-to-r from-blue-50 to-blue-100 rounded-t-2xl">
             <div class="flex items-center justify-between">
                 <div>
                     <h2 class="text-2xl font-bold text-gray-800">Tambah Produk Baru</h2>

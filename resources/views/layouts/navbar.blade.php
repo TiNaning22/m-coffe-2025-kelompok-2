@@ -1,5 +1,5 @@
 ﻿<header class="bg-white shadow-sm z-40">
-    <div class="flex items-center justify-between px-4 py-3 sm:px-6 sm:py-4">
+    <div class="flex items-center justify-between px-4 sm:px-6" style="height: 64px;">
         <div class="flex items-center">
             <!-- Mobile menu button -->
             <button id="mobileMenuBtn" class="mr-4 md:hidden text-gray-500 hover:text-blue-700 transition-all">

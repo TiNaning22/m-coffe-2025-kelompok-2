@@ -453,7 +453,7 @@
                         th, td { border: 1px solid #ddd; padding: 8px; text-align: left; }
                         th { background-color: #f2f2f2; }
                         .text-right { text-align: right; }
-                        .text-blue-500 { color: green; }
+                        .text-blue-500 { color: #2563eb; }
                         .text-red-500 { color: red; }
                         .report-header {
                             display: flex;

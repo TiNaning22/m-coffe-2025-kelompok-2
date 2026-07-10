@@ -2,7 +2,7 @@
     <div class="bg-white w-full max-w-md rounded-2xl shadow-2xl flex flex-col mx-auto" onclick="event.stopPropagation()">
 
         {{-- Header --}}
-        <div class="p-6 border-b bg-gradient-to-r from-blue-50 to-emerald-50 rounded-t-2xl flex items-center justify-between">
+        <div class="p-6 border-b bg-gradient-to-r from-blue-50 to-blue-100 rounded-t-2xl flex items-center justify-between">
             <div>
                 <h3 class="text-xl font-bold text-gray-800">Tambah Stok</h3>
                 <p class="text-sm text-gray-500 mt-0.5">Catat pembelian bahan baku masuk</p>
