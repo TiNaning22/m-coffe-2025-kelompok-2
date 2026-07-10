@@ -77,7 +77,7 @@
                         </div>
                         <div>
                             <label class="block font-medium mb-2 text-gray-700" for="sku">SKU Produk</label>
-                            <input type="text" id="sku" name="sku" class="w-full border border-gray-300 rounded-xl px-4 py-3 text-sm focus:ring-1 focus:ring-[#3b6b0d] focus:border-[#3b6b0d] outline-none transition-all duration-200" placeholder="Biarkan kosong untuk generate otomatis">
+                            <input type="text" id="sku" name="sku" class="w-full border border-gray-300 rounded-xl px-4 py-3 text-sm focus:ring-1 focus:ring-[#2563EB] focus:border-[#2563EB] outline-none transition-all duration-200" placeholder="Biarkan kosong untuk generate otomatis">
                         </div>
                         <div>
                             <label class="block font-medium mb-2 text-gray-700" for="barcode">Barcode</label>
