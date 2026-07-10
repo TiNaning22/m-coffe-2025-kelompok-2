@@ -15,6 +15,13 @@ return Application::configure(basePath: dirname(__DIR__))
         // Percayai semua proxy (Railway load balancer) agar HTTPS dan IP terdeteksi benar
         $middleware->trustProxies(at: '*');
 
+        // /login dan /authenticate dipanggil langsung oleh frontend (bukan form Blade),
+        // sehingga tidak membawa CSRF token — kecualikan dari verifikasi.
+        $middleware->validateCsrfTokens(except: [
+            '/login',
+            '/authenticate',
+        ]);
+
         $middleware->alias([
             'role' => \App\Http\Middleware\CheckRole::class,
             'tenant' => \App\Http\Middleware\ResolveTenant::class,

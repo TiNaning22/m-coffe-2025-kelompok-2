@@ -5,7 +5,7 @@
 const ProductManager = (() => {
     // Private variables
     let produkHapusId = null;
-    let currentOutletId = parseInt(localStorage.getItem('selectedOutletId')) || 1;
+    let currentOutletId = parseInt(localStorage.getItem('selectedOutletId')) || parseInt(localStorage.getItem('outlet_id')) || 1;
     let currentOutletName = localStorage.getItem('currentOutletName') || 'M-Coffe Pusat';
     let bahanBakuList = []; // Untuk menyimpan daftar bahan baku
     let selectedBahanBaku = []; // Untuk menyimpan bahan baku yang dipilih
@@ -874,7 +874,6 @@ const ProductManager = (() => {
                 selectedBahanBaku.forEach((bahan, index) => {
                     formData.append(`recipes[${index}][raw_material_id]`, bahan.ingredient_id);
                     formData.append(`recipes[${index}][quantity]`, bahan.quantity);
-                    formData.append(`recipes[${index}][unit]`, bahan.unit);
                 });
             }
 
@@ -1061,6 +1060,7 @@ const ProductManager = (() => {
             // Load recipes if product is minuman
             if (productType === 'minuman' && product.recipes) {
                 editSelectedBahanBaku = product.recipes.map(recipe => ({
+                    id:              recipe.id,
                     ingredient_id:   recipe.raw_material_id,
                     ingredient_name: recipe.raw_material?.name || 'Bahan Baku',
                     quantity:        parseFloat(recipe.quantity),
@@ -1171,14 +1171,15 @@ const ProductManager = (() => {
                     return;
                 }
                 
-                // Add recipes data hanya untuk minuman
+                // Add recipes data hanya untuk minuman (sertakan id agar backend tahu mana update vs baru)
                 editSelectedBahanBaku.forEach((bahan, index) => {
+                    if (bahan.id) formData.append(`recipes[${index}][id]`, bahan.id);
                     formData.append(`recipes[${index}][raw_material_id]`, bahan.ingredient_id);
                     formData.append(`recipes[${index}][quantity]`, bahan.quantity);
                 });
             } else {
-                // Untuk makanan, hapus data resep jika ada
-                formData.append("remove_recipes", "true");
+                // Untuk makanan, sinyal hapus semua resep
+                formData.append("remove_recipes", "1");
             }
 
             const selectedOutlets = [];
@@ -1354,6 +1355,18 @@ const ProductManager = (() => {
         const savedOutletId = localStorage.getItem("selectedOutletId");
         if (savedOutletId && !isNaN(savedOutletId)) {
             return parseInt(savedOutletId);
+        }
+
+        // Fallback to login-stored outlet_id (set by login.blade.php)
+        const loginOutletId = localStorage.getItem("outlet_id");
+        if (loginOutletId && !isNaN(loginOutletId)) {
+            return parseInt(loginOutletId);
+        }
+
+        // Last resort: first outlet from preloaded cache
+        if (window.outletCache) {
+            const firstId = Object.keys(window.outletCache)[0];
+            if (firstId) return parseInt(firstId);
         }
 
         return 1;
@@ -1709,6 +1722,7 @@ const ProductManager = (() => {
                 checkbox.value = outlet.id;
                 checkbox.id = `outlet-${outlet.id}`;
                 checkbox.className = "w-4 h-4 text-orange-600 border-gray-300 rounded focus:ring-orange-500";
+                checkbox.checked = (outlet.id == currentOutletId);
 
                 const label = document.createElement("label");
                 label.htmlFor = `outlet-${outlet.id}`;

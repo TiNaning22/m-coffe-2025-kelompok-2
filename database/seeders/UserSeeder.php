@@ -2,6 +2,7 @@
 
 namespace Database\Seeders;
 
+use App\Models\Outlet;
 use App\Models\Shift;
 use App\Models\User;
 use Illuminate\Database\Seeder;
@@ -9,35 +10,37 @@ use Illuminate\Support\Facades\Hash;
 
 class UserSeeder extends Seeder
 {
-    /**
-     * Run the database seeds.
-     */
     public function run(): void
     {
-        // User::factory(20)->create();
+        $firstOutletId = Outlet::value('id');
 
-        User::create([
-            'name' => 'Admin',
-            'email' => 'admin@admin.com',
-            'password' => Hash::make('password'),
-            'role' => 'admin',
-            // 'foto_profil' => '2180321',
-        ]);
+        User::firstOrCreate(
+            ['email' => 'admin@admin.com'],
+            [
+                'name' => 'Admin',
+                'password' => Hash::make('password'),
+                'role' => 'admin',
+                'outlet_id' => $firstOutletId,
+            ]
+        );
 
-        $kasir = User::create([
-            'name' => 'Kasir',
-            'email' => 'kasir@kasir.com',
-            'password' => Hash::make('password'),
-            'role' => 'kasir',
-            // 'foto_profil' => '2180321',
-            'outlet_id' => 1
-        ]);
+        $kasir = User::firstOrCreate(
+            ['email' => 'kasir@kasir.com'],
+            [
+                'name' => 'Kasir',
+                'password' => Hash::make('password'),
+                'role' => 'kasir',
+                'outlet_id' => $firstOutletId,
+            ]
+        );
 
-        Shift::create([
-            'user_id' => $kasir->id,
-            'outlet_id' => $kasir->outlet_id,
-            'start_time' => now(),
-            'end_time' => now()->addHours(8),
-        ]);
+        Shift::firstOrCreate(
+            ['user_id' => $kasir->id],
+            [
+                'outlet_id' => $kasir->outlet_id,
+                'start_time' => now(),
+                'end_time' => now()->addHours(8),
+            ]
+        );
     }
 }
