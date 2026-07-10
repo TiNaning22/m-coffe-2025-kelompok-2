@@ -762,24 +762,26 @@
 
         // Handle successful login
         function handleSuccessfulLogin(data) {
-            // Simpan token dan data user
-            localStorage.setItem('token', data.data.token);
-            localStorage.setItem('role', data.data.user.role);
-            localStorage.setItem('user_id', data.data.user.id);
-            localStorage.setItem('name', data.data.user.name);
+            const user = data?.data?.user ?? {};
+            const token = data?.data?.token ?? '';
 
-            const userRole = data.data.user.role;
+            localStorage.setItem('token', token);
+            localStorage.setItem('role', user.role ?? '');
+            localStorage.setItem('user_id', user.id ?? '');
+            localStorage.setItem('name', user.name ?? '');
 
-            // Hanya simpan outlet_name dan outlet_id jika bukan admin
-            if (userRole !== 'admin') {
-                localStorage.setItem('outlet_name', data.data.user.outlet.name);
-                localStorage.setItem('outlet_id', data.data.user.outlet.id);
+            const userRole = user.role ?? '';
+
+            // Simpan outlet jika tersedia
+            if (user.outlet?.id) {
+                localStorage.setItem('outlet_name', user.outlet.name ?? '');
+                localStorage.setItem('outlet_id', user.outlet.id);
             }
 
             // Jika ada data shift, simpan juga
-            if (data.data.user.last_shift) {
-                localStorage.setItem('shift_id', data.data.user.last_shift.id);
-                localStorage.setItem('shift_data', JSON.stringify(data.data.user.last_shift));
+            if (user.last_shift?.id) {
+                localStorage.setItem('shift_id', user.last_shift.id);
+                localStorage.setItem('shift_data', JSON.stringify(user.last_shift));
             }
 
             // Tampilkan notifikasi sukses
@@ -836,23 +838,26 @@
                 }
 
                 // Simpan token dan data user
-                localStorage.setItem('token', data.data.token);
-                localStorage.setItem('role', data.data.user.role);
-                localStorage.setItem('user_id', data.data.user.id);
-                localStorage.setItem('name', data.data.user.name);
+                const user = data?.data?.user ?? {};
+                const token = data?.data?.token ?? '';
 
-                const userRole = data.data.user.role;
+                localStorage.setItem('token', token);
+                localStorage.setItem('role', user.role ?? '');
+                localStorage.setItem('user_id', user.id ?? '');
+                localStorage.setItem('name', user.name ?? '');
 
-                // Hanya simpan outlet_name dan outlet_id jika bukan admin
-                if (userRole !== 'admin') {
-                    localStorage.setItem('outlet_name', data.data.user.outlet.name);
-                    localStorage.setItem('outlet_id', data.data.user.outlet.id);
+                const userRole = user.role ?? '';
+
+                // Simpan outlet jika tersedia
+                if (user.outlet?.id) {
+                    localStorage.setItem('outlet_name', user.outlet.name ?? '');
+                    localStorage.setItem('outlet_id', user.outlet.id);
                 }
 
                 // Jika ada data shift, simpan juga
-                if (data.data.user.last_shift) {
-                    localStorage.setItem('shift_id', data.data.user.last_shift.id);
-                    localStorage.setItem('shift_data', JSON.stringify(data.data.user.last_shift));
+                if (user.last_shift?.id) {
+                    localStorage.setItem('shift_id', user.last_shift.id);
+                    localStorage.setItem('shift_data', JSON.stringify(user.last_shift));
                 }
 
                 // Arahkan ke halaman sesuai role

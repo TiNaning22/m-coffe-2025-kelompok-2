@@ -556,6 +556,8 @@ class ProductController extends Controller
                     $request->outlet_ids,
                     $request->user()->id
                 );
+            } elseif ($request->boolean('remove_recipes')) {
+                ProductRecipe::where('product_id', $product->id)->delete();
             }
 
             DB::commit();
@@ -659,11 +661,11 @@ class ProductController extends Controller
     public function getOutletProducts(Request $request, $outletId)
     {
         try {
-            $user    = $request->user();
-            $outlet  = Outlet::findOrFail($outletId);
+            $user      = $request->user();
+            $outlet    = Outlet::findOrFail($outletId);
             $isCashier = strtolower($user->role) === 'kasir';
-
-            $search  = trim((string) $request->query('search', ''));
+            $perPage   = max(1, (int) $request->query('per_page', 10));
+            $search    = trim((string) $request->query('search', ''));
 
             $products = $outlet->products()
                 ->with([
@@ -684,8 +686,8 @@ class ProductController extends Controller
                               ->orWhereRaw('LOWER(COALESCE(products.barcode,\'\')) LIKE ?', ["%{$lower}%"]);
                     });
                 })
-                ->get()
-                ->map(function ($product) use ($outlet) {
+                ->paginate($perPage)
+                ->through(function ($product) use ($outlet) {
                     return [
                         'id'          => $product->id,
                         'name'        => $product->name,

@@ -3,19 +3,18 @@
 namespace Database\Seeders;
 
 use Illuminate\Support\Str;
+use App\Models\Category;
+use App\Models\Outlet;
 use App\Models\Product;
-use App\Models\Inventory;
 use Illuminate\Database\Seeder;
-use Illuminate\Database\Console\Seeds\WithoutModelEvents;
 
 class ProductSeeder extends Seeder
 {
-    /**
-     * Run the database seeds.
-     */
     public function run(): void
     {
-        // Daftar Menu M-Coffee
+        $defaultCategoryId = Category::value('id');
+        $outletIds = Outlet::pluck('id')->all();
+
         $products = [
             'Coffee Latte', 'Coffee Butterscoth', 'Coffee Caramel', 'Green Tea', 'Peach Tea',
             'Matcha Oat Milk', 'Cheese Milk', '3 Shot Espresso', '4 Shot Espresso', '5 Shot Espresso',
@@ -31,34 +30,27 @@ class ProductSeeder extends Seeder
             'Pome Tea', 'Lemon Tea'
         ];
 
-        // ID Kategori Default (Ganti sesuai kebutuhan, misal ambil Category pertama)
-        $defaultCategoryId = 1; 
-        
-        // ID Outlet Default (Ganti sesuai kebutuhan jika inventory terhubung ke outlet)
-        $defaultOutletId = 1;
-
         foreach ($products as $productName) {
-            // 1. Buat Produk
-            $product = Product::create([
-                'name'        => $productName,
-                'sku'         => 'SKU-' . strtoupper(Str::slug($productName)) . '-' . rand(100, 999), // Generate SKU random
-                'barcode'     => rand(100000000000, 999999999999), // Generate dummy barcode
-                'description' => 'Deskripsi untuk ' . $productName,
-                'category_id' => $defaultCategoryId, // Pastikan ID ini ada di tabel categories
-                'price'       => 25000, // Harga default dummy
-                'unit'        => 'cup',
-                'is_active'   => true,
-            ]);
+            $slug = strtoupper(Str::slug($productName));
 
-            // 2. Buat Inventory (Quantity 50)
-            // Cek relasi di model Product, jika menggunakan hasOne 'inventory'
-            if ($product) {
-                // OPSI B: Jika menggunakan pivot table via outlets()
-                $product->outlets()->attach($defaultOutletId, [
-                    'quantity'  => 50,
-                    'min_stock' => 5
-                ]);
+            $product = Product::firstOrCreate(
+                ['sku' => 'SKU-' . $slug],
+                [
+                    'name'        => $productName,
+                    'barcode'     => rand(100000000000, 999999999999),
+                    'description' => 'Deskripsi untuk ' . $productName,
+                    'category_id' => $defaultCategoryId,
+                    'price'       => 25000,
+                    'unit'        => 'cup',
+                    'is_active'   => true,
+                ]
+            );
+
+            $attachData = [];
+            foreach ($outletIds as $outletId) {
+                $attachData[$outletId] = ['quantity' => 50, 'min_stock' => 5];
             }
+            $product->outlets()->syncWithoutDetaching($attachData);
         }
     }
 }
