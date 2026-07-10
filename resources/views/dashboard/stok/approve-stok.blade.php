@@ -1,4 +1,4 @@
-@extends('layouts.app')
+﻿@extends('layouts.app')
 
 @section('title', 'Approve Stok')
 
@@ -18,7 +18,7 @@
                 <i data-lucide="search" class="w-5 h-5 text-gray-400"></i>
             </span>
             <input type="text" id="searchInput" placeholder="Pencarian..."
-                class="w-full pl-10 pr-4 py-3 border rounded-lg text-base font-medium focus:outline-none focus:ring-2 focus:ring-[#3b6b0d] focus:border-transparent" />
+                class="w-full pl-10 pr-4 py-3 border rounded-lg text-base font-medium focus:outline-none focus:ring-2 focus:ring-[#2563EB] focus:border-transparent" />
         </div>
     </div>
 </div>
@@ -44,7 +44,7 @@
         <label for="reportDateInput" class="block text-sm font-medium text-gray-700 mb-1">Pilih Tanggal</label>
         <div class="relative">
             <input id="reportDateInput" type="text"
-                class="w-full sm:w-56 pl-10 pr-3 py-2 border border-gray-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-[#3b6b0d]"
+                class="w-full sm:w-56 pl-10 pr-3 py-2 border border-gray-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-[#2563EB]"
                 placeholder="Tanggal" />
             <span class="absolute inset-y-0 left-0 flex items-center pl-3 pointer-events-none">
                 <i data-lucide="calendar" class="w-4 h-4 text-gray-500"></i>
@@ -57,7 +57,7 @@
         <div class="flex flex-col items-center">
             <i data-lucide="alert-circle" class="w-10 h-10 text-red-500 mb-3"></i>
             <p class="text-gray-600 mb-2">Terjadi kesalahan saat memuat data</p>
-            <button id="retryButton" class="px-4 py-2 bg-orange-500 text-white rounded-md hover:bg-orange-600 transition-colors">Coba Lagi</button>
+            <button id="retryButton" class="px-4 py-2 bg-blue-500 text-white rounded-md hover:bg-blue-600 transition-colors">Coba Lagi</button>
         </div>
     </div>
 
@@ -94,7 +94,7 @@
             <div id="loadingState" class="py-8 flex flex-col items-center justify-center gap-2">
                 <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" 
                      stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" 
-                     class="animate-spin text-[#3b6b0d]">
+                     class="animate-spin text-[#2563EB]">
                     <path d="M21 12a9 9 0 1 1-6.219-8.56"/>
                 </svg>
                 <span class="text-gray-500">Memuat data permintaan perubahan stok...</span>
@@ -113,7 +113,7 @@
                             <button id="modalCancel" class="px-4 py-2 border border-gray-300 rounded-md text-gray-700 hover:bg-gray-50">
                                 Batal
                             </button>
-                            <button id="modalConfirm" class="px-4 py-2 bg-[#3b6b0d] text-white rounded-md hover:bg-[#335e0c]">
+                            <button id="modalConfirm" class="px-4 py-2 bg-[#2563EB] text-white rounded-md hover:bg-[#1D4ED8]">
                                 Konfirmasi
                             </button>
                         </div>
@@ -391,7 +391,7 @@ async function updateOutletNameDisplay(outletId) {
         if (isApproved) {
             title.textContent = 'Setujui Permintaan Stok';
             message.textContent = 'Anda yakin ingin menyetujui penyesuaian stok ini?';
-            document.getElementById('modalConfirm').className = 'px-4 py-2 bg-[#3b6b0d] text-white rounded-md hover:bg-[#335e0c]';
+            document.getElementById('modalConfirm').className = 'px-4 py-2 bg-[#2563EB] text-white rounded-md hover:bg-[#1D4ED8]';
         } else {
             title.textContent = 'Tolak Permintaan Stok';
             message.textContent = 'Anda yakin ingin menolak penyesuaian stok ini?';
@@ -529,7 +529,7 @@ async function updateOutletNameDisplay(outletId) {
             case 'shipment':
                 return {
                     label: 'Pengiriman',
-                    class: 'bg-green-100 text-green-700'
+                    class: 'bg-blue-100 text-blue-700'
                 };
             case 'purchase':
                 return {
@@ -652,8 +652,8 @@ async function updateOutletNameDisplay(outletId) {
             row.innerHTML = `
                 <td class="py-4">
                     <div class="flex items-center gap-3">
-                        <div class="w-10 h-10 rounded-md bg-green-100 flex items-center justify-center">
-                            <i data-lucide="${getProductIcon(product)}" class="w-5 h-5 text-[#3b6b0d]"></i>
+                        <div class="w-10 h-10 rounded-md bg-blue-100 flex items-center justify-center">
+                            <i data-lucide="${getProductIcon(product)}" class="w-5 h-5 text-[#2563EB]"></i>
                         </div>
                         <div>
                             <span class="font-semibold block">${product.name || 'N/A'}</span>
@@ -662,7 +662,7 @@ async function updateOutletNameDisplay(outletId) {
                     </div>
                 </td>
                 <td class="py-4 font-bold text-center">${item.quantity_before}</td>
-                <td class="py-4 font-bold text-center ${item.quantity_change > 0 ? 'text-green-600' : 'text-red-600'}">
+                <td class="py-4 font-bold text-center ${item.quantity_change > 0 ? 'text-blue-600' : 'text-red-600'}">
                     ${item.quantity_change > 0 ? '+' : ''}${item.quantity_change}
                 </td>
                 <td class="py-4 font-bold text-center">${item.quantity_after}</td>
@@ -682,7 +682,7 @@ async function updateOutletNameDisplay(outletId) {
                 <td class="py-4 text-center">
                     ${item.status === 'pending' ? `
                     <div class="flex gap-2 justify-center">
-                        <button onclick="showConfirmationModal(${item.id}, true)" class="p-2 rounded-md bg-green-100 text-green-600 hover:bg-green-200 transition-colors">
+                        <button onclick="showConfirmationModal(${item.id}, true)" class="p-2 rounded-md bg-blue-100 text-blue-600 hover:bg-blue-200 transition-colors">
                             <i data-lucide="check" class="w-5 h-5"></i>
                         </button>
                         <button onclick="showConfirmationModal(${item.id}, false)" class="p-2 rounded-md bg-red-100 text-red-600 hover:bg-red-200 transition-colors">
@@ -741,7 +741,7 @@ async function updateOutletNameDisplay(outletId) {
     function getStatusLabel(status) {
         const statusMap = {
             'pending': { label: 'Menunggu', class: 'bg-yellow-100 text-yellow-700' },
-            'approved': { label: 'Disetujui', class: 'bg-green-100 text-green-700' },
+            'approved': { label: 'Disetujui', class: 'bg-blue-100 text-blue-700' },
             'rejected': { label: 'Ditolak', class: 'bg-red-100 text-red-700' },
             'default': { label: status, class: 'bg-gray-100 text-gray-700' }
         };
@@ -753,7 +753,7 @@ async function updateOutletNameDisplay(outletId) {
         const alertContainer = document.getElementById('alertContainer');
         const alert = document.createElement('div');
         alert.className = `p-4 rounded-md shadow-md ${
-            type === 'success' ? 'bg-green-100 text-[#3b6b0d]' : 'bg-red-100 text-red-700'
+            type === 'success' ? 'bg-blue-100 text-[#2563EB]' : 'bg-red-100 text-red-700'
         } animate-fadeIn`;
         alert.innerHTML = `
             <div class="flex items-center gap-2">

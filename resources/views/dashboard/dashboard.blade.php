@@ -1,4 +1,4 @@
-@extends('layouts.app')
+﻿@extends('layouts.app')
 
 @section('title', 'Dashboard')
 
@@ -76,7 +76,7 @@
                 
                 <div class="flex justify-between mt-4 pt-4 border-t border-gray-200">
                     <button id="cancelDateRange" class="px-3 py-1 text-sm text-gray-600 hover:bg-gray-100 rounded">Batal</button>
-                    <button id="applyDateRange" class="px-3 py-1 text-sm bg-green-600 text-white rounded hover:bg-green-700">Terapkan</button>
+                    <button id="applyDateRange" class="px-3 py-1 text-sm bg-blue-600 text-white rounded hover:bg-blue-700">Terapkan</button>
                 </div>
             </div>
         </div>
@@ -91,8 +91,8 @@
                 <p class="text-sm text-gray-500">Total Penjualan</p>
                 <p class="text-xl font-bold" id="totalSales">Loading...</p>
             </div>
-            <div class="bg-green-100 p-2 rounded-lg">
-                <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="text-green-500">
+            <div class="bg-blue-100 p-2 rounded-lg">
+                <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="text-blue-500">
                     <path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"></path>
                     <line x1="3" y1="6" x2="21" y2="6"></line>
                     <path d="M16 10a4 4 0 0 1-8 0"></path>
@@ -124,8 +124,8 @@
                 <p class="text-sm text-gray-500">Total Item Terjual</p>
                 <p class="text-xl font-bold" id="totalItems">Loading...</p>
             </div>
-            <div class="bg-green-100 p-2 rounded-lg">
-                <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="text-green-500">
+            <div class="bg-blue-100 p-2 rounded-lg">
+                <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="text-blue-500">
                     <path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"></path>
                     <polyline points="3.27 6.96 12 12.01 20.73 6.96"></polyline>
                     <line x1="12" y1="22.08" x2="12" y2="12"></line>
@@ -159,7 +159,7 @@
     <div class="bg-white rounded-lg p-4 card-shadow mb-6">
         <h3 class="font-semibold text-gray-800 mb-4">Overview</h3>
         <p class="text-sm text-gray-600 mb-2">Data penjualan untuk <span class="outlet-name">loading</span></p>
-        <p class="text-xl font-bold text-green-500 mb-4" id="totalSalesOverview">Loading...</p>
+        <p class="text-xl font-bold text-blue-500 mb-4" id="totalSalesOverview">Loading...</p>
         
         <!-- Bar Chart Container -->
         <div class="relative h-64">
@@ -182,7 +182,7 @@
                         <p class="font-medium">Loading...</p>
                         <p class="text-sm text-gray-500">Qty: -</p>
                     </div>
-                    <p class="font-bold text-green-500">Rp -</p>
+                    <p class="font-bold text-blue-500">Rp -</p>
                 </div>
             </div>
         </div>
@@ -414,7 +414,7 @@
                     <p class="font-medium">${product.name}</p>
                     <p class="text-sm text-gray-500">Qty: ${product.quantity}</p>
                 </div>
-                <p class="font-bold text-green-500">${formatCurrency(product.total)}</p>
+                <p class="font-bold text-blue-500">${formatCurrency(product.total)}</p>
             `;
             container.appendChild(productElement);
         });
@@ -570,9 +570,9 @@
                 
                 // Highlight selected range
                 if (startDate && endDate && currentDay >= startDate && currentDay <= endDate) {
-                    day.className += ' bg-green-100 text-green-600';
+                    day.className += ' bg-blue-100 text-blue-600';
                 } else if (startDate && !endDate && currentDay.getTime() === startDate.getTime()) {
-                    day.className += ' bg-green-600 text-white';
+                    day.className += ' bg-blue-600 text-white';
                 }
                 
                 day.addEventListener('click', function() {

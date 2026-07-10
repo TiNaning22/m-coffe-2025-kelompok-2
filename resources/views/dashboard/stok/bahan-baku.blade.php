@@ -1,4 +1,4 @@
-@extends('layouts.app')
+﻿@extends('layouts.app')
 
 @section('title', 'Manajemen Bahan Baku')
 
@@ -23,7 +23,7 @@
     </div>
     <button id="btnTambahBahanBaku"
             class="inline-flex items-center gap-2 px-5 py-2.5 text-sm font-semibold text-white
-                   bg-green-600 hover:bg-green-700 active:bg-green-800
+                   bg-blue-600 hover:bg-blue-700 active:bg-blue-800
                    rounded-lg shadow transition-colors">
         <i data-lucide="plus" class="w-4 h-4"></i>
         Tambah Bahan Baku
@@ -34,13 +34,13 @@
 <div class="bg-white rounded-xl border border-gray-100 shadow-sm p-4 mb-5
             flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
     <div class="flex items-start gap-3">
-        <div class="p-2 bg-green-50 rounded-lg shrink-0">
-            <i data-lucide="store" class="w-5 h-5 text-green-600"></i>
+        <div class="p-2 bg-blue-50 rounded-lg shrink-0">
+            <i data-lucide="store" class="w-5 h-5 text-blue-600"></i>
         </div>
         <div>
             <p class="text-sm font-semibold text-gray-800">
                 Outlet Aktif:
-                <span id="currentOutletName" class="text-green-600">Memuat&hellip;</span>
+                <span id="currentOutletName" class="text-blue-600">Memuat&hellip;</span>
             </p>
             <p class="text-xs text-gray-500 mt-0.5">
                 Menampilkan bahan baku untuk outlet
@@ -53,8 +53,8 @@
 {{-- ===== Stats Cards ===== --}}
 <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4 mb-6">
     <div class="bg-white p-4 rounded-xl border border-gray-100 shadow-sm flex items-center gap-4">
-        <div class="w-11 h-11 bg-green-50 rounded-xl flex items-center justify-center shrink-0">
-            <i data-lucide="package" class="w-5 h-5 text-green-600"></i>
+        <div class="w-11 h-11 bg-blue-50 rounded-xl flex items-center justify-center shrink-0">
+            <i data-lucide="package" class="w-5 h-5 text-blue-600"></i>
         </div>
         <div>
             <p class="text-xs text-gray-500">Total Bahan Baku</p>
@@ -71,8 +71,8 @@
         </div>
     </div>
     <div class="bg-white p-4 rounded-xl border border-gray-100 shadow-sm flex items-center gap-4">
-        <div class="w-11 h-11 bg-orange-50 rounded-xl flex items-center justify-center shrink-0">
-            <i data-lucide="alert-triangle" class="w-5 h-5 text-orange-500"></i>
+        <div class="w-11 h-11 bg-blue-50 rounded-xl flex items-center justify-center shrink-0">
+            <i data-lucide="alert-triangle" class="w-5 h-5 text-blue-500"></i>
         </div>
         <div>
             <p class="text-xs text-gray-500">Stok Menipis</p>
@@ -101,12 +101,12 @@
             <input type="text" id="searchBahanBaku"
                    placeholder="Cari nama atau kode&hellip;"
                    class="w-full pl-9 pr-9 py-2 border border-gray-200 rounded-lg text-sm
-                          focus:outline-none focus:ring-2 focus:ring-green-200 focus:border-green-400
+                          focus:outline-none focus:ring-2 focus:ring-blue-200 focus:border-blue-400
                           transition placeholder:text-gray-400"
                    autocomplete="off">
             <span id="searchSpinner"
                   class="hidden absolute right-3 top-1/2 -translate-y-1/2 pointer-events-none">
-                <svg class="animate-spin w-4 h-4 text-green-400"
+                <svg class="animate-spin w-4 h-4 text-blue-400"
                      xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
                     <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"/>
                     <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z"/>
@@ -116,7 +116,7 @@
 
         <select id="filterStatus"
                 class="border border-gray-200 rounded-lg px-3 py-2 text-sm bg-white
-                       focus:outline-none focus:ring-2 focus:ring-green-200 focus:border-green-400
+                       focus:outline-none focus:ring-2 focus:ring-blue-200 focus:border-blue-400
                        transition text-gray-700 cursor-pointer">
             <option value="">Semua Status</option>
             <option value="1">Aktif</option>
@@ -131,7 +131,7 @@
         <div id="tableLoadingOverlay"
              class="hidden absolute inset-0 z-20 bg-white/75 backdrop-blur-[1px] flex items-center justify-center">
             <div class="inline-flex items-center gap-2.5 bg-white border border-gray-200 rounded-xl px-5 py-3 shadow-lg">
-                <svg class="animate-spin w-5 h-5 text-green-500 shrink-0"
+                <svg class="animate-spin w-5 h-5 text-blue-500 shrink-0"
                      xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
                     <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"/>
                     <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z"/>
@@ -433,7 +433,7 @@ function renderTable(forceEmpty = false) {
         const isLow     = item.is_low_stock;
 
         const stokCls   = isLow ? 'text-red-600 font-semibold' : 'text-gray-700';
-        const statusCls = item.is_active ? 'bg-green-100 text-green-700' : 'bg-gray-100 text-gray-500';
+        const statusCls = item.is_active ? 'bg-blue-100 text-blue-700' : 'bg-gray-100 text-gray-500';
 
         const row = document.createElement('tr');
         row.className = 'border-b border-gray-50 hover:bg-gray-50/70 transition-colors';
@@ -465,7 +465,7 @@ function renderTable(forceEmpty = false) {
             </td>
             <td class="py-3 px-4">
                 <div class="flex items-center justify-center gap-0.5">
-                    <button class="p-1.5 rounded-lg text-green-600 hover:bg-green-50 transition-colors add-stock-btn"
+                    <button class="p-1.5 rounded-lg text-blue-600 hover:bg-blue-50 transition-colors add-stock-btn"
                             data-id="${item.id}" title="Tambah Stok">
                         <i data-lucide="plus-circle" class="w-4 h-4 pointer-events-none"></i>
                     </button>
@@ -505,7 +505,7 @@ function generatePageButtons(current, last) {
     for (const p of sorted) {
         if (prev !== null && p - prev > 1) html += '<span class="px-2 text-gray-400 select-none">…</span>';
         const cls = p === current
-            ? 'bg-green-500 text-white border-green-500 font-medium'
+            ? 'bg-blue-500 text-white border-blue-500 font-medium'
             : 'hover:bg-gray-100 text-gray-700';
         html += `<button class="page-num-btn px-3 py-1.5 text-xs border rounded-lg transition-colors ${cls}" data-page="${p}">${p}</button>`;
         prev = p;
@@ -541,7 +541,7 @@ function renderPagination() {
             <span class="text-xs">Tampilkan</span>
             <select id="perPageSelectBB"
                     class="border border-gray-200 rounded-lg px-2 py-1 text-xs bg-white
-                           focus:outline-none focus:ring-2 focus:ring-green-200 focus:border-green-400
+                           focus:outline-none focus:ring-2 focus:ring-blue-200 focus:border-blue-400
                            shadow-sm cursor-pointer">
                 ${[10, 25, 50, 100].map(n => `<option value="${n}"${n == pp ? ' selected' : ''}>${n}</option>`).join('')}
             </select>
@@ -858,7 +858,7 @@ window.showRiwayatStokModal = async function(id) {
         }
 
         const tipeMap = {
-            purchase:   { label: 'Pembelian',   cls: 'bg-green-100 text-green-700'  },
+            purchase:   { label: 'Pembelian',   cls: 'bg-blue-100 text-blue-700'  },
             sale:       { label: 'Penjualan',   cls: 'bg-red-100 text-red-700'     },
             adjustment: { label: 'Penyesuaian', cls: 'bg-blue-100 text-blue-700'   },
         };
@@ -866,7 +866,7 @@ window.showRiwayatStokModal = async function(id) {
         tbody.innerHTML = histories.map(h => {
             const tipe   = tipeMap[h.type] || { label: h.type, cls: 'bg-gray-100 text-gray-600' };
             const change = parseFloat(h.quantity_change);
-            const chCls  = change >= 0 ? 'text-green-600 font-medium' : 'text-red-600 font-medium';
+            const chCls  = change >= 0 ? 'text-blue-600 font-medium' : 'text-red-600 font-medium';
             const note   = h.notes || h.user?.name || '—';
             const tgl    = new Date(h.created_at).toLocaleDateString('id-ID', { day: '2-digit', month: 'short', year: 'numeric' });
 
@@ -893,7 +893,7 @@ function showAlert(type, message) {
     const container = document.getElementById('alertContainer');
     const id = 'alert-' + Date.now();
     const configs = {
-        success: { bg: 'bg-green-50', border: 'border-green-200', text: 'text-green-800', icon: 'check-circle',  ic: 'text-green-500' },
+        success: { bg: 'bg-blue-50', border: 'border-blue-200', text: 'text-blue-800', icon: 'check-circle',  ic: 'text-blue-500' },
         error:   { bg: 'bg-red-50',   border: 'border-red-200',   text: 'text-red-800',   icon: 'alert-circle',  ic: 'text-red-500'   },
         info:    { bg: 'bg-blue-50',  border: 'border-blue-200',  text: 'text-blue-800',  icon: 'info',          ic: 'text-blue-500'  },
     };

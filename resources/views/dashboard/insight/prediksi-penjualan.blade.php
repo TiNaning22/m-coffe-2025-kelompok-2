@@ -1,4 +1,4 @@
-@extends('layouts.app')
+﻿@extends('layouts.app')
 
 @section('title', 'Prediksi Tren Penjualan')
 
@@ -12,7 +12,7 @@
 <!-- Loading Overlay -->
 <div id="loadingOverlay" class="fixed inset-0 bg-black bg-opacity-50 z-40 flex items-center justify-center hidden">
     <div class="bg-white rounded-lg p-6 flex items-center gap-3">
-        <div class="animate-spin rounded-full h-8 w-8 border-t-2 border-b-2 border-[#3b6b0d]"></div>
+        <div class="animate-spin rounded-full h-8 w-8 border-t-2 border-b-2 border-[#2563EB]"></div>
         <span class="text-gray-700 font-medium">Memuat data prediksi...</span>
     </div>
 </div>
@@ -22,11 +22,11 @@
     <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-3">
         <h1 class="text-4xl font-bold text-gray-800">Prediksi Tren Penjualan</h1>
         <div class="flex gap-2">
-            <button onclick="refreshPredictions()" class="px-4 py-2 bg-[#3b6b0d] text-white rounded-lg hover:bg-[#2d550a] flex items-center gap-2">
+            <button onclick="refreshPredictions()" class="px-4 py-2 bg-[#2563EB] text-white rounded-lg hover:bg-[#2d550a] flex items-center gap-2">
                 <i data-lucide="refresh-cw" class="w-5 h-5"></i>
                 Refresh Prediksi
             </button>
-            <button onclick="exportPredictions()" class="px-4 py-2 bg-white text-green-500 border border-green-500 rounded-lg hover:bg-green-50 flex items-center gap-2">
+            <button onclick="exportPredictions()" class="px-4 py-2 bg-white text-blue-500 border border-blue-500 rounded-lg hover:bg-blue-50 flex items-center gap-2">
                 <i data-lucide="file-text" class="w-5 h-5"></i>
                 Ekspor
             </button>
@@ -38,8 +38,8 @@
 <div class="bg-white rounded-md p-4 shadow-md mb-4">
     <div class="flex flex-col md:flex-row md:items-center gap-4">
         <div class="flex items-start gap-3">
-            <div class="bg-green-100 p-2 rounded-lg">
-                <i data-lucide="calendar" class="w-6 h-6 text-green-600"></i>
+            <div class="bg-blue-100 p-2 rounded-lg">
+                <i data-lucide="calendar" class="w-6 h-6 text-blue-600"></i>
             </div>
             <div>
                 <h4 class="text-lg font-semibold text-gray-800 mb-1">Pilih Periode Analisis</h4>
@@ -51,7 +51,7 @@
             <div class="flex-1">
                 <label class="block text-sm font-medium text-gray-700 mb-1">Tanggal Mulai</label>
                 <div class="relative">
-                    <input type="date" id="startDate" class="w-full px-4 py-2 border rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-[#3b6b0d]">
+                    <input type="date" id="startDate" class="w-full px-4 py-2 border rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-[#2563EB]">
                     <span class="absolute inset-y-0 right-0 pr-3 flex items-center pointer-events-none">
                         <i data-lucide="calendar" class="w-4 h-4 text-gray-400"></i>
                     </span>
@@ -61,7 +61,7 @@
             <div class="flex-1">
                 <label class="block text-sm font-medium text-gray-700 mb-1">Tanggal Akhir</label>
                 <div class="relative">
-                    <input type="date" id="endDate" class="w-full px-4 py-2 border rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-[#3b6b0d]">
+                    <input type="date" id="endDate" class="w-full px-4 py-2 border rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-[#2563EB]">
                     <span class="absolute inset-y-0 right-0 pr-3 flex items-center pointer-events-none">
                         <i data-lucide="calendar" class="w-4 h-4 text-gray-400"></i>
                     </span>
@@ -69,7 +69,7 @@
             </div>
             
             <div class="flex items-end">
-                <button onclick="fetchDataWithDates()" class="px-4 py-2 bg-[#3b6b0d] text-white rounded-lg hover:bg-[#2d550a] flex items-center gap-2">
+                <button onclick="fetchDataWithDates()" class="px-4 py-2 bg-[#2563EB] text-white rounded-lg hover:bg-[#2d550a] flex items-center gap-2">
                     <i data-lucide="filter" class="w-4 h-4"></i>
                     Terapkan
                 </button>
@@ -91,9 +91,9 @@
     
     <!-- Kanan: AI Status -->
     <div class="flex items-center gap-2 bg-gray-100 text-gray-700 px-4 py-2 rounded-lg border">
-        <i data-lucide="brain" class="w-5 h-5 text-[#3b6b0d]"></i>
+        <i data-lucide="brain" class="w-5 h-5 text-[#2563EB]"></i>
         <span class="text-sm font-medium">AI Analysis Active</span>
-        <div class="w-2 h-2 bg-green-400 rounded-full animate-pulse"></div>
+        <div class="w-2 h-2 bg-blue-400 rounded-full animate-pulse"></div>
     </div>
 </div>
 
@@ -110,7 +110,7 @@
                 <p class="text-sm text-gray-600">Produk</p>
                 <p id="productName" class="text-lg font-bold text-gray-800">-</p>
             </div>
-            <i data-lucide="package" class="w-8 h-8 text-green-600"></i>
+            <i data-lucide="package" class="w-8 h-8 text-blue-600"></i>
         </div>
     </div>
     
@@ -140,7 +140,7 @@
                 <p class="text-sm text-gray-600">Total Hari Data</p>
                 <p id="totalDays" class="text-lg font-bold text-gray-800">-</p>
             </div>
-            <i data-lucide="calendar" class="w-8 h-8 text-orange-600"></i>
+            <i data-lucide="calendar" class="w-8 h-8 text-blue-600"></i>
         </div>
     </div>
 </div>
@@ -156,9 +156,9 @@
         
         <!-- Model Info -->
         <div class="flex items-center gap-2 bg-gray-100 text-gray-700 px-4 py-2 rounded-lg border">
-            <i data-lucide="brain" class="w-5 h-5 text-[#3b6b0d]"></i>
+            <i data-lucide="brain" class="w-5 h-5 text-[#2563EB]"></i>
             <span id="modelMethod" class="text-sm font-medium">-</span>
-            <div class="w-2 h-2 bg-green-400 rounded-full animate-pulse"></div>
+            <div class="w-2 h-2 bg-blue-400 rounded-full animate-pulse"></div>
         </div>
     </div>
 
@@ -188,7 +188,7 @@
                 <tr id="loadingRow">
                     <td colspan="6" class="py-8 text-center text-gray-500">
                         <div class="flex flex-col items-center gap-2">
-                            <div class="animate-spin rounded-full h-8 w-8 border-b-2 border-green-600"></div>
+                            <div class="animate-spin rounded-full h-8 w-8 border-b-2 border-blue-600"></div>
                             <span>Pilih periode tanggal terlebih dahulu</span>
                         </div>
                     </td>
@@ -211,12 +211,12 @@
             <p id="modelMethodDetail" class="text-sm text-blue-700">-</p>
         </div>
         
-        <div class="bg-green-50 border border-green-200 rounded-lg p-4">
+        <div class="bg-blue-50 border border-blue-200 rounded-lg p-4">
             <div class="flex items-center gap-2 mb-2">
-                <i data-lucide="bar-chart-3" class="w-5 h-5 text-green-600"></i>
-                <h4 class="font-semibold text-green-800">AIC Score</h4>
+                <i data-lucide="bar-chart-3" class="w-5 h-5 text-blue-600"></i>
+                <h4 class="font-semibold text-blue-800">AIC Score</h4>
             </div>
-            <p id="aicScore" class="text-sm text-green-700">-</p>
+            <p id="aicScore" class="text-sm text-blue-700">-</p>
         </div>
         
         <div class="bg-purple-50 border border-purple-200 rounded-lg p-4">
@@ -234,8 +234,8 @@
     <h3 class="text-lg font-bold text-gray-800 mb-4">Insights & Rekomendasi</h3>
     
     <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
-        <div class="bg-green-50 border border-green-200 rounded-xl p-5">
-            <h4 class="font-bold text-lg text-green-800 mb-3 flex items-center gap-2">
+        <div class="bg-blue-50 border border-blue-200 rounded-xl p-5">
+            <h4 class="font-bold text-lg text-blue-800 mb-3 flex items-center gap-2">
                 <i data-lucide="lightbulb" class="w-5 h-5"></i>
                 Analisis Prediksi
             </h4>
@@ -514,8 +514,8 @@
             const productCard = document.getElementById('productInfoCard');
             productCard.innerHTML = `
                 <div class="flex items-start gap-3">
-                    <div class="bg-green-100 p-2 rounded-lg">
-                        <i data-lucide="package" class="w-6 h-6 text-green-600"></i>
+                    <div class="bg-blue-100 p-2 rounded-lg">
+                        <i data-lucide="package" class="w-6 h-6 text-blue-600"></i>
                     </div>
                     <div class="flex-1">
                         <h4 class="text-lg font-semibold text-gray-800 mb-1">${productInfo.product_name}</h4>
@@ -745,7 +745,7 @@
             const range = upperBound - lowerBound;
             
             // Determine confidence level based on range
-            let confidenceColor = 'bg-green-100 text-green-700';
+            let confidenceColor = 'bg-blue-100 text-blue-700';
             let confidenceText = 'Tinggi';
             
             if (range > 30) {
@@ -829,12 +829,12 @@
         const trend = analysis.trend_analysis;
         insightsHtml += `
             <div class="flex items-start gap-3">
-                <div class="bg-green-100 p-2 rounded-lg flex-shrink-0">
-                    <i data-lucide="trending-up" class="w-4 h-4 text-green-600"></i>
+                <div class="bg-blue-100 p-2 rounded-lg flex-shrink-0">
+                    <i data-lucide="trending-up" class="w-4 h-4 text-blue-600"></i>
                 </div>
                 <div>
-                    <div class="font-medium text-green-800 mb-1">Analisis Tren</div>
-                    <div class="text-sm text-green-700">
+                    <div class="font-medium text-blue-800 mb-1">Analisis Tren</div>
+                    <div class="text-sm text-blue-700">
                         ${trend.interpretation}
                     </div>
                     <div class="text-xs text-gray-500 mt-1">
@@ -891,12 +891,12 @@
         const dailyStock = stockRec.daily_stock;
         stockHtml += `
             <div class="flex items-start gap-3">
-                <div class="bg-orange-100 p-2 rounded-lg flex-shrink-0">
-                    <i data-lucide="package" class="w-4 h-4 text-orange-600"></i>
+                <div class="bg-blue-100 p-2 rounded-lg flex-shrink-0">
+                    <i data-lucide="package" class="w-4 h-4 text-blue-600"></i>
                 </div>
                 <div>
-                    <div class="font-medium text-orange-800 mb-1">Persediaan Harian</div>
-                    <div class="text-sm text-orange-700">
+                    <div class="font-medium text-blue-800 mb-1">Persediaan Harian</div>
+                    <div class="text-sm text-blue-700">
                         ${dailyStock.interpretation}
                     </div>
                     <div class="text-xs text-gray-500 mt-1">
@@ -929,12 +929,12 @@
         const reorderPoint = stockRec.reorder_point;
         stockHtml += `
             <div class="flex items-start gap-3">
-                <div class="bg-green-100 p-2 rounded-lg flex-shrink-0">
-                    <i data-lucide="truck" class="w-4 h-4 text-green-600"></i>
+                <div class="bg-blue-100 p-2 rounded-lg flex-shrink-0">
+                    <i data-lucide="truck" class="w-4 h-4 text-blue-600"></i>
                 </div>
                 <div>
-                    <div class="font-medium text-green-800 mb-1">Titik Pemesanan Ulang</div>
-                    <div class="text-sm text-green-700">
+                    <div class="font-medium text-blue-800 mb-1">Titik Pemesanan Ulang</div>
+                    <div class="text-sm text-blue-700">
                         ${reorderPoint.interpretation}
                     </div>
                     <div class="text-xs text-gray-500 mt-1">
@@ -1126,8 +1126,8 @@
         const alert = document.createElement('div');
         alert.className = `px-4 py-3 rounded-lg shadow-lg transform transition-all duration-300 animate-slideIn ${
             type === 'error' ? 'bg-red-50 text-red-800 border-l-4 border-red-500' : 
-            type === 'success' ? 'bg-green-50 text-green-800 border-l-4 border-green-500' : 
-            'bg-orange-50 text-orange-800 border-l-4 border-orange-500'
+            type === 'success' ? 'bg-blue-50 text-blue-800 border-l-4 border-blue-500' : 
+            'bg-blue-50 text-blue-800 border-l-4 border-blue-500'
         }`;
         
         const icon = type === 'error' ? 'alert-circle' : 

@@ -1,4 +1,4 @@
-@extends('layouts.app')
+﻿@extends('layouts.app')
 
 @section('title', 'Riwayat Stok')
 
@@ -14,11 +14,11 @@
     <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-3">
        <h1 class="text-4xl font-bold text-gray-800">Riwayat Stok</h1>
         <div class="flex gap-2">
-            <button onclick="printReport()" class="px-4 py-2 bg-white text-orange-500 border border-orange-500 rounded-lg hover:bg-orange-50 flex items-center gap-2">
+            <button onclick="printReport()" class="px-4 py-2 bg-white text-blue-500 border border-blue-500 rounded-lg hover:bg-blue-50 flex items-center gap-2">
                 <i data-lucide="printer" class="w-5 h-5"></i>
                 Cetak
             </button>
-            <button onclick="exportReport()" class="px-4 py-2 bg-white text-green-500 border border-green-500 rounded-lg hover:bg-green-50 flex items-center gap-2">
+            <button onclick="exportReport()" class="px-4 py-2 bg-white text-blue-500 border border-blue-500 rounded-lg hover:bg-blue-50 flex items-center gap-2">
                 <i data-lucide="file-text" class="w-5 h-5"></i>
                 Ekspor
             </button>
@@ -40,7 +40,7 @@
 <!-- Main Content -->
 <div class="bg-white rounded-lg shadow p-6 mb-6">
      <h1 class="text-3xl font-bold text-gray-800">Laporan Stok</h1>
-        <p class="text-sm text-gray-600">Perubahan stok produk di <span id="outletName2">M-Coffe Pusat</span></p>
+        <p class="text-sm text-gray-600">Perubahan stok produk di <span id="outletName2">Laris Pusat</span></p>
         
     <!-- Filter + Search -->
     <div class="flex flex-col md:flex-row md:items-end gap-4 mt-4 w-full">
@@ -53,7 +53,7 @@
                         <i data-lucide="calendar" class="w-5 h-5 text-gray-400"></i>
                     </span>
                     <input type="text" id="dateRange" placeholder="Pilih rentang tanggal"
-                        class="w-full pl-10 pr-4 py-2 border rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-[#3b6b0d]" />
+                        class="w-full pl-10 pr-4 py-2 border rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-[#2563EB]" />
                 </div>
             </div>
         </div>
@@ -65,7 +65,7 @@
                     <i data-lucide="search" class="w-5 h-5 text-gray-400"></i>
                 </span>
                 <input type="text" id="searchInput" placeholder="Cari produk..."
-                    class="w-full pl-10 pr-4 py-2 border rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-[#3b6b0d]" />
+                    class="w-full pl-10 pr-4 py-2 border rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-[#2563EB]" />
             </div>
         </div>
     </div>
@@ -75,7 +75,7 @@
         <div id="loadingState" class="flex flex-col items-center justify-center gap-2">
             <svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 24 24" fill="none" 
                  stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" 
-                 class="animate-spin text-[#3b6b0d]">
+                 class="animate-spin text-[#2563EB]">
                 <path d="M21 12a9 9 0 1 1-6.219-8.56"/>
             </svg>
             <span class="text-gray-500">Memuat data...</span>
@@ -119,7 +119,7 @@
         <!-- Table: Kiriman Pabrik -->
         <div id="shipmentContainer" class="hidden">
             <h2 class="text-xl font-bold text-gray-800 mb-4 flex items-center gap-2">
-                <i data-lucide="truck" class="w-5 h-5 text-green-500"></i>
+                <i data-lucide="truck" class="w-5 h-5 text-blue-500"></i>
                 Kiriman Pabrik
             </h2>
             
@@ -637,7 +637,7 @@
             const row = document.createElement('tr');
             
             // Determine if total change is positive or negative for styling
-            const changeClass = parseInt(product.total_quantity_changed) >= 0 ? 'text-green-600' : 'text-red-600';
+            const changeClass = parseInt(product.total_quantity_changed) >= 0 ? 'text-blue-600' : 'text-red-600';
             
             row.innerHTML = `
                 <td class="py-4 px-4">${product.product_name}</td>
@@ -646,7 +646,7 @@
                 <td class="py-4 px-4 text-right ${changeClass}">${parseInt(product.total_quantity_changed) >= 0 ? '+' : ''}${product.total_quantity_changed} ${product.unit || 'pcs'}</td>
                 <td class="py-4 px-4 text-right">${product.total_entries}</td>
                 <td class="py-4 px-4 text-right">
-                    <button onclick="showStockHistory('${type}', '${product.product_id}', '${product.product_name}', '${product.sku}')" class="text-[#3b6b0d] hover:text-[#335e0c] flex items-center gap-1 justify-end w-full">
+                    <button onclick="showStockHistory('${type}', '${product.product_id}', '${product.product_name}', '${product.sku}')" class="text-[#2563EB] hover:text-[#1D4ED8] flex items-center gap-1 justify-end w-full">
                         <i data-lucide="eye" class="w-4 h-4"></i>
                         Detail
                     </button>
@@ -678,7 +678,7 @@
         document.getElementById('modalEndStock').textContent = 
             `${product.stock_as_of_end_date} ${product.unit || 'pcs'}`;
 
-        const changeClass = parseInt(product.total_quantity_changed) >= 0 ? 'text-green-600' : 'text-red-600';
+        const changeClass = parseInt(product.total_quantity_changed) >= 0 ? 'text-blue-600' : 'text-red-600';
         const changePrefix = parseInt(product.total_quantity_changed) >= 0 ? '+' : '';
         document.getElementById('modalTotalChange').textContent = 
             `${changePrefix}${product.total_quantity_changed}`;
@@ -702,7 +702,7 @@
                     minute: '2-digit'
                 });
 
-                const entryChangeClass = parseInt(entry.quantity_change) >= 0 ? 'text-green-600' : 'text-red-600';
+                const entryChangeClass = parseInt(entry.quantity_change) >= 0 ? 'text-blue-600' : 'text-red-600';
                 const entryChangePrefix = parseInt(entry.quantity_change) >= 0 ? '+' : '';
 
                 row.innerHTML = `
@@ -779,7 +779,7 @@
                         th, td { border: 1px solid #ddd; padding: 8px; text-align: left; }
                         th { background-color: #f2f2f2; }
                         .text-right { text-align: right; }
-                        .text-green-600 { color: green; }
+                        .text-blue-600 { color: green; }
                         .text-red-600 { color: red; }
                         .report-header {
                             display: flex;
@@ -800,7 +800,7 @@
                 </head>
                 <body>
                     <div class="report-header">
-                        <img src="/images/m-coffe.png" alt="Logo M-Coffe" class="logo">
+                        <img src="/images/m-coffe.png" alt="Logo Laris" class="logo">
                         <div>
                             <h1>LAPORAN RIWAYAT STOK</h1>
                             <div class="header-info">
@@ -844,7 +844,7 @@
                 `);
 
                 section.products.forEach(product => {
-                    const changeClass = parseInt(product.total_quantity_changed) >= 0 ? 'text-green-600' : 'text-red-600';
+                    const changeClass = parseInt(product.total_quantity_changed) >= 0 ? 'text-blue-600' : 'text-red-600';
                     const changePrefix = parseInt(product.total_quantity_changed) >= 0 ? '+' : '';
                     printWindow.document.write(`
                         <tr>
@@ -863,7 +863,7 @@
             printWindow.document.write(`
                     <div class="footer">
                         Laporan ini dicetak secara otomatis oleh sistem.<br>
-                        © ${new Date().getFullYear()} M-Coffe.
+                        © ${new Date().getFullYear()} Laris.
                     </div>
                 </body>
                 </html>
@@ -998,7 +998,7 @@
         const alertContainer = document.getElementById('alertContainer');
         const alert = document.createElement('div');
         alert.className = `px-4 py-3 rounded-lg shadow-md ${type === 'error' ? 'bg-red-100 text-red-700' : 
-                        type === 'success' ? 'bg-green-100 text-[#3b6b0d]' : 'bg-orange-100 text-orange-700'}`;
+                        type === 'success' ? 'bg-blue-100 text-[#2563EB]' : 'bg-blue-100 text-blue-700'}`;
         alert.innerHTML = `
             <div class="flex items-center justify-between">
                 <div class="flex items-center gap-2">
@@ -1030,41 +1030,41 @@
     .flatpickr-day.selected,
     .flatpickr-day.startRange,
     .flatpickr-day.endRange {
-        background-color: #3b6b0d; /* Warna hijau konsisten */
+        background-color: #2563EB; /* Warna hijau konsisten */
         color: white;
-        border-color: #3b6b0d;
+        border-color: #2563EB;
     }
 
     .flatpickr-day.selected:hover,
     .flatpickr-day.startRange:hover,
     .flatpickr-day.endRange:hover {
-        background-color: #335e0c; /* Warna hijau lebih gelap untuk hover */
+        background-color: #1D4ED8; /* Warna hijau lebih gelap untuk hover */
         color: white;
-        border-color: #335e0c;
+        border-color: #1D4ED8;
     }
 
     /* Tanggal di antara range */
     .flatpickr-day.inRange {
-        background-color: #dcfce7; /* Tailwind green-100 */
-        color: #166534; /* Tailwind green-800 */
+        background-color: #dbeafe; /* Tailwind blue-100 */
+        color: #1d4ed8; /* Tailwind blue-800 */
     }
 
     /* Hover efek pada hari */
     .flatpickr-day:hover {
-        background-color: #bbf7d0; /* Tailwind green-200 */
+        background-color: #bfdbfe; /* Tailwind blue-200 */
         color: black;
     }
 
     /* Hilangkan outline biru saat klik/tap */
     .flatpickr-day:focus {
         outline: none;
-        box-shadow: 0 0 0 2px #86efac; /* Tailwind green-300 glow */
+        box-shadow: 0 0 0 2px #93c5fd; /* Tailwind blue-300 glow */
     }
 
     /* Hari ini */
     .flatpickr-day.today:not(.selected):not(.inRange) {
-        border: 1px solid #3b6b0d; /* Warna hijau konsisten */
-        background-color: #f0fdf4; /* Tailwind green-50 */
+        border: 1px solid #2563EB; /* Warna hijau konsisten */
+        background-color: #eff6ff; /* Tailwind blue-50 */
     }
 </style>
 

@@ -1,4 +1,4 @@
-<!-- History Modal -->
+﻿<!-- History Modal -->
 <div id="historyModal" class="fixed inset-0 z-50 hidden">
     <!-- Overlay -->
     <div class="absolute w-full h-full bg-gray-900 opacity-50" onclick="tutupModal('historyModal')"></div>
@@ -22,7 +22,7 @@
             <!-- Date Range & Search -->
             <div class="flex flex-col md:flex-row justify-between gap-4 mb-6">
                 <div class="relative w-full md:w-1/2">
-                    <input id="dateRange" type="text" class="border border-gray-300 p-3 rounded-xl w-full pl-12 text-base focus:ring-1 focus:ring-[#3b6b0d] focus:border-[#3b6b0d] outline-none transition-all duration-200" placeholder="Pilih rentang tanggal" readonly />
+                    <input id="dateRange" type="text" class="border border-gray-300 p-3 rounded-xl w-full pl-12 text-base focus:ring-1 focus:ring-[#2563EB] focus:border-[#2563EB] outline-none transition-all duration-200" placeholder="Pilih rentang tanggal" readonly />
                     <div class="absolute left-4 top-3.5 text-gray-400">
                         <!-- Calendar Icon -->
                         <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
@@ -32,7 +32,7 @@
                 </div>
 
                 <div class="relative w-full md:w-1/2">
-                    <input id="searchInvoice" type="text" placeholder="Cari transaksi berdasarkan nomor invoice..." class="border border-gray-300 p-3 rounded-xl w-full pl-12 text-base focus:ring-1 focus:ring-[#3b6b0d] focus:border-[#3b6b0d] outline-none transition-all duration-200" oninput="filterTransaksi()">
+                    <input id="searchInvoice" type="text" placeholder="Cari transaksi berdasarkan nomor invoice..." class="border border-gray-300 p-3 rounded-xl w-full pl-12 text-base focus:ring-1 focus:ring-[#2563EB] focus:border-[#2563EB] outline-none transition-all duration-200" oninput="filterTransaksi()">
                     <div class="absolute left-4 top-3.5 text-gray-400">
                         <!-- Search Icon -->
                         <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
@@ -43,12 +43,12 @@
             </div>
 
             <!-- Summary -->
-            <div class="bg-green-50 p-4 rounded mb-6 flex flex-col sm:flex-row justify-between items-start sm:items-center gap-2 sm:gap-0">
+            <div class="bg-blue-50 p-4 rounded mb-6 flex flex-col sm:flex-row justify-between items-start sm:items-center gap-2 sm:gap-0">
                 <div id="summaryText">
                     <span class="font-semibold text-lg">Total Transaksi</span><br>
                     <span class="text-gray-500 text-sm">Memuat data...</span>
                 </div>
-                <div class="text-[#3b6b0d] font-bold text-2xl" id="totalAmount">Rp 0</div>
+                <div class="text-[#2563EB] font-bold text-2xl" id="totalAmount">Rp 0</div>
             </div>
 
             <!-- Table -->
@@ -78,7 +78,7 @@
         <!-- Footer (Fixed inside modal) -->
         <div class="border-t p-4 md:p-6 bg-white sticky bottom-0 z-10">
             <div class="flex justify-end">
-                <button onclick="tutupModal('historyModal')" class="px-5 py-3 text-base bg-[#3b6b0d] text-white rounded hover:bg-[#335e0c] transition">Tutup</button>
+                <button onclick="tutupModal('historyModal')" class="px-5 py-3 text-base bg-[#2563EB] text-white rounded hover:bg-[#1D4ED8] transition">Tutup</button>
             </div>
         </div>
 
@@ -268,7 +268,7 @@
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" />
                             </svg>
                         </button>
-                        <button onclick="cetakStruk('${transaksi.invoice}')" class="text-green-500 hover:text-green-700" title="Cetak Struk">
+                        <button onclick="cetakStruk('${transaksi.invoice}')" class="text-blue-500 hover:text-blue-700" title="Cetak Struk">
                             <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z" />
                             </svg>
@@ -932,7 +932,7 @@
     // Dapatkan class CSS berdasarkan status
     function getClassStatus(status) {
         switch (status.toLowerCase()) {
-            case 'selesai': return 'bg-green-100 text-green-800';
+            case 'selesai': return 'bg-blue-100 text-blue-800';
             case 'dibatalkan': return 'bg-red-100 text-red-800';
             case 'pending': return 'bg-yellow-100 text-yellow-800';
             default: return 'bg-gray-100 text-gray-800';

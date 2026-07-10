@@ -1,4 +1,4 @@
-<!-- Modal Edit Staff -->
+﻿<!-- Modal Edit Staff -->
 <div id="modalEditStaff" class="fixed inset-0 bg-black bg-opacity-50 z-50 hidden items-center justify-center" onclick="closeModalEditStaff()">
     <div class="bg-white w-full max-w-2xl rounded-xl shadow-lg max-h-screen flex flex-col" onclick="event.stopPropagation()">
       
@@ -14,28 +14,28 @@
           <!-- Nama Staff -->
           <div>
             <label class="block font-medium mb-1 text-gray-700">Nama <span class="text-red-500">*</span></label>
-            <input type="text" id="editNamaStaff" class="w-full border border-gray-300 rounded-lg px-4 py-2 text-sm focus:ring-1 focus:ring-[#3b6b0d] focus:border-[#3b6b0d] outline-none transition duration-200" placeholder="Nama staff" required>
+            <input type="text" id="editNamaStaff" class="w-full border border-gray-300 rounded-lg px-4 py-2 text-sm focus:ring-1 focus:ring-[#2563EB] focus:border-[#2563EB] outline-none transition duration-200" placeholder="Nama staff" required>
             <p id="errorEditNamaStaff" class="text-red-500 text-xs mt-1 hidden">Nama staff wajib diisi</p>
           </div>
   
           <!-- Email Staff -->
           <div>
             <label class="block font-medium mb-1 text-gray-700">Email <span class="text-red-500">*</span></label>
-            <input type="email" id="editEmailStaff" class="w-full border border-gray-300 rounded-lg px-4 py-2 text-sm focus:ring-1 focus:ring-[#3b6b0d] focus:border-[#3b6b0d] outline-none transition duration-200" placeholder="Email staff" required>
+            <input type="email" id="editEmailStaff" class="w-full border border-gray-300 rounded-lg px-4 py-2 text-sm focus:ring-1 focus:ring-[#2563EB] focus:border-[#2563EB] outline-none transition duration-200" placeholder="Email staff" required>
             <p id="errorEditEmailStaff" class="text-red-500 text-xs mt-1 hidden">Email wajib diisi dan valid</p>
           </div>
   
           <!-- Password -->
           <div>
             <label class="block font-medium mb-1 text-gray-700">Password</label>
-            <input type="password" id="editPasswordStaff" class="w-full border border-gray-300 rounded-lg px-4 py-2 text-sm focus:ring-1 focus:ring-[#3b6b0d] focus:border-[#3b6b0d] outline-none transition duration-200" placeholder="Kosongkan jika tidak ingin mengubah">
+            <input type="password" id="editPasswordStaff" class="w-full border border-gray-300 rounded-lg px-4 py-2 text-sm focus:ring-1 focus:ring-[#2563EB] focus:border-[#2563EB] outline-none transition duration-200" placeholder="Kosongkan jika tidak ingin mengubah">
             <p id="errorEditPasswordStaff" class="text-red-500 text-xs mt-1 hidden">Password minimal 8 karakter</p>
           </div>
   
           <!-- Peran -->
           <div>
             <label class="block font-medium mb-1 text-gray-700">Peran <span class="text-red-500">*</span></label>
-            <select id="editPeranStaff" class="w-full border border-gray-300 rounded-lg px-4 py-2 text-sm focus:ring-1 focus:ring-[#3b6b0d] focus:border-[#3b6b0d] outline-none transition duration-200" required>
+            <select id="editPeranStaff" class="w-full border border-gray-300 rounded-lg px-4 py-2 text-sm focus:ring-1 focus:ring-[#2563EB] focus:border-[#2563EB] outline-none transition duration-200" required>
               <option value="" disabled>Pilih peran</option>
               <option value="kasir">Kasir</option>
               <option value="supervisor">Supervisor</option>
@@ -49,18 +49,18 @@
           <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
             <div>
               <label class="block font-medium mb-1 text-gray-700">Waktu Mulai</label>
-              <input type="time" id="editWaktuMulai" class="w-full border border-gray-300 rounded-lg px-4 py-2 text-sm focus:ring-1 focus:ring-[#3b6b0d] focus:border-[#3b6b0d] outline-none transition duration-200" placeholder="--.--">
+              <input type="time" id="editWaktuMulai" class="w-full border border-gray-300 rounded-lg px-4 py-2 text-sm focus:ring-1 focus:ring-[#2563EB] focus:border-[#2563EB] outline-none transition duration-200" placeholder="--.--">
             </div>
             <div>
               <label class="block font-medium mb-1 text-gray-700">Waktu Selesai</label>
-              <input type="time" id="editWaktuSelesai" class="w-full border border-gray-300 rounded-lg px-4 py-2 text-sm focus:ring-1 focus:ring-[#3b6b0d] focus:border-[#3b6b0d] outline-none transition duration-200" placeholder="--.--">
+              <input type="time" id="editWaktuSelesai" class="w-full border border-gray-300 rounded-lg px-4 py-2 text-sm focus:ring-1 focus:ring-[#2563EB] focus:border-[#2563EB] outline-none transition duration-200" placeholder="--.--">
             </div>
           </div>
   
           <!-- Outlet -->
           <div>
             <label class="block font-medium mb-1 text-gray-700">Outlet</label>
-            <select id="editOutletStaff" data-url="{{ url('/api/outlets') }}" class="w-full border border-gray-300 rounded-lg px-4 py-2 text-sm focus:ring-1 focus:ring-[#3b6b0d] focus:border-[#3b6b0d] outline-none transition duration-200">
+            <select id="editOutletStaff" data-url="{{ url('/api/outlets') }}" class="w-full border border-gray-300 rounded-lg px-4 py-2 text-sm focus:ring-1 focus:ring-[#2563EB] focus:border-[#2563EB] outline-none transition duration-200">
               <option value="" disabled selected>Memuat outlet...</option>
             </select>
             <p id="errorEditOutletStaff" class="text-red-500 text-xs mt-1 hidden">Outlet wajib dipilih</p>
@@ -82,15 +82,15 @@
             <div id="currentFacePreview" class="mb-4 p-4 bg-gray-50 rounded-lg border border-gray-200 hidden">
               <div class="flex items-center justify-between">
                 <div class="flex items-center space-x-3">
-                  <div class="w-16 h-16 bg-green-100 rounded-lg flex items-center justify-center border-2 border-green-200">
-                    <i data-lucide="user" class="w-6 h-6 text-green-600"></i>
+                  <div class="w-16 h-16 bg-blue-100 rounded-lg flex items-center justify-center border-2 border-blue-200">
+                    <i data-lucide="user" class="w-6 h-6 text-blue-600"></i>
                   </div>
                   <div>
                     <p class="font-medium text-gray-800">Wajah Saat Ini</p>
                     <p class="text-xs text-gray-600">Wajah yang terdaftar di sistem</p>
                   </div>
                 </div>
-                <button type="button" id="btnViewCurrentFace" class="px-3 py-1 text-sm bg-green-100 text-green-700 rounded-lg hover:bg-green-200 transition-colors">
+                <button type="button" id="btnViewCurrentFace" class="px-3 py-1 text-sm bg-blue-100 text-blue-700 rounded-lg hover:bg-blue-200 transition-colors">
                   Lihat
                 </button>
               </div>
@@ -104,12 +104,12 @@
                   <div class="relative mx-auto w-full max-w-xs h-48 bg-black rounded-lg overflow-hidden mb-4">
                     <video id="editFacePreview" class="w-full h-full object-cover" autoplay playsinline></video>
                     <canvas id="editFaceCanvas" class="hidden"></canvas>
-                    <div id="editFaceScanningOverlay" class="absolute inset-0 bg-gradient-to-b from-green-500/20 to-transparent animate-pulse hidden"></div>
+                    <div id="editFaceScanningOverlay" class="absolute inset-0 bg-gradient-to-b from-blue-500/20 to-transparent animate-pulse hidden"></div>
                   </div>
 
                   <!-- Capture Controls -->
                   <div class="flex justify-center space-x-3">
-                    <button type="button" id="editBtnStartCamera" class="px-4 py-2 bg-[#3b6b0d] text-white rounded-lg hover:bg-[#335e0c] transition-colors flex items-center gap-2">
+                    <button type="button" id="editBtnStartCamera" class="px-4 py-2 bg-[#2563EB] text-white rounded-lg hover:bg-[#1D4ED8] transition-colors flex items-center gap-2">
                       <i data-lucide="camera" class="w-4 h-4"></i>
                       <span>Mulai Kamera</span>
                     </button>
@@ -132,14 +132,14 @@
 
               <!-- New Face Preview -->
               <div id="editCapturedFacePreview" class="hidden">
-                <div class="flex items-center justify-between p-3 bg-green-50 rounded-lg border border-green-200">
+                <div class="flex items-center justify-between p-3 bg-blue-50 rounded-lg border border-blue-200">
                   <div class="flex items-center space-x-3">
-                    <div class="w-12 h-12 bg-green-100 rounded-lg flex items-center justify-center">
-                      <i data-lucide="check-circle" class="w-6 h-6 text-green-600"></i>
+                    <div class="w-12 h-12 bg-blue-100 rounded-lg flex items-center justify-center">
+                      <i data-lucide="check-circle" class="w-6 h-6 text-blue-600"></i>
                     </div>
                     <div>
-                      <p class="font-medium text-green-800">Wajah Baru Berhasil Diambil</p>
-                      <p class="text-xs text-green-600">Klik simpan untuk update data wajah</p>
+                      <p class="font-medium text-blue-800">Wajah Baru Berhasil Diambil</p>
+                      <p class="text-xs text-blue-600">Klik simpan untuk update data wajah</p>
                     </div>
                   </div>
                   <button type="button" id="editBtnRemoveFace" class="text-red-600 hover:text-red-700">
@@ -171,7 +171,7 @@
       <!-- Footer -->
       <div class="p-6 border-t flex justify-end gap-3">
         <button id="btnBatalModalEditStaff" class="px-4 py-2 border border-gray-300 rounded-lg hover:bg-gray-50 transition-colors text-gray-700">Batal</button>
-        <button id="btnSimpanEditStaff" class="px-4 py-2 bg-[#3b6b0d] text-white rounded-lg hover:bg-[#335e0c] transition-colors flex items-center gap-2">
+        <button id="btnSimpanEditStaff" class="px-4 py-2 bg-[#2563EB] text-white rounded-lg hover:bg-[#1D4ED8] transition-colors flex items-center gap-2">
           <i data-lucide="save" class="w-4 h-4"></i>
           <span>Simpan Perubahan</span>
         </button>
@@ -202,7 +202,7 @@ function openEditStaffModal(staffData) {
     
     if (staffData.has_face_data) {
         faceStatus.textContent = 'Status: Sudah terdaftar';
-        faceStatus.className = 'text-xs px-2 py-1 rounded-full bg-green-100 text-green-600';
+        faceStatus.className = 'text-xs px-2 py-1 rounded-full bg-blue-100 text-blue-600';
         currentFacePreview.classList.remove('hidden');
     } else {
         faceStatus.textContent = 'Status: Belum terdaftar';
@@ -260,7 +260,7 @@ document.addEventListener('DOMContentLoaded', function() {
             facePreview.srcObject = editFaceStream;
             startCameraBtn.classList.add('hidden');
             captureFaceBtn.classList.remove('hidden');
-            faceCaptureStatus.innerHTML = '<p class="text-green-600">Posisikan wajah di dalam frame dan klik "Ambil Foto Baru"</p>';
+            faceCaptureStatus.innerHTML = '<p class="text-blue-600">Posisikan wajah di dalam frame dan klik "Ambil Foto Baru"</p>';
             
         } catch (error) {
             console.error('Error accessing camera:', error);
@@ -287,7 +287,7 @@ document.addEventListener('DOMContentLoaded', function() {
                 captureFaceBtn.classList.add('hidden');
                 retryCaptureBtn.classList.remove('hidden');
                 capturedFacePreview.classList.remove('hidden');
-                faceCaptureStatus.innerHTML = '<p class="text-green-600">Wajah baru berhasil diambil dan siap diupdate</p>';
+                faceCaptureStatus.innerHTML = '<p class="text-blue-600">Wajah baru berhasil diambil dan siap diupdate</p>';
                 
                 if (editFaceStream) {
                     editFaceStream.getTracks().forEach(track => track.stop());

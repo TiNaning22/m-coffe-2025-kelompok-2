@@ -1,4 +1,4 @@
-@extends('layouts.app')
+﻿@extends('layouts.app')
 
 @section('title', 'Riwayat Stok')
 
@@ -21,7 +21,7 @@
                 class="w-full pl-10 pr-4 py-3 border rounded-lg text-base focus:outline-none"
                 id="searchProduct"
                 style="border-color: !important;"
-                onfocus="this.style.boxShadow='0 0 0 2px #3b6b0d'; this.style.borderColor='transparent'"
+                onfocus="this.style.boxShadow='0 0 0 2px #2563EB'; this.style.borderColor='transparent'"
                 onblur="this.style.boxShadow=''; this.style.borderColor='#gray-300'"
             />
         </div>
@@ -47,7 +47,7 @@
         <label for="reportDateInput" class="block text-sm font-medium text-gray-700 mb-1">Pilih Tanggal</label>
             <div class="relative">
                 <input id="reportDateInput" type="text"
-                    class="w-full sm:w-56 pl-10 pr-3 py-2 border border rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-[#3b6b0d] focus:border-transparent"
+                    class="w-full sm:w-56 pl-10 pr-3 py-2 border border rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-[#2563EB] focus:border-transparent"
                     placeholder="Tanggal" />
                 <span class="absolute inset-y-0 left-0 flex items-center pl-3 pointer-events-none">
                     <i data-lucide="calendar" class="w-4 h-4 text-gray-500"></i>
@@ -76,7 +76,7 @@
                     <td colspan="7" class="py-4 text-center">
                         <div class="flex flex-col items-center justify-center gap-2">
                             <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none"
-                                stroke="#3b6b0d" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
+                                stroke="#2563EB" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
                                 class="animate-spin">
                                 <path d="M21 12a9 9 0 1 1-6.219-8.56"/>
                             </svg>
@@ -94,14 +94,14 @@
 <script>
     // Mapping style untuk tipe stok
     const typeStyles = {
-        'purchase': { bg: 'bg-green-100', text: 'text-green-600' },
+        'purchase': { bg: 'bg-blue-100', text: 'text-blue-600' },
         'sale': { bg: 'bg-red-100', text: 'text-red-600' },
         'adjustment': { bg: 'bg-yellow-100', text: 'text-yellow-600' },
         'other': { bg: 'bg-gray-100', text: 'text-gray-600' },
         'stocktake': { bg: 'bg-purple-100', text: 'text-purple-600' },
         'shipment': { bg: 'bg-blue-100', text: 'text-blue-600' },
         'transfer_in': { bg: 'bg-teal-100', text: 'text-teal-600' },
-        'transfer_out': { bg: 'bg-orange-100', text: 'text-orange-600' }
+        'transfer_out': { bg: 'bg-blue-100', text: 'text-blue-600' }
     };
 
     // Format waktu dari ISO
@@ -187,7 +187,7 @@
         tbody.innerHTML = `<td colspan="7" class="py-4 text-center">
         <div class="flex flex-col items-center justify-center gap-2">
             <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none"
-                stroke="#3b6b0d" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
+                stroke="#2563EB" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
                 class="animate-spin">
                 <path d="M21 12a9 9 0 1 1-6.219-8.56"/>
             </svg>
@@ -228,7 +228,7 @@
                     </td>
                     <td>${history.quantity_before}</td>
                     <td>${history.quantity_after}</td>
-                    <td class="${history.quantity_change > 0 ? 'text-green-500' : 'text-red-500'}">
+                    <td class="${history.quantity_change > 0 ? 'text-blue-500' : 'text-red-500'}">
                         ${history.quantity_change > 0 ? '+' : ''}${history.quantity_change}
                     </td>
                     <td>
@@ -345,7 +345,7 @@
         const alertContainer = document.getElementById('alertContainer');
         const alert = document.createElement('div');
         alert.className = `px-4 py-3 rounded-lg shadow-md ${type === 'error' ? 'bg-red-100 text-red-700' : 
-                        type === 'success' ? 'bg-orange-100 text-orange-700' : 'bg-orange-100 text-orange-700'}`;
+                        type === 'success' ? 'bg-blue-100 text-blue-700' : 'bg-blue-100 text-blue-700'}`;
         alert.innerHTML = `
             <div class="flex items-center justify-between">
                 <div class="flex items-center gap-2">

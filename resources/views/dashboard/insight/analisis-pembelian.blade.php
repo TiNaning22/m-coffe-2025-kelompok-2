@@ -1,4 +1,4 @@
-@extends('layouts.app')
+﻿@extends('layouts.app')
 
 @section('title', 'Analisis Pola Pembelian')
 
@@ -23,8 +23,8 @@
 <div class="bg-white rounded-md p-4 shadow-md mb-6 border border-gray-200">
     <div class="flex flex-col md:flex-row md:items-center gap-4">
         <div class="flex items-start gap-3">
-            <div class="bg-green-100 p-2 rounded-lg">
-                <i data-lucide="calendar" class="w-6 h-6 text-green-600"></i>
+            <div class="bg-blue-100 p-2 rounded-lg">
+                <i data-lucide="calendar" class="w-6 h-6 text-blue-600"></i>
             </div>
             <div>
                 <h4 class="text-lg font-semibold text-gray-800 mb-1">Pilih Periode Analisis</h4>
@@ -36,7 +36,7 @@
             <div class="flex-1">
                 <label class="block text-sm font-medium text-gray-700 mb-1">Tanggal Mulai</label>
                 <div class="relative">
-                    <input type="date" id="startDate" class="w-full px-4 py-2 border rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-[#3b6b0d]">
+                    <input type="date" id="startDate" class="w-full px-4 py-2 border rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-[#2563EB]">
                     <span class="absolute inset-y-0 right-0 pr-3 flex items-center pointer-events-none">
                         <i data-lucide="calendar" class="w-4 h-4 text-gray-400"></i>
                     </span>
@@ -46,7 +46,7 @@
             <div class="flex-1">
                 <label class="block text-sm font-medium text-gray-700 mb-1">Tanggal Akhir</label>
                 <div class="relative">
-                    <input type="date" id="endDate" class="w-full px-4 py-2 border rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-[#3b6b0d]">
+                    <input type="date" id="endDate" class="w-full px-4 py-2 border rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-[#2563EB]">
                     <span class="absolute inset-y-0 right-0 pr-3 flex items-center pointer-events-none">
                         <i data-lucide="calendar" class="w-4 h-4 text-gray-400"></i>
                     </span>
@@ -54,7 +54,7 @@
             </div>
             
             <div class="flex items-end">
-                <button onclick="fetchDataWithDates()" class="px-4 py-2 bg-[#3b6b0d] text-white rounded-lg hover:bg-[#2d550a] flex items-center gap-2">
+                <button onclick="fetchDataWithDates()" class="px-4 py-2 bg-[#2563EB] text-white rounded-lg hover:bg-[#2d550a] flex items-center gap-2">
                     <i data-lucide="filter" class="w-4 h-4"></i>
                     Terapkan
                 </button>
@@ -68,11 +68,11 @@
     <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-3">
         <h1 class="text-4xl font-bold text-gray-800">Analisis Pola Pembelian</h1>
         <div class="flex gap-2">
-            <button onclick="refreshAnalysis()" class="px-4 py-2 bg-[#3b6b0d] text-white rounded-lg hover:bg-[#2d550a] flex items-center gap-2 transition-colors">
+            <button onclick="refreshAnalysis()" class="px-4 py-2 bg-[#2563EB] text-white rounded-lg hover:bg-[#2d550a] flex items-center gap-2 transition-colors">
                 <i data-lucide="refresh-cw" class="w-5 h-5"></i>
                 Refresh Analisis
             </button>
-            <button onclick="exportAnalysis()" class="px-4 py-2 bg-white text-green-500 border border-green-500 rounded-lg hover:bg-green-50 flex items-center gap-2 transition-colors">
+            <button onclick="exportAnalysis()" class="px-4 py-2 bg-white text-blue-500 border border-blue-500 rounded-lg hover:bg-blue-50 flex items-center gap-2 transition-colors">
                 <i data-lucide="file-text" class="w-5 h-5"></i>
                 Ekspor
             </button>
@@ -83,8 +83,8 @@
 <!-- Card: Period Info -->
 <div class="bg-white rounded-md p-4 shadow-md mb-6 border border-gray-200">
     <div class="flex items-start gap-3">
-        <div class="bg-green-100 p-2 rounded-lg">
-            <i data-lucide="calendar" class="w-6 h-6 text-green-600"></i>
+        <div class="bg-blue-100 p-2 rounded-lg">
+            <i data-lucide="calendar" class="w-6 h-6 text-blue-600"></i>
         </div>
         <div class="flex-1">
             <h4 class="text-lg font-semibold text-gray-800 mb-1">Periode Analisis</h4>
@@ -111,7 +111,7 @@
     <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4 mb-6">
         <div class="flex-1">
             <h2 class="text-2xl font-bold text-gray-800 mb-2 flex items-center gap-2">
-                <i data-lucide="shopping-cart" class="w-6 h-6 text-green-600"></i>
+                <i data-lucide="shopping-cart" class="w-6 h-6 text-blue-600"></i>
                 Rekomendasi Bundle
             </h2>
             <p class="text-sm text-gray-600">Kombinasi produk yang sering dibeli bersama dalam satu transaksi</p>
@@ -120,7 +120,7 @@
         <!-- Filter Controls -->
         <div class="flex flex-col sm:flex-row gap-3">
             <div class="relative">
-                <select id="confidenceFilter" class="pl-10 pr-8 py-2 border border-gray-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-[#3b6b0d] focus:border-transparent appearance-none bg-white">
+                <select id="confidenceFilter" class="pl-10 pr-8 py-2 border border-gray-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-[#2563EB] focus:border-transparent appearance-none bg-white">
                     <option value="all">Semua Confidence</option>
                     <option value="high">Confidence Tinggi (≥ 50%)</option>
                     <option value="medium">Confidence Sedang (30-49%)</option>
@@ -132,7 +132,7 @@
             </div>
             
             <div class="relative">
-                <select id="liftFilter" class="pl-10 pr-8 py-2 border border-gray-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-[#3b6b0d] focus:border-transparent appearance-none bg-white">
+                <select id="liftFilter" class="pl-10 pr-8 py-2 border border-gray-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-[#2563EB] focus:border-transparent appearance-none bg-white">
                     <option value="all">Semua Lift</option>
                     <option value="high">Lift Tinggi (≥ 15)</option>
                     <option value="medium">Lift Sedang (10-14)</option>
@@ -163,7 +163,7 @@
                 <tr id="loadingRow">
                     <td colspan="7" class="py-8 text-center text-gray-500">
                         <div class="flex flex-col items-center gap-2">
-                            <div class="animate-spin rounded-full h-8 w-8 border-b-2 border-green-600"></div>
+                            <div class="animate-spin rounded-full h-8 w-8 border-b-2 border-blue-600"></div>
                             <span>Pilih periode tanggal terlebih dahulu</span>
                         </div>
                     </td>
@@ -178,7 +178,7 @@
     <!-- Statistics -->
     <div class="lg:col-span-2 bg-white rounded-lg shadow-lg p-6 border border-gray-200">
         <h3 class="text-lg font-bold text-gray-800 mb-4 flex items-center gap-2">
-            <i data-lucide="bar-chart-3" class="w-5 h-5 text-green-600"></i>
+            <i data-lucide="bar-chart-3" class="w-5 h-5 text-blue-600"></i>
             Statistik Analisis
         </h3>
         <p class="text-sm text-gray-600 mb-6">Ringkasan hasil analisis pola pembelian</p>
@@ -283,7 +283,7 @@
 <!-- Loading Overlay -->
 <div id="loadingOverlay" class="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 hidden">
     <div class="bg-white rounded-lg p-6 flex flex-col items-center gap-3">
-        <div class="animate-spin rounded-full h-12 w-12 border-b-2 border-green-600"></div>
+        <div class="animate-spin rounded-full h-12 w-12 border-b-2 border-blue-600"></div>
         <p class="text-gray-700 font-medium">Memuat data analisis...</p>
     </div>
 </div>
@@ -623,7 +623,7 @@
             
             if (confidence >= 50) {
                 confidenceLevel = 'high';
-                confidenceColor = 'bg-green-100 text-green-700';
+                confidenceColor = 'bg-blue-100 text-blue-700';
             } else if (confidence >= 30) {
                 confidenceLevel = 'medium';
                 confidenceColor = 'bg-yellow-100 text-yellow-700';
@@ -645,7 +645,7 @@
             let recommendationColor = 'bg-gray-100 text-gray-700';
             let recommendationIcon = 'info';
             if (bundle.recommendation && bundle.recommendation.includes('SANGAT DIREKOMENDASIKAN')) {
-                recommendationColor = 'bg-green-100 text-green-700';
+                recommendationColor = 'bg-blue-100 text-blue-700';
                 recommendationIcon = 'check-circle';
             } else if (bundle.recommendation && bundle.recommendation.includes('Pertimbangkan')) {
                 recommendationColor = 'bg-yellow-100 text-yellow-700';
@@ -661,7 +661,7 @@
                     <td class="py-4 px-4 text-center font-medium">${index + 1}</td>
                     <td class="py-4 px-4">
                         <div class="font-medium text-gray-800 mb-1">
-                            <span class="text-green-600">${bundle.product_1 || bundle.products?.slice(0, 3)?.join(', ') || '-'}</span>
+                            <span class="text-blue-600">${bundle.product_1 || bundle.products?.slice(0, 3)?.join(', ') || '-'}</span>
                             <i data-lucide="arrow-right" class="w-4 h-4 inline mx-2 text-gray-400"></i>
                             <span class="text-blue-600">${bundle.product_2 || bundle.products?.slice(3)?.join(', ') || '-'}</span>
                         </div>
@@ -739,13 +739,13 @@
                     </div>
                 </div>
                 
-                <div class="bg-green-50 p-4 rounded-lg border border-green-200">
-                    <div class="text-sm text-green-600 mb-1">Periode Analisis</div>
+                <div class="bg-blue-50 p-4 rounded-lg border border-blue-200">
+                    <div class="text-sm text-blue-600 mb-1">Periode Analisis</div>
                     <div class="flex items-center gap-2">
-                        <div class="text-lg font-bold text-green-700">
+                        <div class="text-lg font-bold text-blue-700">
                             ${formatDateDisplay(analysisData.period?.start || '')} - ${formatDateDisplay(analysisData.period?.end || '')}
                         </div>
-                        <div class="text-sm text-green-600">
+                        <div class="text-sm text-blue-600">
                             (${analysisData.bundling_opportunities?.length || 0} bundle ditemukan)
                         </div>
                     </div>
@@ -779,7 +779,7 @@
             // Determine support color
             let supportColor = 'bg-gray-100 text-gray-700';
             if (support >= 15) {
-                supportColor = 'bg-green-100 text-green-700';
+                supportColor = 'bg-blue-100 text-blue-700';
             } else if (support >= 10) {
                 supportColor = 'bg-yellow-100 text-yellow-700';
             }
@@ -845,8 +845,8 @@
                 intensityColor = 'bg-red-100 text-red-700';
                 intensityBg = 'bg-red-50';
             } else if (hour.transaction_count >= 20) {
-                intensityColor = 'bg-orange-100 text-orange-700';
-                intensityBg = 'bg-orange-50';
+                intensityColor = 'bg-blue-100 text-blue-700';
+                intensityBg = 'bg-blue-50';
             } else if (hour.transaction_count >= 10) {
                 intensityColor = 'bg-yellow-100 text-yellow-700';
                 intensityBg = 'bg-yellow-50';
@@ -896,8 +896,8 @@
                 bgColor = 'bg-yellow-50';
             } else if (insight.includes('Potensi revenue') || insight.includes('Rp')) {
                 icon = 'dollar-sign';
-                iconColor = 'text-green-600';
-                bgColor = 'bg-green-50';
+                iconColor = 'text-blue-600';
+                bgColor = 'bg-blue-50';
             } else if (insight.includes('kombinasi memiliki lift')) {
                 icon = 'trending-up';
                 iconColor = 'text-blue-600';
@@ -1180,8 +1180,8 @@
         const alert = document.createElement('div');
         alert.className = `px-4 py-3 rounded-lg shadow-lg transform transition-all duration-300 animate-slideIn ${
             type === 'error' ? 'bg-red-50 text-red-800 border-l-4 border-red-500' : 
-            type === 'success' ? 'bg-green-50 text-green-800 border-l-4 border-green-500' : 
-            'bg-orange-50 text-orange-800 border-l-4 border-orange-500'
+            type === 'success' ? 'bg-blue-50 text-blue-800 border-l-4 border-blue-500' : 
+            'bg-blue-50 text-blue-800 border-l-4 border-blue-500'
         }`;
         
         const icon = type === 'error' ? 'alert-circle' : 

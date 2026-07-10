@@ -1,4 +1,4 @@
-@extends('layouts.app')
+﻿@extends('layouts.app')
 
 @section('title', 'Laporan Laba Rugi')
 
@@ -22,7 +22,7 @@
                 </svg>
                 Export CSV
             </button>
-            <button id="btnRefresh" class="px-4 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700 transition-colors duration-200 flex items-center">
+            <button id="btnRefresh" class="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors duration-200 flex items-center">
                 <svg class="w-5 h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"></path>
                 </svg>
@@ -49,7 +49,7 @@
         <div class="grid grid-cols-1 md:grid-cols-4 gap-4">
             <div>
                 <label class="block text-sm font-medium text-gray-700 mb-2">Periode Tanggal</label>
-                <select id="filterPeriod" class="w-full border border-gray-300 rounded-lg px-3 py-2 focus:border-green-500 focus:ring-2 focus:ring-green-200 transition-all duration-200">
+                <select id="filterPeriod" class="w-full border border-gray-300 rounded-lg px-3 py-2 focus:border-blue-500 focus:ring-2 focus:ring-blue-200 transition-all duration-200">
                     <option value="today">Hari Ini</option>
                     <option value="yesterday">Kemarin</option>
                     <option value="week">Minggu Ini</option>
@@ -60,14 +60,14 @@
             </div>
             <div>
                 <label class="block text-sm font-medium text-gray-700 mb-2">Tanggal Mulai</label>
-                <input type="date" id="startDate" class="w-full border border-gray-300 rounded-lg px-3 py-2 focus:border-green-500 focus:ring-2 focus:ring-green-200 transition-all duration-200">
+                <input type="date" id="startDate" class="w-full border border-gray-300 rounded-lg px-3 py-2 focus:border-blue-500 focus:ring-2 focus:ring-blue-200 transition-all duration-200">
             </div>
             <div>
                 <label class="block text-sm font-medium text-gray-700 mb-2">Tanggal Akhir</label>
-                <input type="date" id="endDate" class="w-full border border-gray-300 rounded-lg px-3 py-2 focus:border-green-500 focus:ring-2 focus:ring-green-200 transition-all duration-200">
+                <input type="date" id="endDate" class="w-full border border-gray-300 rounded-lg px-3 py-2 focus:border-blue-500 focus:ring-2 focus:ring-blue-200 transition-all duration-200">
             </div>
             <div class="flex items-end">
-                <button id="btnFilter" class="w-full px-4 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700 transition-colors duration-200">
+                <button id="btnFilter" class="w-full px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors duration-200">
                     Terapkan Filter
                 </button>
             </div>
@@ -78,8 +78,8 @@
     <div class="grid grid-cols-1 md:grid-cols-4 gap-4 mb-6">
         <div class="bg-white p-4 rounded-xl shadow-sm border border-gray-200">
             <div class="flex items-center">
-                <div class="w-12 h-12 bg-green-100 rounded-lg flex items-center justify-center mr-4">
-                    <svg class="w-6 h-6 text-green-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <div class="w-12 h-12 bg-blue-100 rounded-lg flex items-center justify-center mr-4">
+                    <svg class="w-6 h-6 text-blue-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1"></path>
                     </svg>
                 </div>
@@ -104,8 +104,8 @@
         </div>
         <div class="bg-white p-4 rounded-xl shadow-sm border border-gray-200">
             <div class="flex items-center">
-                <div class="w-12 h-12 bg-green-100 rounded-lg flex items-center justify-center mr-4">
-                    <svg class="w-6 h-6 text-green-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <div class="w-12 h-12 bg-blue-100 rounded-lg flex items-center justify-center mr-4">
+                    <svg class="w-6 h-6 text-blue-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path>
                     </svg>
                 </div>
@@ -117,8 +117,8 @@
         </div>
         <div class="bg-white p-4 rounded-xl shadow-sm border border-gray-200">
             <div class="flex items-center">
-                <div class="w-12 h-12 bg-green-100 rounded-lg flex items-center justify-center mr-4">
-                    <svg class="w-6 h-6 text-green-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <div class="w-12 h-12 bg-blue-100 rounded-lg flex items-center justify-center mr-4">
+                    <svg class="w-6 h-6 text-blue-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 7h8m0 0v8m0-8l-8 8-4-4-6 6"></path>
                     </svg>
                 </div>
@@ -135,7 +135,7 @@
         <!-- Pendapatan -->
         <div class="bg-white rounded-xl shadow-sm border border-gray-200 p-6">
             <h3 class="text-lg font-semibold text-gray-800 mb-4 flex items-center">
-                <svg class="w-5 h-5 text-green-600 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <svg class="w-5 h-5 text-blue-600 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1"></path>
                 </svg>
                 Pendapatan
@@ -156,7 +156,7 @@
                 <div class="border-t pt-2 mt-2">
                     <div class="flex justify-between items-center">
                         <span class="font-semibold text-gray-800">Total Pendapatan</span>
-                        <span class="font-bold text-green-600" id="totalPendapatanDetail">Rp 0</span>
+                        <span class="font-bold text-blue-600" id="totalPendapatanDetail">Rp 0</span>
                     </div>
                 </div>
             </div>
@@ -199,7 +199,7 @@
         <!-- Ringkasan Laba Rugi -->
         <div class="bg-white rounded-xl shadow-sm border border-gray-200 p-6">
             <h3 class="text-lg font-semibold text-gray-800 mb-4 flex items-center">
-                <svg class="w-5 h-5 text-green-600 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <svg class="w-5 h-5 text-blue-600 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path>
                 </svg>
                 Ringkasan Laba Rugi
@@ -216,11 +216,11 @@
                 <div class="border-t pt-2">
                     <div class="flex justify-between items-center mb-2">
                         <span class="font-semibold text-gray-800">Laba Kotor</span>
-                        <span class="font-bold text-green-600" id="summaryLabaKotor">Rp 0</span>
+                        <span class="font-bold text-blue-600" id="summaryLabaKotor">Rp 0</span>
                     </div>
                     <div class="flex justify-between items-center text-sm">
                         <span class="text-gray-600">Margin Laba</span>
-                        <span class="font-medium text-green-600" id="summaryMargin">0%</span>
+                        <span class="font-medium text-blue-600" id="summaryMargin">0%</span>
                     </div>
                 </div>
                 
@@ -231,7 +231,7 @@
                         <span id="progressMarginText">0%</span>
                     </div>
                     <div class="w-full bg-gray-200 rounded-full h-2">
-                        <div id="progressMarginBar" class="bg-green-600 h-2 rounded-full transition-all duration-500" style="width: 0%"></div>
+                        <div id="progressMarginBar" class="bg-blue-600 h-2 rounded-full transition-all duration-500" style="width: 0%"></div>
                     </div>
                     <div class="flex justify-between text-xs text-gray-500 mt-1">
                         <span>0%</span>
@@ -820,8 +820,8 @@ document.addEventListener('DOMContentLoaded', function() {
 
         let html = '';
         dailyBreakdown.forEach(day => {
-            const profitClass = day.gross_profit >= 0 ? 'text-green-600' : 'text-red-600';
-            const marginClass = day.profit_margin >= 0 ? 'text-green-600' : 'text-red-600';
+            const profitClass = day.gross_profit >= 0 ? 'text-blue-600' : 'text-red-600';
+            const marginClass = day.profit_margin >= 0 ? 'text-blue-600' : 'text-red-600';
             const profitSign = day.gross_profit >= 0 ? '+' : '';
             const marginSign = day.profit_margin >= 0 ? '+' : '';
             
@@ -1095,7 +1095,7 @@ document.addEventListener('DOMContentLoaded', function() {
         const alertId = 'alert-' + Date.now();
         
         const typeConfig = {
-            success: { bg: 'bg-green-500', icon: 'M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z' },
+            success: { bg: 'bg-blue-500', icon: 'M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z' },
             error: { bg: 'bg-red-500', icon: 'M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z' },
             warning: { bg: 'bg-yellow-500', icon: 'M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z' },
             info: { bg: 'bg-blue-500', icon: 'M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z' }

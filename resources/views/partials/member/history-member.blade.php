@@ -1,10 +1,10 @@
-<!-- Modal History Member -->
+﻿<!-- Modal History Member -->
 <div id="modalHistoryMember" class="hidden fixed inset-0 bg-gray-600 bg-opacity-50 flex items-center justify-center z-50 p-4">
     <div class="bg-white rounded-lg shadow-xl w-full max-w-6xl max-h-[90vh] flex flex-col">
         <!-- Modal Header -->
         <div class="flex items-center justify-between p-4 border-b">
             <div class="flex items-center gap-3">
-                <i data-lucide="history" class="w-6 h-6 text-[#3b6b0d]"></i>
+                <i data-lucide="history" class="w-6 h-6 text-[#2563EB]"></i>
                 <h3 class="text-lg font-semibold text-gray-900">Riwayat Transaksi Member</h3>
             </div>
             <button onclick="closeModalHistory()" class="p-1 rounded-full hover:bg-gray-100">
@@ -26,7 +26,7 @@
                     </div>
                 </div>
                 <div class="flex items-end">
-                    <button onclick="loadMemberHistory()" class="px-4 py-2 bg-[#3b6b0d] text-white rounded-md hover:bg-[#335e0c]flex items-center gap-2">
+                    <button onclick="loadMemberHistory()" class="px-4 py-2 bg-[#2563EB] text-white rounded-md hover:bg-[#1D4ED8]flex items-center gap-2">
                         <i data-lucide="filter" class="w-4 h-4"></i> Filter
                     </button>
                 </div>
@@ -35,13 +35,13 @@
         
         <!-- Summary Cards -->
         <div class="grid grid-cols-1 md:grid-cols-4 gap-4 p-4 border-b">
-            <div class="bg-orange-50 p-4 rounded-lg">
-                <div class="text-sm text-orange-600 font-medium">jumlah Transaksi</div>
-                <div id="totalOrders" class="text-2xl font-bold text-orange-700">0</div>
+            <div class="bg-blue-50 p-4 rounded-lg">
+                <div class="text-sm text-blue-600 font-medium">jumlah Transaksi</div>
+                <div id="totalOrders" class="text-2xl font-bold text-blue-700">0</div>
             </div>
-            <div class="bg-green-50 p-4 rounded-lg">
-                <div class="text-sm text-green-600 font-medium">Total Transaksi</div>
-                <div id="totalRevenue" class="text-2xl font-bold text-green-700">Rp 0</div>
+            <div class="bg-blue-50 p-4 rounded-lg">
+                <div class="text-sm text-blue-600 font-medium">Total Transaksi</div>
+                <div id="totalRevenue" class="text-2xl font-bold text-blue-700">Rp 0</div>
             </div>
             <div class="bg-blue-50 p-4 rounded-lg">
                 <div class="text-sm text-blue-600 font-medium">Rata-rata Transaksi</div>
@@ -84,7 +84,7 @@
             
             <!-- Loading State -->
             <div id="historyLoading" class="hidden flex-col items-center justify-center py-12">
-                <div class="animate-spin rounded-full h-8 w-8 border-b-2 border-orange-500 mb-4"></div>
+                <div class="animate-spin rounded-full h-8 w-8 border-b-2 border-blue-500 mb-4"></div>
                 <p class="text-sm text-gray-500">Memuat data...</p>
             </div>
         </div>
@@ -97,7 +97,7 @@
         <!-- Modal Header -->
         <div class="flex items-center justify-between p-4 border-b">
             <div class="flex items-center gap-3">
-                <i data-lucide="receipt" class="w-6 h-6 text-[#3b6b0d]"></i>
+                <i data-lucide="receipt" class="w-6 h-6 text-[#2563EB]"></i>
                 <h3 class="text-lg font-semibold text-gray-900">Detail Transaksi</h3>
             </div>
             <button onclick="closeModalDetailOrder()" class="p-1 rounded-full hover:bg-gray-100">
@@ -160,7 +160,7 @@
                 </div>
                 <div class="flex justify-between border-t pt-2">
                     <span class="text-gray-800 font-semibold">Total</span>
-                    <span id="detailTotal" class="text-[#3b6b0d] font-bold">Rp 0</span>
+                    <span id="detailTotal" class="text-[#2563EB] font-bold">Rp 0</span>
                 </div>
                 <div class="flex justify-between">
                     <span class="text-gray-600">Total Dibayar</span>
@@ -306,7 +306,7 @@
     //             </td>
     //             <td class="px-4 py-3 whitespace-nowrap">
     //                 <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium ${
-    //                     order.status === 'completed' ? 'bg-green-100 text-green-800' : 
+    //                     order.status === 'completed' ? 'bg-blue-100 text-blue-800' : 
     //                     order.status === 'pending' ? 'bg-yellow-100 text-yellow-800' : 
     //                     'bg-red-100 text-red-800'
     //                 }">
@@ -316,7 +316,7 @@
     //             </td>
     //             <td class="px-4 py-3 whitespace-nowrap text-right font-medium">${formatCurrency(order.total)}</td>
     //             <td class="px-4 py-3 whitespace-nowrap text-right">
-    //                 <button onclick="showOrderDetail(${order.id})" class="text-orange-600 hover:text-orange-800 flex items-center gap-1">
+    //                 <button onclick="showOrderDetail(${order.id})" class="text-blue-600 hover:text-blue-800 flex items-center gap-1">
     //                     <i data-lucide="eye" class="w-4 h-4"></i> Detail
     //                 </button>
     //             </td>
@@ -373,7 +373,7 @@
                 </td>
                 <td class="px-4 py-3 whitespace-nowrap">
                     <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium ${
-                        order.status === 'completed' ? 'bg-green-100 text-green-800' : 
+                        order.status === 'completed' ? 'bg-blue-100 text-blue-800' : 
                         order.status === 'pending' ? 'bg-yellow-100 text-yellow-800' : 
                         'bg-red-100 text-red-800'
                     }">
@@ -383,7 +383,7 @@
                 </td>
                 <td class="px-4 py-3 whitespace-nowrap text-right font-medium">${formatCurrency(order.total)}</td>
                 <td class="px-4 py-3 whitespace-nowrap text-right">
-                    <button onclick="showOrderDetail(${order.id})" class="text-[#3b6b0d] hover:text-[#335e0c] flex items-center gap-1">
+                    <button onclick="showOrderDetail(${order.id})" class="text-[#2563EB] hover:text-[#1D4ED8] flex items-center gap-1">
                         <i data-lucide="eye" class="w-4 h-4"></i> Detail
                     </button>
                 </td>

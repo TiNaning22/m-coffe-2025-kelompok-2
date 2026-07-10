@@ -1,4 +1,4 @@
-<div id="stockHistoryModal" class="modal fixed inset-0 z-50 overflow-y-auto hidden" aria-hidden="true">
+﻿<div id="stockHistoryModal" class="modal fixed inset-0 z-50 overflow-y-auto hidden" aria-hidden="true">
     <div class="modal-overlay absolute w-full h-full bg-gray-900 opacity-50"></div>
     
     <div class="modal-container bg-white w-full max-w-3xl mx-auto rounded shadow-lg z-50 my-8 relative max-h-[90vh] overflow-y-auto">
@@ -62,7 +62,7 @@
         
         <!-- Modal footer -->
         <div class="modal-footer bg-gray-100 px-6 py-4 border-t flex justify-end">
-            <button onclick="closeModal()" class="px-4 py-2 bg-[#3b6b0d] text-white rounded-lg hover:bg-[#335e0c]">
+            <button onclick="closeModal()" class="px-4 py-2 bg-[#2563EB] text-white rounded-lg hover:bg-[#1D4ED8]">
                 Tutup
             </button>
         </div>

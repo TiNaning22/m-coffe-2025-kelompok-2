@@ -1,4 +1,4 @@
-@extends('layouts.app')
+﻿@extends('layouts.app')
 
 @section('title', 'Manajemen Riwayat Kas')
 
@@ -29,7 +29,7 @@
         <h3 class="text-2xl font-bold text-gray-800">Riwayat Kas</h3>
         <div class="relative mt-2 sm:mt-0">
             <input id="cashDateInput" type="text"
-                class="w-full sm:w-56 pl-10 pr-3 py-2 border border-gray-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-orange-500"
+                class="w-full sm:w-56 pl-10 pr-3 py-2 border border-gray-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
                 placeholder="Pilih Tanggal" />
             <span class="absolute inset-y-0 left-0 flex items-center pl-3 pointer-events-none">
                 <i data-lucide="calendar" class="w-4 h-4 text-gray-500"></i>
@@ -56,7 +56,7 @@
                         <div class="inline-flex flex-col items-center justify-center gap-2 w-full">
                             <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" 
                                  stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" 
-                                 class="animate-spin text-orange-500">
+                                 class="animate-spin text-blue-500">
                                 <path d="M21 12a9 9 0 1 1-6.219-8.56"/>
                             </svg>
                             <span class="text-gray-500">Memuat data...</span>
@@ -307,13 +307,13 @@
                     </td>
                     <td>
                         ${isAdd 
-                            ? '<span class="px-2 py-1 bg-green-100 text-green-600 rounded text-xs">Pemasukan</span>' 
+                            ? '<span class="px-2 py-1 bg-blue-100 text-blue-600 rounded text-xs">Pemasukan</span>' 
                             : '<span class="px-2 py-1 bg-red-100 text-red-600 rounded text-xs">Pengeluaran</span>'
                         }
                         
                     </td>
                     <td class="text-sm text-gray-600">${reason}</td>
-                    <td class="${isAdd ? 'text-green-600' : 'text-red-600'} font-semibold">
+                    <td class="${isAdd ? 'text-blue-600' : 'text-red-600'} font-semibold">
                         ${isAdd ? '+' : '-'}Rp ${formattedAmount}
                     </td>
                 `;
@@ -329,7 +329,7 @@
 
             const alert = document.createElement('div');
             alert.className = `px-4 py-3 rounded-lg shadow-md ${type === 'error' ? 'bg-red-100 text-red-700' : 
-                            type === 'success' ? 'bg-green-100 text-green-700' : 'bg-blue-100 text-blue-700'}`;
+                            type === 'success' ? 'bg-blue-100 text-blue-700' : 'bg-blue-100 text-blue-700'}`;
             alert.innerHTML = `
                 <div class="flex items-center justify-between">
                     <div class="flex items-center gap-2">

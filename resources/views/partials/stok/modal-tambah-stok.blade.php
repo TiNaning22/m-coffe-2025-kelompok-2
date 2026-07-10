@@ -1,8 +1,8 @@
-<div id="modalTambahStok" class="fixed inset-0 bg-black/50 z-50 hidden flex items-center justify-center p-4">
+﻿<div id="modalTambahStok" class="fixed inset-0 bg-black/50 z-50 hidden flex items-center justify-center p-4">
     <div class="bg-white w-full max-w-md rounded-2xl shadow-2xl flex flex-col mx-auto" onclick="event.stopPropagation()">
 
         {{-- Header --}}
-        <div class="p-6 border-b bg-gradient-to-r from-green-50 to-emerald-50 rounded-t-2xl flex items-center justify-between">
+        <div class="p-6 border-b bg-gradient-to-r from-blue-50 to-emerald-50 rounded-t-2xl flex items-center justify-between">
             <div>
                 <h3 class="text-xl font-bold text-gray-800">Tambah Stok</h3>
                 <p class="text-sm text-gray-500 mt-0.5">Catat pembelian bahan baku masuk</p>
@@ -46,7 +46,7 @@
                         <input type="number" name="jumlah" id="inputJumlah"
                                step="0.01" min="0.01" required
                                class="w-full border border-gray-300 rounded-xl px-4 py-2.5 text-sm
-                                      focus:border-green-500 focus:ring-2 focus:ring-green-200 transition-all"
+                                      focus:border-blue-500 focus:ring-2 focus:ring-blue-200 transition-all"
                                placeholder="0.00">
                     </div>
 
@@ -57,7 +57,7 @@
                         <input type="number" name="harga_beli"
                                step="1" min="0" required
                                class="w-full border border-gray-300 rounded-xl px-4 py-2.5 text-sm
-                                      focus:border-green-500 focus:ring-2 focus:ring-green-200 transition-all"
+                                      focus:border-blue-500 focus:ring-2 focus:ring-blue-200 transition-all"
                                placeholder="0">
                         <p class="text-xs text-gray-400 mt-1">
                             Harga rata-rata (AVCO) akan dihitung ulang otomatis setelah penyimpanan.
@@ -70,7 +70,7 @@
                         </label>
                         <input type="date" name="tanggal_masuk" required
                                class="w-full border border-gray-300 rounded-xl px-4 py-2.5 text-sm
-                                      focus:border-green-500 focus:ring-2 focus:ring-green-200 transition-all">
+                                      focus:border-blue-500 focus:ring-2 focus:ring-blue-200 transition-all">
                     </div>
 
                     <div>
@@ -79,7 +79,7 @@
                         </label>
                         <input type="text" name="notes"
                                class="w-full border border-gray-300 rounded-xl px-4 py-2.5 text-sm
-                                      focus:border-green-500 focus:ring-2 focus:ring-green-200 transition-all"
+                                      focus:border-blue-500 focus:ring-2 focus:ring-blue-200 transition-all"
                                placeholder="Nama supplier, no. faktur, dll."
                                maxlength="500">
                     </div>
@@ -94,7 +94,7 @@
                 Batal
             </button>
             <button type="button" onclick="simpanTambahStok()"
-                    class="inline-flex items-center gap-2 px-5 py-2.5 bg-green-600 hover:bg-green-700
+                    class="inline-flex items-center gap-2 px-5 py-2.5 bg-blue-600 hover:bg-blue-700
                            text-white text-sm font-semibold rounded-xl transition-colors">
                 <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/>

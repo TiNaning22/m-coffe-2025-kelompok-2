@@ -1,4 +1,4 @@
-@extends('layouts.app')
+﻿@extends('layouts.app')
 
 @section('title', 'Laporan Bahan Baku')
 
@@ -14,11 +14,11 @@
     <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-3">
         <h1 class="text-4xl font-bold text-gray-800">Laporan Bahan Baku</h1>
         <div class="flex gap-2">
-            <button onclick="printReport()" class="px-4 py-2 bg-white text-orange-500 border border-orange-500 rounded-lg hover:bg-orange-50 flex items-center gap-2">
+            <button onclick="printReport()" class="px-4 py-2 bg-white text-blue-500 border border-blue-500 rounded-lg hover:bg-blue-50 flex items-center gap-2">
                 <i data-lucide="printer" class="w-5 h-5"></i>
                 Cetak
             </button>
-            <button onclick="exportReport()" class="px-4 py-2 bg-white text-green-600 border border-green-600 rounded-lg hover:bg-green-50 flex items-center gap-2">
+            <button onclick="exportReport()" class="px-4 py-2 bg-white text-blue-600 border border-blue-600 rounded-lg hover:bg-blue-50 flex items-center gap-2">
                 <i data-lucide="file-text" class="w-5 h-5"></i>
                 Ekspor
             </button>
@@ -53,7 +53,7 @@
                         <i data-lucide="calendar" class="w-5 h-5 text-gray-400"></i>
                     </span>
                     <input type="text" id="dateRange" placeholder="Pilih rentang tanggal"
-                        class="w-full pl-10 pr-4 py-2 border rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-[#3b6b0d]" />
+                        class="w-full pl-10 pr-4 py-2 border rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-[#2563EB]" />
                 </div>
             </div>
         </div>
@@ -65,7 +65,7 @@
                     <i data-lucide="search" class="w-5 h-5 text-gray-400"></i>
                 </span>
                 <input type="text" id="searchInput" placeholder="Cari nomor order atau produk..."
-                    class="w-full pl-10 pr-4 py-2 border rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-[#3b6b0d]" />
+                    class="w-full pl-10 pr-4 py-2 border rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-[#2563EB]" />
             </div>
         </div>
     </div>
@@ -74,7 +74,7 @@
     <div id="loadingState" class="py-12 flex flex-col items-center justify-center gap-2">
         <svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 24 24" fill="none" 
              stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" 
-             class="animate-spin text-[#3b6b0d]">
+             class="animate-spin text-[#2563EB]">
             <path d="M21 12a9 9 0 1 1-6.219-8.56"/>
         </svg>
         <span class="text-gray-500">Memuat data...</span>
@@ -163,7 +163,7 @@
         <!-- Table: Bahan Baku Adjustment -->
         <div id="adjustmentContainer" class="hidden">
             <h2 class="text-xl font-bold text-gray-800 mb-4 flex items-center gap-2">
-                <i data-lucide="settings" class="w-5 h-5 text-orange-500"></i>
+                <i data-lucide="settings" class="w-5 h-5 text-blue-500"></i>
                 Bahan Baku - Penyesuaian
             </h2>
             
@@ -223,7 +223,7 @@
             <!-- Detail Bahan Baku -->
             <div class="mb-6">
                 <h4 class="text-lg font-semibold text-gray-800 mb-3 flex items-center gap-2">
-                    <i data-lucide="package" class="w-5 h-5 text-[#3b6b0d]"></i>
+                    <i data-lucide="package" class="w-5 h-5 text-[#2563EB]"></i>
                     Detail Penggunaan Bahan Baku
                 </h4>
                 
@@ -704,7 +704,7 @@
                 <td class="py-4 px-4 text-gray-600">${formattedDate}</td>
                 <td class="py-4 px-4 text-right">
                     <button onclick="showMaterialDetail('${type}', '${key}')" 
-                            class="px-3 py-1 bg-[#3b6b0d] text-white rounded-lg hover:bg-[#2d520a] flex items-center gap-1 justify-end ml-auto">
+                            class="px-3 py-1 bg-[#2563EB] text-white rounded-lg hover:bg-[#2d520a] flex items-center gap-1 justify-end ml-auto">
                         <i data-lucide="eye" class="w-4 h-4"></i>
                         Detail
                     </button>
@@ -759,7 +759,7 @@
         if (group.materials && group.materials.length > 0) {
             group.materials.forEach(material => {
                 const row = document.createElement('tr');
-                const changeClass = material.material_used >= 0 ? 'text-green-600' : 'text-red-600';
+                const changeClass = material.material_used >= 0 ? 'text-blue-600' : 'text-red-600';
                 const changePrefix = material.material_used >= 0 ? '+' : '';
                 
                 row.innerHTML = `
@@ -914,12 +914,12 @@
                         .print-header {
                             text-align: center;
                             margin-bottom: 20px;
-                            border-bottom: 2px solid #3b6b0d;
+                            border-bottom: 2px solid #2563EB;
                             padding-bottom: 15px;
                         }
                         
                         .print-header h1 {
-                            color: #3b6b0d;
+                            color: #2563EB;
                             margin: 0 0 10px 0;
                             font-size: 22px;
                         }
@@ -938,7 +938,7 @@
                         }
                         
                         .print-info strong {
-                            color: #3b6b0d;
+                            color: #2563EB;
                         }
                         
                         .print-summary {
@@ -978,7 +978,7 @@
                         }
                         
                         .print-section h2 {
-                            color: #3b6b0d;
+                            color: #2563EB;
                             padding-bottom: 8px;
                             margin-bottom: 15px;
                             border-bottom: 1px solid #e5e7eb;
@@ -992,7 +992,7 @@
                         }
                         
                         .print-table th {
-                            background-color: #3b6b0d;
+                            background-color: #2563EB;
                             color: white;
                             padding: 10px;
                             text-align: left;
@@ -1387,7 +1387,7 @@
         const alertContainer = document.getElementById('alertContainer');
         const alert = document.createElement('div');
         alert.className = `px-4 py-3 rounded-lg shadow-md ${type === 'error' ? 'bg-red-100 text-red-700' : 
-                        type === 'success' ? 'bg-green-100 text-[#3b6b0d]' : 
+                        type === 'success' ? 'bg-blue-100 text-[#2563EB]' : 
                         type === 'info' ? 'bg-blue-100 text-blue-700' : 'bg-yellow-100 text-yellow-700'}`;
         alert.innerHTML = `
             <div class="flex items-center justify-between">
@@ -1471,37 +1471,37 @@
     .flatpickr-day.selected,
     .flatpickr-day.startRange,
     .flatpickr-day.endRange {
-        background-color: #3b6b0d;
+        background-color: #2563EB;
         color: white;
-        border-color: #3b6b0d;
+        border-color: #2563EB;
     }
 
     .flatpickr-day.selected:hover,
     .flatpickr-day.startRange:hover,
     .flatpickr-day.endRange:hover {
-        background-color: #335e0c;
+        background-color: #1D4ED8;
         color: white;
-        border-color: #335e0c;
+        border-color: #1D4ED8;
     }
 
     .flatpickr-day.inRange {
-        background-color: #dcfce7;
-        color: #166534;
+        background-color: #dbeafe;
+        color: #1d4ed8;
     }
 
     .flatpickr-day:hover {
-        background-color: #bbf7d0;
+        background-color: #bfdbfe;
         color: black;
     }
 
     .flatpickr-day:focus {
         outline: none;
-        box-shadow: 0 0 0 2px #86efac;
+        box-shadow: 0 0 0 2px #93c5fd;
     }
 
     .flatpickr-day.today:not(.selected):not(.inRange) {
-        border: 1px solid #3b6b0d;
-        background-color: #f0fdf4;
+        border: 1px solid #2563EB;
+        background-color: #eff6ff;
     }
 </style>
 

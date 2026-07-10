@@ -1,17 +1,17 @@
-<!DOCTYPE html>
+﻿<!DOCTYPE html>
 <html lang="en">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>M-Coffe - Login</title>
+    <title>Laris - Login</title>
     <meta name="csrf-token" content="{{ csrf_token() }}">
     <link href="https://cdn.jsdelivr.net/npm/tailwindcss@2.2.19/dist/tailwind.min.css" rel="stylesheet">
     <script src="https://unpkg.com/lucide@latest"></script>
     <style>
         :root {
-            --primary-color: #3b6b0d;
-            --primary-dark: #335e0c;
-            --accent-color: #d4a574;
+            --primary-color: #2563EB;
+            --primary-dark: #1D4ED8;
+            --accent-color: #60a5fa;
             --text-light: #6b7280;
             --text-dark: #1f2937;
         }
@@ -37,7 +37,7 @@
         .btn-primary:hover {
             background-color: var(--primary-dark);
             transform: translateY(-2px);
-            box-shadow: 0 4px 12px rgba(59, 107, 13, 0.3);
+            box-shadow: 0 4px 12px rgba(37, 99, 235, 0.3);
         }
         
         .btn-secondary {
@@ -61,7 +61,7 @@
         
         .input-field:focus {
             border-color: var(--primary-color);
-            box-shadow: 0 0 0 3px rgba(59, 107, 13, 0.1);
+            box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.1);
         }
         
         .logo-container {
@@ -255,9 +255,9 @@
             height: 100%;
             background: linear-gradient(
                 to bottom,
-                rgba(59, 107, 13, 0.2) 0%,
+                rgba(37, 99, 235, 0.2) 0%,
                 transparent 50%,
-                rgba(59, 107, 13, 0.2) 100%
+                rgba(37, 99, 235, 0.2) 100%
             );
             animation: scanning 2s infinite linear;
         }
@@ -288,7 +288,7 @@
             display: inline-block;
             width: 20px;
             height: 20px;
-            border: 3px solid rgba(59, 107, 13, 0.3);
+            border: 3px solid rgba(37, 99, 235, 0.3);
             border-radius: 50%;
             border-top-color: var(--primary-color);
             animation: spin 1s ease-in-out infinite;
@@ -358,7 +358,7 @@
 
     <!-- Logo and Title -->
     <div class="logo-container">
-        <img src="/images/m-coffe.png" alt="M-Coffee Logo" class="logo" />
+        <img src="/images/m-coffe.png" alt="Laris Logo" class="logo" />
         <p class="subtitle">Sistem Manajemen Bisnis Terintegrasi</p>
     </div>
 

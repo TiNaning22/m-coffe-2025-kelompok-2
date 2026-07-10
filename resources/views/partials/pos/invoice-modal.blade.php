@@ -1,4 +1,4 @@
-
+﻿
 <!-- Payment Process Modal -->
 <div id="paymentModal" class="fixed inset-0 z-40 flex items-center justify-center bg-black bg-opacity-50 hidden">
     <div class="bg-white rounded-lg shadow-lg max-w-md w-full p-6 text-center relative">
@@ -36,8 +36,8 @@
     <div class="bg-white rounded-lg shadow-lg max-w-sm w-full p-6 text-center relative">
         <!-- Icon Success -->
         <div class="flex justify-center mb-4">
-            <div class="bg-green-100 rounded-full p-3">
-                <svg class="w-8 h-8 text-[#3b6b0d]" fill="none" stroke="currentColor" stroke-width="2" 
+            <div class="bg-blue-100 rounded-full p-3">
+                <svg class="w-8 h-8 text-[#2563EB]" fill="none" stroke="currentColor" stroke-width="2" 
                     viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" />
                 </svg>
@@ -45,7 +45,7 @@
         </div>
 
         <!-- Text Success -->
-        <h3 class="text-lg font-semibold text-[#3b6b0d] mb-1">Pembayaran Berhasil!</h3>
+        <h3 class="text-lg font-semibold text-[#2563EB] mb-1">Pembayaran Berhasil!</h3>
         <p class="text-gray-600 text-sm mb-4">Transaksi telah berhasil diselesaikan</p>
         
         <!-- Countdown Timer -->
@@ -55,7 +55,7 @@
 
         <!-- Buttons -->
         <div class="flex justify-center gap-3">
-            <button onclick="cetakInvoice()" class="bg-[#3b6b0d] hover:bg-[#335e0c] text-white font-semibold px-4 py-2 rounded">
+            <button onclick="cetakInvoice()" class="bg-[#2563EB] hover:bg-[#1D4ED8] text-white font-semibold px-4 py-2 rounded">
                 Cetak Struk
             </button>
             <button onclick="closeModalWithRefresh('successPaymentModal')" class="bg-white border border-gray-300 text-gray-700 px-4 py-2 rounded hover:bg-gray-100">
@@ -322,12 +322,12 @@
             console.error('Error fetching receipt template:', error);
             // Return default template when fetch fails
             return {
-                company_name: 'M-Coffe',
+                company_name: 'Laris',
                 company_slogan: 'Teman Produktifku',
                 logo_url: '/images/m-coffe.png',
                 footer_message: 'Terima kasih telah berbelanja',
                 outlet: {
-                    name: 'M-Coffe',
+                    name: 'Laris',
                     address: 'Jl. Contoh No. 123',
                     phone: '0812-3456-7890'
                 }
@@ -414,12 +414,12 @@
         loadingDiv.innerHTML = `
             <div class="fixed inset-0 z-50 flex items-center justify-center bg-black bg-opacity-50">
                 <div class="bg-white rounded-lg p-6 text-center max-w-sm w-full mx-4">
-                    <div class="bg-green-100 rounded-full p-3 w-16 h-16 mx-auto mb-4 flex items-center justify-center">
-                        <svg class="w-8 h-8 text-green-500" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                    <div class="bg-blue-100 rounded-full p-3 w-16 h-16 mx-auto mb-4 flex items-center justify-center">
+                        <svg class="w-8 h-8 text-blue-500" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                             <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" />
                         </svg>
                     </div>
-                    <h3 class="text-lg font-semibold text-green-600 mb-2">Struk Berhasil Dicetak!</h3>
+                    <h3 class="text-lg font-semibold text-blue-600 mb-2">Struk Berhasil Dicetak!</h3>
                     <p class="text-gray-600 text-sm mb-4">Halaman akan refresh dalam <span id="printCountdownSeconds" class="font-bold text-red-500">5</span> detik</p>
                     <div class="flex justify-center">
                         <button onclick="refreshNow()" class="bg-blue-500 hover:bg-blue-600 text-white px-4 py-2 rounded text-sm">
@@ -541,7 +541,7 @@
 
         // Get outlet data from template or use defaults
         const outletData = templateData.outlet || {
-            name: templateData.company_name || 'M-Coffe',
+            name: templateData.company_name || 'Laris',
             address: '',
             phone: '',
             tax: 0

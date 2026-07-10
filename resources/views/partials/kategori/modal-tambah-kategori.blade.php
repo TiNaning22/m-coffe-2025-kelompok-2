@@ -1,4 +1,4 @@
-<!-- Modal Tambah Kategori -->
+﻿<!-- Modal Tambah Kategori -->
 <div id="modalTambahKategori" class="fixed inset-0 bg-black bg-opacity-50 z-50 hidden items-center justify-center" onclick="closeModal('modalTambahKategori')">
     <div
         class="bg-white w-full max-w-md rounded-lg shadow-lg max-h-screen flex flex-col"
@@ -20,7 +20,7 @@
                     <input 
                         type="text" 
                         id="namaKategori" 
-                        class="w-full border border-gray-300 rounded-lg px-4 py-2 text-sm focus:ring-1 focus:ring-[#3b6b0d] focus:border-[#3b6b0d] outline-none transition duration-200" 
+                        class="w-full border border-gray-300 rounded-lg px-4 py-2 text-sm focus:ring-1 focus:ring-[#2563EB] focus:border-[#2563EB] outline-none transition duration-200" 
                         placeholder="Contoh: Kue, Roti, Minuman"
                     >
                 </div>
@@ -30,7 +30,7 @@
                     <label class="block font-medium mb-1">Deskripsi</label>
                     <textarea 
                         id="deskripsiKategori" 
-                        class="w-full border border-gray-300 rounded-lg px-4 py-2 text-sm focus:ring-1 focus:ring-[#3b6b0d] focus:border-[#3b6b0d] outline-none transition duration-200" 
+                        class="w-full border border-gray-300 rounded-lg px-4 py-2 text-sm focus:ring-1 focus:ring-[#2563EB] focus:border-[#2563EB] outline-none transition duration-200" 
                         rows="3" 
                         placeholder="Deskripsi singkat tentang kategori ini"
                     ></textarea>
@@ -48,7 +48,7 @@
                 Batal
             </button>
             <button 
-                class="px-4 py-2 bg-[#3b6b0d] text-white rounded-lg hover:bg-[#335e0c]"
+                class="px-4 py-2 bg-[#2563EB] text-white rounded-lg hover:bg-[#1D4ED8]"
                 onclick="tambahKategori()"
             >
                 + Tambah Kategori

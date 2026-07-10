@@ -1,4 +1,4 @@
-@extends('layouts.app')
+﻿@extends('layouts.app')
 
 @section('title', 'Prediksi Menu Favorit - AI Analysis')
 
@@ -16,11 +16,11 @@
     <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-3">
         <h1 class="text-4xl font-bold text-gray-800">Prediksi Menu Favorit</h1>
         <div class="flex gap-2">
-            <button onclick="refreshPredictions()" class="px-4 py-2 bg-[#3b6b0d] text-white rounded-lg hover:bg-[#2d550a] flex items-center gap-2">
+            <button onclick="refreshPredictions()" class="px-4 py-2 bg-[#2563EB] text-white rounded-lg hover:bg-[#2d550a] flex items-center gap-2">
                 <i data-lucide="refresh-cw" class="w-5 h-5"></i>
                 Refresh Prediksi
             </button>
-            <button onclick="exportPredictions()" class="px-4 py-2 bg-white text-green-500 border border-green-500 rounded-lg hover:bg-green-50 flex items-center gap-2">
+            <button onclick="exportPredictions()" class="px-4 py-2 bg-white text-blue-500 border border-blue-500 rounded-lg hover:bg-blue-50 flex items-center gap-2">
                 <i data-lucide="download" class="w-5 h-5"></i>
                 Ekspor
             </button>
@@ -43,7 +43,7 @@
             <div class="flex-1">
                 <label class="block text-sm font-medium text-gray-700 mb-1">Tanggal Mulai</label>
                 <div class="relative">
-                    <input type="date" id="startDate" class="w-full px-4 py-2 border rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-[#3b6b0d]">
+                    <input type="date" id="startDate" class="w-full px-4 py-2 border rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-[#2563EB]">
                     <span class="absolute inset-y-0 right-0 pr-3 flex items-center pointer-events-none">
                         <i data-lucide="calendar" class="w-4 h-4 text-gray-400"></i>
                     </span>
@@ -53,7 +53,7 @@
             <div class="flex-1">
                 <label class="block text-sm font-medium text-gray-700 mb-1">Tanggal Akhir</label>
                 <div class="relative">
-                    <input type="date" id="endDate" class="w-full px-4 py-2 border rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-[#3b6b0d]">
+                    <input type="date" id="endDate" class="w-full px-4 py-2 border rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-[#2563EB]">
                     <span class="absolute inset-y-0 right-0 pr-3 flex items-center pointer-events-none">
                         <i data-lucide="calendar" class="w-4 h-4 text-gray-400"></i>
                     </span>
@@ -61,7 +61,7 @@
             </div>
             
             <div class="flex items-end">
-                <button onclick="fetchDataWithDates()" class="px-4 py-2 bg-[#3b6b0d] text-white rounded-lg hover:bg-[#2d550a] flex items-center gap-2">
+                <button onclick="fetchDataWithDates()" class="px-4 py-2 bg-[#2563EB] text-white rounded-lg hover:bg-[#2d550a] flex items-center gap-2">
                     <i data-lucide="filter" class="w-4 h-4"></i>
                     Terapkan
                 </button>
@@ -83,9 +83,9 @@
     
     <!-- Kanan: AI Status -->
     <div class="flex items-center gap-2 bg-gray-100 text-gray-700 px-4 py-2 rounded-lg border">
-        <i data-lucide="brain" class="w-5 h-5 text-[#3b6b0d]"></i>
+        <i data-lucide="brain" class="w-5 h-5 text-[#2563EB]"></i>
         <span class="text-sm font-medium">AI Analysis Active</span>
-        <div class="w-2 h-2 bg-green-400 rounded-full animate-pulse"></div>
+        <div class="w-2 h-2 bg-blue-400 rounded-full animate-pulse"></div>
     </div>
 </div>
 
@@ -97,7 +97,7 @@
                 <p class="text-sm text-gray-600">Total Menu Terjual</p>
                 <p id="totalMenuSold" class="text-2xl font-bold text-gray-800">0</p>
             </div>
-            <i data-lucide="package" class="w-8 h-8 text-green-600"></i>
+            <i data-lucide="package" class="w-8 h-8 text-blue-600"></i>
         </div>
     </div>
     
@@ -127,7 +127,7 @@
                 <p class="text-sm text-gray-600">Produk Unik</p>
                 <p id="uniqueProducts" class="text-2xl font-bold text-gray-800">0</p>
             </div>
-            <i data-lucide="layers" class="w-8 h-8 text-orange-600"></i>
+            <i data-lucide="layers" class="w-8 h-8 text-blue-600"></i>
         </div>
     </div>
 </div>
@@ -145,7 +145,7 @@
         <div class="flex flex-col sm:flex-row gap-3">
             <!-- Category Filter -->
             <div class="relative">
-                <select id="categoryFilter" class="pl-10 pr-8 py-2 border rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-[#3b6b0d] appearance-none bg-white">
+                <select id="categoryFilter" class="pl-10 pr-8 py-2 border rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-[#2563EB] appearance-none bg-white">
                     <option value="all">Semua Kategori</option>
                     <!-- Categories will be populated dynamically -->
                 </select>
@@ -156,7 +156,7 @@
             
             <!-- Sort Options -->
             <div class="relative">
-                <select id="sortBy" class="pl-10 pr-8 py-2 border rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-[#3b6b0d] appearance-none bg-white">
+                <select id="sortBy" class="pl-10 pr-8 py-2 border rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-[#2563EB] appearance-none bg-white">
                     <option value="rank">Sortir: Rank</option>
                     <option value="total_sold">Sortir: Total Terjual</option>
                     <option value="revenue">Sortir: Pendapatan</option>
@@ -171,7 +171,7 @@
 
     <!-- Loading State -->
     <div id="loadingState" class="hidden py-12 text-center">
-        <div class="inline-block animate-spin rounded-full h-12 w-12 border-t-2 border-b-2 border-[#3b6b0d]"></div>
+        <div class="inline-block animate-spin rounded-full h-12 w-12 border-t-2 border-b-2 border-[#2563EB]"></div>
         <p class="mt-4 text-gray-600">Memuat data analisis...</p>
     </div>
 
@@ -204,18 +204,18 @@
 <!-- Recommendation Section -->
 <div class="bg-white rounded-lg shadow-lg p-6 mb-6">
     <div class="flex items-center gap-2 mb-4">
-        <i data-lucide="brain" class="w-5 h-5 text-[#3b6b0d]"></i>
+        <i data-lucide="brain" class="w-5 h-5 text-[#2563EB]"></i>
         <h3 class="text-lg font-bold text-gray-800">Rekomendasi Berdasarkan AI</h3>
     </div>
     
     <!-- Tabs for different recommendation types -->
     <div class="mb-6 border-b border-gray-200">
         <div class="flex gap-2 overflow-x-auto">
-            <button onclick="showRecommendationTab('stock')" class="px-4 py-2 text-sm font-medium border-b-2 border-transparent hover:text-[#3b6b0d] transition-colors recommendation-tab active" data-tab="stock">
+            <button onclick="showRecommendationTab('stock')" class="px-4 py-2 text-sm font-medium border-b-2 border-transparent hover:text-[#2563EB] transition-colors recommendation-tab active" data-tab="stock">
                 <i data-lucide="package" class="w-4 h-4 inline-block mr-1"></i>
                 Manajemen Stok
             </button>
-            <button onclick="showRecommendationTab('insight')" class="px-4 py-2 text-sm font-medium border-b-2 border-transparent hover:text-[#3b6b0d] transition-colors recommendation-tab" data-tab="insight">
+            <button onclick="showRecommendationTab('insight')" class="px-4 py-2 text-sm font-medium border-b-2 border-transparent hover:text-[#2563EB] transition-colors recommendation-tab" data-tab="insight">
                 <i data-lucide="lightbulb" class="w-4 h-4 inline-block mr-1"></i>
                 Insights & Analisis
             </button>
@@ -647,7 +647,7 @@
                 <td class="py-4 text-right font-semibold">${item.total_sold.toLocaleString('id-ID')}</td>
                 <td class="py-4 text-center">
                     <div class="flex items-center justify-center">
-                        <span class="font-semibold ${item.percentage > 10 ? 'text-green-600' : item.percentage > 8 ? 'text-blue-600' : 'text-gray-600'}">
+                        <span class="font-semibold ${item.percentage > 10 ? 'text-blue-600' : item.percentage > 8 ? 'text-blue-600' : 'text-gray-600'}">
                             ${item.percentage.toFixed(2)}%
                         </span>
                     </div>
@@ -656,7 +656,7 @@
                 <td class="py-4 text-center font-medium">${item.avg_per_order.toFixed(2)}</td>
                 <td class="py-4 text-center">
                     <button data-rank="${item.rank}" 
-                            class="detail-button px-3 py-1 text-xs bg-[#3b6b0d] text-white rounded-lg hover:bg-[#2d550a] transition-colors flex items-center gap-1">
+                            class="detail-button px-3 py-1 text-xs bg-[#2563EB] text-white rounded-lg hover:bg-[#2d550a] transition-colors flex items-center gap-1">
                         <i data-lucide="bar-chart-3" class="w-3 h-3"></i>
                         Detail
                     </button>
@@ -716,7 +716,7 @@
                             </div>
                             <div>
                                 <p class="text-gray-500 text-xs">Stok Direkomendasikan</p>
-                                <p class="font-semibold text-green-600">${rec.recommended_stock} unit</p>
+                                <p class="font-semibold text-blue-600">${rec.recommended_stock} unit</p>
                             </div>
                             <div>
                                 <p class="text-gray-500 text-xs">Minimal Stok</p>
@@ -817,7 +817,7 @@
                         <span class="text-sm font-semibold">${percentage}%</span>
                     </div>
                     <div class="w-full bg-gray-200 rounded-full h-2">
-                        <div class="bg-[#3b6b0d] h-2 rounded-full" style="width: ${percentage}%"></div>
+                        <div class="bg-[#2563EB] h-2 rounded-full" style="width: ${percentage}%"></div>
                     </div>
                     <div class="flex justify-between text-xs text-gray-500">
                         <span>Rp ${revenue.toLocaleString('id-ID')}</span>
@@ -863,13 +863,13 @@
         });
         
         document.querySelectorAll('.recommendation-tab').forEach(tab => {
-            tab.classList.remove('active', 'border-[#3b6b0d]', 'text-[#3b6b0d]');
+            tab.classList.remove('active', 'border-[#2563EB]', 'text-[#2563EB]');
         });
         
         document.getElementById(`${tabName}RecommendationTab`).classList.remove('hidden');
         
         const activeTab = document.querySelector(`.recommendation-tab[data-tab="${tabName}"]`);
-        activeTab.classList.add('active', 'border-[#3b6b0d]', 'text-[#3b6b0d]');
+        activeTab.classList.add('active', 'border-[#2563EB]', 'text-[#2563EB]');
         activeTab.classList.add('border-b-2');
         
         if (window.lucide) {
@@ -880,7 +880,7 @@
     function getPriorityColor(priority) {
         switch(priority) {
             case 'CRITICAL': return 'bg-red-100 text-red-700';
-            case 'HIGH': return 'bg-orange-100 text-orange-700';
+            case 'HIGH': return 'bg-blue-100 text-blue-700';
             case 'MEDIUM': return 'bg-yellow-100 text-yellow-700';
             case 'LOW': return 'bg-blue-100 text-blue-700';
             default: return 'bg-gray-100 text-gray-700';
@@ -890,7 +890,7 @@
     function getImpactColor(impact) {
         switch(impact) {
             case 'CRITICAL': return 'bg-red-100 text-red-700';
-            case 'HIGH': return 'bg-orange-100 text-orange-700';
+            case 'HIGH': return 'bg-blue-100 text-blue-700';
             case 'MEDIUM': return 'bg-yellow-100 text-yellow-700';
             case 'LOW': return 'bg-blue-100 text-blue-700';
             default: return 'bg-gray-100 text-gray-700';
@@ -918,7 +918,7 @@
         const trend = menuData.trend || 'stable';
         const trendPercentage = parseFloat(menuData.trend_percentage || 0);
         const trendText = trend === 'up' ? 'Naik' : trend === 'down' ? 'Turun' : 'Stabil';
-        const trendColor = trend === 'up' ? 'text-green-600' : 
+        const trendColor = trend === 'up' ? 'text-blue-600' : 
                         trend === 'down' ? 'text-red-600' : 'text-gray-600';
         
         trendElement.textContent = `${trendText} (${trendPercentage > 0 ? '+' : ''}${trendPercentage.toFixed(1)}%)`;
@@ -1034,9 +1034,9 @@
     function getCategoryColor(category) {
         const colorMap = {
             'minuman': 'bg-blue-100 text-blue-700',
-            'pastry': 'bg-orange-100 text-orange-700',
+            'pastry': 'bg-blue-100 text-blue-700',
             'roti manis': 'bg-yellow-100 text-yellow-700',
-            'kue kering': 'bg-amber-100 text-amber-700',
+            'kue kering': 'bg-blue-100 text-blue-700',
             'kue basah': 'bg-purple-100 text-purple-700',
             'kopi': 'bg-brown-100 text-brown-700'
         };
@@ -1049,7 +1049,7 @@
         if (rank <= 3) {
             const colorClass = rank === 1 ? 'bg-yellow-500' : 
                              rank === 2 ? 'bg-gray-400' : 
-                             'bg-orange-500';
+                             'bg-blue-500';
             const emoji = rank === 1 ? '🥇' : rank === 2 ? '🥈' : '🥉';
             return `<div class="${colorClass} text-white rounded-full w-6 h-6 flex items-center justify-center mr-1 text-xs">${emoji}</div>`;
         }
@@ -1150,8 +1150,8 @@
         const alert = document.createElement('div');
         alert.className = `px-4 py-3 rounded-lg shadow-md transform transition-all duration-300 ${
             type === 'error' ? 'bg-red-100 text-red-700 border-l-4 border-red-500' : 
-            type === 'success' ? 'bg-green-100 text-[#3b6b0d] border-l-4 border-green-500' : 
-            'bg-orange-100 text-orange-700 border-l-4 border-orange-500'
+            type === 'success' ? 'bg-blue-100 text-[#2563EB] border-l-4 border-blue-500' : 
+            'bg-blue-100 text-blue-700 border-l-4 border-blue-500'
         }`;
         alert.innerHTML = `
             <div class="flex items-center justify-between">
@@ -1212,8 +1212,8 @@
     }
     
     .recommendation-tab.active {
-        border-bottom-color: #3b6b0d;
-        color: #3b6b0d;
+        border-bottom-color: #2563EB;
+        color: #2563EB;
     }
     
     .bg-brown-100 {

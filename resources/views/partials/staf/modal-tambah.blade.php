@@ -1,4 +1,4 @@
-<!-- Modal Tambah Staff -->
+﻿<!-- Modal Tambah Staff -->
 <div id="modalTambahStaff" class="fixed inset-0 bg-black bg-opacity-50 z-50 hidden items-center justify-center" onclick="closeModalTambahStaff()">
   <div class="bg-white w-full max-w-2xl rounded-xl shadow-lg max-h-screen flex flex-col" onclick="event.stopPropagation()">
     
@@ -15,28 +15,28 @@
         <!-- Nama Staff -->
         <div>
           <label class="block font-medium mb-1 text-gray-700">Nama <span class="text-red-500">*</span></label>
-          <input type="text" id="namaStaff" class="w-full border border-gray-300 rounded-lg px-4 py-2 text-sm focus:ring-1 focus:ring-[#3b6b0d] focus:border-[#3b6b0d] outline-none transition duration-200" placeholder="Nama staff" required>
+          <input type="text" id="namaStaff" class="w-full border border-gray-300 rounded-lg px-4 py-2 text-sm focus:ring-1 focus:ring-[#2563EB] focus:border-[#2563EB] outline-none transition duration-200" placeholder="Nama staff" required>
           <p id="errorNamaStaff" class="text-red-500 text-xs mt-1 hidden">Nama staff wajib diisi</p>
         </div>
 
         <!-- Email Staff -->
         <div>
           <label class="block font-medium mb-1 text-gray-700">Email <span class="text-red-500">*</span></label>
-          <input type="email" id="emailStaff" class="w-full border border-gray-300 rounded-lg px-4 py-2 text-sm focus:ring-1 focus:ring-[#3b6b0d] focus:border-[#3b6b0d] outline-none transition duration-200" placeholder="Email staff" required>
+          <input type="email" id="emailStaff" class="w-full border border-gray-300 rounded-lg px-4 py-2 text-sm focus:ring-1 focus:ring-[#2563EB] focus:border-[#2563EB] outline-none transition duration-200" placeholder="Email staff" required>
           <p id="errorEmailStaff" class="text-red-500 text-xs mt-1 hidden">Email wajib diisi dan valid</p>
         </div>
 
         <!-- Password -->
         <div>
           <label class="block font-medium mb-1 text-gray-700">Password <span class="text-red-500">*</span></label>
-          <input type="password" id="passwordStaff" class="w-full border border-gray-300 rounded-lg px-4 py-2 text-sm focus:ring-1 focus:ring-[#3b6b0d] focus:border-[#3b6b0d] outline-none transition duration-200" placeholder="Password" required>
+          <input type="password" id="passwordStaff" class="w-full border border-gray-300 rounded-lg px-4 py-2 text-sm focus:ring-1 focus:ring-[#2563EB] focus:border-[#2563EB] outline-none transition duration-200" placeholder="Password" required>
           <p id="errorPasswordStaff" class="text-red-500 text-xs mt-1 hidden">Password wajib diisi (min. 8 karakter)</p>
         </div>
 
         <!-- Peran -->
         <div>
           <label class="block font-medium mb-1 text-gray-700">Peran <span class="text-red-500">*</span></label>
-          <select id="peranStaff" class="w-full border border-gray-300 rounded-lg px-4 py-2 text-sm focus:ring-1 focus:ring-[#3b6b0d] focus:border-[#3b6b0d] outline-none transition duration-200" required>
+          <select id="peranStaff" class="w-full border border-gray-300 rounded-lg px-4 py-2 text-sm focus:ring-1 focus:ring-[#2563EB] focus:border-[#2563EB] outline-none transition duration-200" required>
             <option value="" disabled selected>Pilih peran</option>
             <option value="kasir">Kasir</option>
             <option value="supervisor">Supervisor</option>
@@ -50,12 +50,12 @@
         <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
           <div>
             <label class="block font-medium mb-1 text-gray-700">Waktu Mulai <span class="text-red-500">*</span></label>
-            <input type="time" id="waktuMulai" class="w-full border border-gray-300 rounded-lg px-4 py-2 text-sm focus:ring-1 focus:ring-[#3b6b0d] focus:border-[#3b6b0d] outline-none transition duration-200" required>
+            <input type="time" id="waktuMulai" class="w-full border border-gray-300 rounded-lg px-4 py-2 text-sm focus:ring-1 focus:ring-[#2563EB] focus:border-[#2563EB] outline-none transition duration-200" required>
             <p id="errorWaktuMulai" class="text-red-500 text-xs mt-1 hidden">Waktu mulai wajib diisi</p>
           </div>
           <div>
             <label class="block font-medium mb-1 text-gray-700">Waktu Selesai <span class="text-red-500">*</span></label>
-            <input type="time" id="waktuSelesai" class="w-full border border-gray-300 rounded-lg px-4 py-2 text-sm focus:ring-1 focus:ring-[#3b6b0d] focus:border-[#3b6b0d] outline-none transition duration-200" required>
+            <input type="time" id="waktuSelesai" class="w-full border border-gray-300 rounded-lg px-4 py-2 text-sm focus:ring-1 focus:ring-[#2563EB] focus:border-[#2563EB] outline-none transition duration-200" required>
             <p id="errorWaktuSelesai" class="text-red-500 text-xs mt-1 hidden">Waktu selesai wajib diisi</p>
           </div>
         </div>
@@ -63,7 +63,7 @@
         <!-- Outlet -->
         <div>
           <label class="block font-medium mb-1 text-gray-700">Outlet <span class="text-red-500">*</span></label>
-          <select id="outletStaff" data-url="{{ url('/api/outlets') }}" class="w-full border border-gray-300 rounded-lg px-4 py-2 text-sm focus:ring-1 focus:ring-[#3b6b0d] focus:border-[#3b6b0d] outline-none transition duration-200" required>
+          <select id="outletStaff" data-url="{{ url('/api/outlets') }}" class="w-full border border-gray-300 rounded-lg px-4 py-2 text-sm focus:ring-1 focus:ring-[#2563EB] focus:border-[#2563EB] outline-none transition duration-200" required>
             <option value="" disabled selected>Memuat outlet...</option>
           </select>
           <p id="errorOutletStaff" class="text-red-500 text-xs mt-1 hidden">Outlet wajib dipilih</p>
@@ -89,12 +89,12 @@
                 <div class="relative mx-auto w-full max-w-xs h-48 bg-black rounded-lg overflow-hidden mb-4">
                   <video id="facePreview" class="w-full h-full object-cover" autoplay playsinline></video>
                   <canvas id="faceCanvas" class="hidden"></canvas>
-                  <div id="faceScanningOverlay" class="absolute inset-0 bg-gradient-to-b from-green-500/20 to-transparent animate-pulse hidden"></div>
+                  <div id="faceScanningOverlay" class="absolute inset-0 bg-gradient-to-b from-blue-500/20 to-transparent animate-pulse hidden"></div>
                 </div>
 
                 <!-- Capture Controls -->
                 <div class="flex justify-center space-x-3">
-                  <button type="button" id="btnStartCamera" class="px-4 py-2 bg-[#3b6b0d] text-white rounded-lg hover:bg-[#335e0c] transition-colors flex items-center gap-2">
+                  <button type="button" id="btnStartCamera" class="px-4 py-2 bg-[#2563EB] text-white rounded-lg hover:bg-[#1D4ED8] transition-colors flex items-center gap-2">
                     <i data-lucide="camera" class="w-4 h-4"></i>
                     <span>Mulai Kamera</span>
                   </button>
@@ -118,14 +118,14 @@
 
             <!-- Captured Face Preview -->
             <div id="capturedFacePreview" class="hidden">
-              <div class="flex items-center justify-between p-3 bg-green-50 rounded-lg border border-green-200">
+              <div class="flex items-center justify-between p-3 bg-blue-50 rounded-lg border border-blue-200">
                 <div class="flex items-center space-x-3">
-                  <div class="w-12 h-12 bg-green-100 rounded-lg flex items-center justify-center">
-                    <i data-lucide="check-circle" class="w-6 h-6 text-green-600"></i>
+                  <div class="w-12 h-12 bg-blue-100 rounded-lg flex items-center justify-center">
+                    <i data-lucide="check-circle" class="w-6 h-6 text-blue-600"></i>
                   </div>
                   <div>
-                    <p class="font-medium text-green-800">Wajah berhasil direkam</p>
-                    <p class="text-xs text-green-600">Wajah staff sudah siap untuk Face ID login</p>
+                    <p class="font-medium text-blue-800">Wajah berhasil direkam</p>
+                    <p class="text-xs text-blue-600">Wajah staff sudah siap untuk Face ID login</p>
                   </div>
                 </div>
                 <button type="button" id="btnRemoveFace" class="text-red-600 hover:text-red-700">
@@ -142,7 +142,7 @@
     <!-- Footer -->
     <div class="p-6 border-t flex justify-end gap-3">
       <button id="btnBatalModalTambahStaff" class="px-4 py-2 border border-gray-300 rounded-lg hover:bg-gray-50 transition-colors text-gray-700">Batal</button>
-      <button id="btnTambahStaff" class="px-4 py-2 bg-[#3b6b0d] text-white rounded-lg hover:bg-[#335e0c] transition-colors flex items-center gap-2">
+      <button id="btnTambahStaff" class="px-4 py-2 bg-[#2563EB] text-white rounded-lg hover:bg-[#1D4ED8] transition-colors flex items-center gap-2">
         <i data-lucide="user-plus" class="w-4 h-4"></i>
         <span>Simpan Staff</span>
       </button>
@@ -184,7 +184,7 @@ document.addEventListener('DOMContentLoaded', function() {
             facePreview.srcObject = faceStream;
             startCameraBtn.classList.add('hidden');
             captureFaceBtn.classList.remove('hidden');
-            faceCaptureStatus.innerHTML = '<p class="text-green-600">Posisikan wajah di dalam frame dan klik "Ambil Foto"</p>';
+            faceCaptureStatus.innerHTML = '<p class="text-blue-600">Posisikan wajah di dalam frame dan klik "Ambil Foto"</p>';
             
         } catch (error) {
             console.error('Error accessing camera:', error);
@@ -217,8 +217,8 @@ document.addEventListener('DOMContentLoaded', function() {
                 retryCaptureBtn.classList.remove('hidden');
                 capturedFacePreview.classList.remove('hidden');
                 faceRegistrationStatus.textContent = 'Telah direkam';
-                faceRegistrationStatus.className = 'text-xs px-2 py-1 rounded-full bg-green-100 text-green-600';
-                faceCaptureStatus.innerHTML = '<p class="text-green-600">Wajah berhasil direkam dan siap digunakan untuk Face ID login</p>';
+                faceRegistrationStatus.className = 'text-xs px-2 py-1 rounded-full bg-blue-100 text-blue-600';
+                faceCaptureStatus.innerHTML = '<p class="text-blue-600">Wajah berhasil direkam dan siap digunakan untuk Face ID login</p>';
                 errorFaceCapture.classList.add('hidden');
                 
                 // Stop camera
@@ -470,7 +470,7 @@ function showNotification(type, message) {
         // Simple fallback notification
         const notification = document.createElement('div');
         notification.className = `fixed top-4 right-4 z-50 px-6 py-3 rounded-lg shadow-lg ${
-            type === 'success' ? 'bg-green-100 text-green-800 border-l-4 border-green-500' :
+            type === 'success' ? 'bg-blue-100 text-blue-800 border-l-4 border-blue-500' :
             'bg-red-100 text-red-800 border-l-4 border-red-500'
         }`;
         notification.textContent = message;

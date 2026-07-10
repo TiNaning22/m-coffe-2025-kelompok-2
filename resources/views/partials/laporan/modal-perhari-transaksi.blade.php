@@ -1,4 +1,4 @@
-<div id="transactionDetailModal" class="hidden fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-4">
+﻿<div id="transactionDetailModal" class="hidden fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-4">
     <div class="bg-white rounded-lg shadow-xl w-full max-w-4xl max-h-[90vh] overflow-y-auto">
         <!-- Modal Header -->
         <div class="border-b px-6 py-4 flex items-center justify-between">
@@ -91,7 +91,7 @@
                         </div>
                         <div class="flex justify-between border-t pt-2 mt-2">
                             <span class="text-gray-800 font-bold">Total</span>
-                            <span id="modalTotal" class="text-[#3b6b0d] font-bold">Rp 0</span>
+                            <span id="modalTotal" class="text-[#2563EB] font-bold">Rp 0</span>
                         </div>
                     </div>
                 </div>
@@ -103,7 +103,7 @@
             <button onclick="closeModal()" class="px-4 py-2 border rounded-lg text-gray-700 hover:bg-gray-100">
                 Tutup
             </button>
-            <button class="px-4 py-2 bg-orange-500 text-white rounded-lg hover:bg-orange-600 flex items-center gap-2">
+            <button class="px-4 py-2 bg-blue-500 text-white rounded-lg hover:bg-blue-600 flex items-center gap-2">
                 <i data-lucide="printer" class="w-5 h-5"></i>
                 Cetak Ulang
             </button>

@@ -1,9 +1,9 @@
-<!DOCTYPE html>
+﻿<!DOCTYPE html>
 <html lang="id">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>M-Coffe - POS System</title>
+    <title>Laris - POS System</title>
     <!-- Tailwind CSS -->
     <script src="https://cdn.tailwindcss.com"></script>
     <!-- Font Awesome -->
@@ -97,11 +97,11 @@
             transition: all 0.2s;
         }
         .payment-method:hover {
-            border-color: #3b6b0d;
+            border-color: #2563EB;
         }
         .payment-method.selected {
-            border-color: #3b6b0d;
-            background-color: #f0f9f0;
+            border-color: #2563EB;
+            background-color: #eff6ff;
         }
         /* Print styles for invoice */
         @media print {
@@ -144,8 +144,8 @@
             background-color: #f9fafb;
         }
         .member-item.active {
-            background-color: #dcfce7;
-            color: #166534;
+            background-color: #dbeafe;
+            color: #1d4ed8;
         }
         /* Recommendation Toast Modal */
         .recommendation-toast {
@@ -177,7 +177,7 @@
         }
         .recommendation-header {
             padding: 16px 20px;
-            background: linear-gradient(135deg, #3b6b0d 0%, #4a7c14 100%);
+            background: linear-gradient(135deg, #2563EB 0%, #1E40AF 100%);
             color: white;
             border-radius: 12px 12px 0 0;
             display: flex;
@@ -208,7 +208,7 @@
         .recommendation-item:hover {
             transform: translateY(-2px);
             box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
-            border-color: #3b6b0d;
+            border-color: #2563EB;
         }
         .recommendation-badge {
             display: inline-flex;
@@ -249,7 +249,7 @@
             font-weight: 600;
         }
         .add-recommendation-btn {
-            background: #3b6b0d;
+            background: #2563EB;
             color: white;
             border: none;
             border-radius: 6px;
@@ -260,7 +260,7 @@
             transition: background 0.2s;
         }
         .add-recommendation-btn:hover {
-            background: #335e0c;
+            background: #1D4ED8;
         }
         .close-recommendation {
             background: none;
@@ -281,28 +281,28 @@
         <!-- Enhanced Navbar -->
         <nav class="navbar bg-white shadow-sm border-b py-4 px-5">
             <div class="flex flex-col md:flex-row md:justify-between md:items-center w-full gap-3">
-                <a href="#" class="text-[##3b6b0d] font-bold text-xl md:text-2xl">
+                <a href="#" class="text-[##2563EB] font-bold text-xl md:text-2xl">
                     <span id="outletName">Loading ...</span>
                 </a>
                 <div class="flex flex-wrap gap-2 items-center">
-                   {{-- <button id="btnStockModal" class="px-3 py-1.5 text-sm text-white font-bold bg-[#3b6b0d] border border-green-300 rounded-md hover:bg-[#335e0c] transition-colors">
+                   {{-- <button id="btnStockModal" class="px-3 py-1.5 text-sm text-white font-bold bg-[#2563EB] border border-blue-300 rounded-md hover:bg-[#1D4ED8] transition-colors">
                         <i class="fas fa-box mr-1.5 text-white"></i> Stok
                     </button> --}}
 
-                    <button id="btnIncomeModal" class="px-3 py-1.5 text-sm text-white font-bold bg-[#3b6b0d] border border-green-300 rounded-md hover:bg-[#335e0c] transition-colors">
+                    <button id="btnIncomeModal" class="px-3 py-1.5 text-sm text-white font-bold bg-[#2563EB] border border-blue-300 rounded-md hover:bg-[#1D4ED8] transition-colors">
                         <i class="fas fa-money-bill mr-1.5 text-white text-base"></i> Rp 0
                     </button>
 
-                    <button id="btnCashierModal" class="px-3 py-1.5 text-sm text-white font-bold bg-[#3b6b0d] border border-green-300 rounded-md hover:bg-[#335e0c] transition-colors">
+                    <button id="btnCashierModal" class="px-3 py-1.5 text-sm text-white font-bold bg-[#2563EB] border border-blue-300 rounded-md hover:bg-[#1D4ED8] transition-colors">
                         <i class="fas fa-cash-register mr-1.5 text-white text-base"></i> Kas kasir
                     </button>
                     
-                    <button class="px-5 py-2.5 text-base text-[#3b6b0d] font-bold rounded-md hover:bg-green-50 transition-colors">
-                        <i class="fas fa-user mr-2 text-[#3b6b0d] text-base"></i>
+                    <button class="px-5 py-2.5 text-base text-[#2563EB] font-bold rounded-md hover:bg-blue-50 transition-colors">
+                        <i class="fas fa-user mr-2 text-[#2563EB] text-base"></i>
                         <span id="userLabel" class="font-medium">Loading...</span>
                     </button>
 
-                    <button id="logoutButton" class="px-3 py-1.5 text-sm text-white font-bold bg-[#3b6b0d] border border-green-300 rounded-md hover:bg-[#335e0c] transition-colors">
+                    <button id="logoutButton" class="px-3 py-1.5 text-sm text-white font-bold bg-[#2563EB] border border-blue-300 rounded-md hover:bg-[#1D4ED8] transition-colors">
                             <i class="fas fa-sign-out-alt mr-1.5 text-white text-lg"></i>
                         </button>
 
@@ -312,14 +312,14 @@
 
         <div class="main-container flex h-[calc(100vh-68px)] overflow-hidden">
             <!-- Products Section -->
-            <div class="products-section w-2/3 bg-white flex flex-col border-r-2 border-green-200">
+            <div class="products-section w-2/3 bg-white flex flex-col border-r-2 border-blue-200">
                 <!-- Search and Categories Section -->
             <div class="p-4">
                 <div class="search-bar mb-3">
                     <input
                         id="searchInput"
                         type="text"
-                        class="w-full px-3 py-2 text-sm rounded-md border border-[#335e0c] focus:outline-none focus:border-[#3b6b0d] focus:ring-1 focus:ring-[#3b6b0d] placeholder-gray-400 transition-all duration-200"
+                        class="w-full px-3 py-2 text-sm rounded-md border border-[#1D4ED8] focus:outline-none focus:border-[#2563EB] focus:ring-1 focus:ring-[#2563EB] placeholder-gray-400 transition-all duration-200"
                         placeholder="Cari produk atau scan barcode..."
                         autofocus
                     >
@@ -332,7 +332,7 @@
                     </div>
                 </div>
 
-                <hr class="border-t border-[#3b6b0d] opacity-30 my-0">
+                <hr class="border-t border-[#2563EB] opacity-30 my-0">
 
                 <!-- Products List -->
                 <div id="productsContainer" class="products-list-container p-4">
@@ -344,10 +344,10 @@
             </div>
 
             <!-- Cart Section -->
-            <div class="cart-section w-1/3 bg-white flex flex-col overflow-hidden border-l-2 border-[#335e0c]">
-                <div class="cart-header p-4 border-b-2 border-[#335e0c]">
+            <div class="cart-section w-1/3 bg-white flex flex-col overflow-hidden border-l-2 border-[#1D4ED8]">
+                <div class="cart-header p-4 border-b-2 border-[#1D4ED8]">
                     <h4 class="text-lg m-0 flex items-center font-semibold">
-                        <i class="fas fa-shopping-cart text-[#3b6b0d] mr-3"></i> Keranjang
+                        <i class="fas fa-shopping-cart text-[#2563EB] mr-3"></i> Keranjang
                     </h4>
                 </div>
 
@@ -370,7 +370,7 @@
                 </div>
 
                 <!-- Payment Section - Now sticks to bottom -->
-                <div class="payment-section p-5 border-t border-green-200">
+                <div class="payment-section p-5 border-t border-blue-200">
                     <div class="flex justify-between mb-1">
                         <div class="summary-item text-base text-gray-700">Subtotal</div>
                         <div id="subtotal" class="summary-item text-base text-gray-700">Rp 0</div>
@@ -389,15 +389,15 @@
                     </div>
 
                     <!-- Divider -->
-                    <div class="border-t border-green-200 my-3"></div>
+                    <div class="border-t border-blue-200 my-3"></div>
 
                     <div class="flex justify-between mb-5">
                         <div class="summary-item text-lg text-gray-800 font-bold">Total</div>
-                        <div id="total" class="text-[#3b6b0d] font-extrabold text-2xl">Rp 0</div>
+                        <div id="total" class="text-[#2563EB] font-extrabold text-2xl">Rp 0</div>
                     </div>
-                    <div class="border-t border-green-200 my-3 mb-3"></div>
+                    <div class="border-t border-blue-200 my-3 mb-3"></div>
                     <!-- Tombol Pembayaran -->
-                    <button id="btnPaymentModal" class="bg-[#3b6b0d] text-white border border-[#3b6b0d] w-full py-2 font-semibold rounded-md text-sm mb-3 hover:bg-[#335e0c] transition-colors">
+                    <button id="btnPaymentModal" class="bg-[#2563EB] text-white border border-[#2563EB] w-full py-2 font-semibold rounded-md text-sm mb-3 hover:bg-[#1D4ED8] transition-colors">
                         <i class="fas fa-money-bill-wave mr-2"></i> Pembayaran
                     </button>
 
@@ -760,7 +760,7 @@
                 
                 console.log(`Rendering rec ${index}:`, { productName, productId, confidence });
                 
-                const confidenceColor = confidence >= 60 ? 'bg-green-100 text-green-800' : 
+                const confidenceColor = confidence >= 60 ? 'bg-blue-100 text-blue-800' : 
                                     confidence >= 40 ? 'bg-yellow-100 text-yellow-800' : 
                                     'bg-blue-100 text-blue-800';
                 
@@ -1253,7 +1253,7 @@
                 tabItem.className = 'inline-flex';
                 
                 tabItem.innerHTML = `
-                    <a href="#" data-category="${category}" class="nav-link ${isActive ? 'active' : ''} px-3 py-1.5 text-xs font-medium rounded-full mr-2 ${isActive ? 'bg-[#3b6b0d] text-white border-[#335e0c]' : 'bg-white text-gray-700 border-gray-200 hover:bg-gray-100'} border shadow-sm transition-all duration-200">
+                    <a href="#" data-category="${category}" class="nav-link ${isActive ? 'active' : ''} px-3 py-1.5 text-xs font-medium rounded-full mr-2 ${isActive ? 'bg-[#2563EB] text-white border-[#1D4ED8]' : 'bg-white text-gray-700 border-gray-200 hover:bg-gray-100'} border shadow-sm transition-all duration-200">
                         ${categoryName}
                     </a>
                 `;
@@ -1268,12 +1268,12 @@
                     
                     // Update active tab
                     document.querySelectorAll('#categoryTabs .nav-link').forEach(t => {
-                        t.classList.remove('active', 'bg-[#3b6b0d]', 'text-white', 'border-[#335e0c]');
+                        t.classList.remove('active', 'bg-[#2563EB]', 'text-white', 'border-[#1D4ED8]');
                         t.classList.add('bg-white', 'text-gray-700', 'border-gray-200');
                     });
                     
                     this.classList.remove('bg-white', 'text-gray-700', 'border-gray-200');
-                    this.classList.add('active', 'bg-[#3b6b0d]', 'text-white', 'border-[#335e0c]');
+                    this.classList.add('active', 'bg-[#2563EB]', 'text-white', 'border-[#1D4ED8]');
                     
                     const category = this.getAttribute('data-category');
                     const searchTerm = searchInput.value;
@@ -1368,7 +1368,7 @@
             <div class="product-card flex justify-between items-center p-4 bg-white border border-gray-200 rounded-lg hover:shadow-sm transition-all">
                 <div>
                     <div class="product-name text-base font-medium">${product.name} (${availableStock})</div>
-                    <div class="product-price text-[#3b6b0d] font-semibold text-base">Rp ${parseFloat(product.price).toLocaleString('id-ID')}</div>
+                    <div class="product-price text-[#2563EB] font-semibold text-base">Rp ${parseFloat(product.price).toLocaleString('id-ID')}</div>
                     ${isLowStock ? '<span class="low-stock bg-yellow-100 px-2 py-1 rounded text-sm text-yellow-800 font-medium mt-1 inline-block">Produk menipis</span>' : ''}
                 </div>
                 <div class="flex items-center">
@@ -1377,7 +1377,7 @@
                     </span>
                     ${isOutOfStock ? 
                         '<button class="bg-gray-100 text-gray-500 border border-gray-300 rounded px-4 py-2 text-sm w-24">Habis</button>' : 
-                        `<button class="btn-add-to-cart bg-[#3b6b0d] text-white border-none rounded px-4 py-2 text-sm flex items-center justify-center w-24 hover:bg-[#335e0c] transition-colors">
+                        `<button class="btn-add-to-cart bg-[#2563EB] text-white border-none rounded px-4 py-2 text-sm flex items-center justify-center w-24 hover:bg-[#1D4ED8] transition-colors">
                             <i data-lucide="plus" class="w-4 h-4 mr-1"></i> Tambah
                         </button>`
                     }
@@ -1904,14 +1904,14 @@
                     // Disable button dan ubah tampilan
                     button.disabled = true;
                     button.innerHTML = '<i class="fas fa-spinner fa-spin mr-2"></i>Memproses...';
-                    button.classList.remove('hover:bg-[#3b6b0d]', 'bg-[#3b6b0d]');
+                    button.classList.remove('hover:bg-[#2563EB]', 'bg-[#2563EB]');
                     button.classList.add('bg-gray-400', 'cursor-not-allowed');
                 } else {
                     // Enable button dan kembalikan tampilan normal
                     button.disabled = false;
                     button.innerHTML = 'Proses Pembayaran';
                     button.classList.remove('bg-gray-400', 'cursor-not-allowed');
-                    button.classList.add('bg-[#3b6b0d]', 'hover:bg-[#335e0c]');
+                    button.classList.add('bg-[#2563EB]', 'hover:bg-[#1D4ED8]');
                 }
             }
 

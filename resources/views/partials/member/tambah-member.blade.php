@@ -1,4 +1,4 @@
-<div id="modalTambahMember" class="fixed inset-0 bg-black bg-opacity-50 z-50 hidden items-center justify-center" onclick="closeModalTambah()">
+﻿<div id="modalTambahMember" class="fixed inset-0 bg-black bg-opacity-50 z-50 hidden items-center justify-center" onclick="closeModalTambah()">
   <div class="bg-white w-full max-w-md rounded-xl shadow-lg max-h-screen flex flex-col" onclick="event.stopPropagation()">
     
     <!-- Header -->
@@ -13,41 +13,41 @@
         <!-- Kode Member -->
         <div>
           <label class="block font-medium mb-1">Kode Member <span class="text-red-500">*</span></label>
-          <input type="text" id="kodeMember" class="w-full border rounded-lg px-4 py-2 text-sm focus:ring-1 focus:ring-[#3b6b0d] focus:border-[#3b6b0d] outline-none transition duration-200" placeholder="Kode member" required>
+          <input type="text" id="kodeMember" class="w-full border rounded-lg px-4 py-2 text-sm focus:ring-1 focus:ring-[#2563EB] focus:border-[#2563EB] outline-none transition duration-200" placeholder="Kode member" required>
           <p id="errorKode" class="text-red-500 text-xs mt-1 hidden">Kode member wajib diisi</p>
         </div>
 
         <!-- Nama -->
         <div>
           <label class="block font-medium mb-1">Nama <span class="text-red-500">*</span></label>
-          <input type="text" id="namaMember" class="w-full border rounded-lg px-4 py-2 text-sm focus:ring-1 focus:ring-[#3b6b0d] focus:border-[#3b6b0d] outline-none transition duration-200" placeholder="Nama member" required>
+          <input type="text" id="namaMember" class="w-full border rounded-lg px-4 py-2 text-sm focus:ring-1 focus:ring-[#2563EB] focus:border-[#2563EB] outline-none transition duration-200" placeholder="Nama member" required>
           <p id="errorNama" class="text-red-500 text-xs mt-1 hidden">Nama member wajib diisi</p>
         </div>
 
         <!-- Telepon -->
         <div>
           <label class="block font-medium mb-1">Telp <span class="text-red-500">*</span></label>
-          <input type="text" id="teleponMember" class="w-full border rounded-lg px-4 py-2 text-sm focus:ring-1 focus:ring-[#3b6b0d] focus:border-[#3b6b0d] outline-none transition duration-200" placeholder="No. telp member" required>
+          <input type="text" id="teleponMember" class="w-full border rounded-lg px-4 py-2 text-sm focus:ring-1 focus:ring-[#2563EB] focus:border-[#2563EB] outline-none transition duration-200" placeholder="No. telp member" required>
           <p id="errorTelepon" class="text-red-500 text-xs mt-1 hidden">Nomor telepon wajib diisi</p>
         </div>
 
         <!-- Email -->
         <div>
           <label class="block font-medium mb-1">Email</label>
-          <input type="email" id="emailMember" class="w-full border rounded-lg px-4 py-2 text-sm focus:ring-1 focus:ring-[#3b6b0d] focus:border-[#3b6b0d] outline-none transition duration-200" placeholder="Email member (opsional)">
+          <input type="email" id="emailMember" class="w-full border rounded-lg px-4 py-2 text-sm focus:ring-1 focus:ring-[#2563EB] focus:border-[#2563EB] outline-none transition duration-200" placeholder="Email member (opsional)">
           <p id="errorEmail" class="text-red-500 text-xs mt-1 hidden">Format email tidak valid</p>
         </div>
 
         <!-- Alamat -->
         <div>
           <label class="block font-medium mb-1">Alamat</label>
-          <textarea id="alamatMember" class="w-full border rounded-lg px-4 py-2 text-sm focus:ring-1 focus:ring-[#3b6b0d] focus:border-[#3b6b0d] outline-none transition duration-200" placeholder="Alamat member (opsional)"></textarea>
+          <textarea id="alamatMember" class="w-full border rounded-lg px-4 py-2 text-sm focus:ring-1 focus:ring-[#2563EB] focus:border-[#2563EB] outline-none transition duration-200" placeholder="Alamat member (opsional)"></textarea>
         </div>
 
         <!-- Jenis Kelamin -->
         <div>
           <label class="block font-medium mb-1">Jenis Kelamin <span class="text-red-500">*</span></label>
-          <select id="jenisKelamin" class="w-full border rounded-lg px-4 py-2 text-sm focus:ring-1 focus:ring-[#3b6b0d] focus:border-[#3b6b0d] outline-none transition duration-200" required>
+          <select id="jenisKelamin" class="w-full border rounded-lg px-4 py-2 text-sm focus:ring-1 focus:ring-[#2563EB] focus:border-[#2563EB] outline-none transition duration-200" required>
             <option value="">Pilih gender</option>
             <option value="male">Laki-laki</option>
             <option value="female">Perempuan</option>
@@ -60,7 +60,7 @@
     <!-- Footer -->
     <div class="p-6 border-t flex justify-end gap-3">
       <button id="btnBatalModalTambah" type="button" class="px-4 py-2 border rounded hover:bg-gray-100 transition duration-200">Batal</button>
-      <button id="btnTambahMember" type="button" class="px-4 py-2 bg-[#3b6b0d] text-white rounded hover:bg-[#335e0c] flex items-center gap-2 transition duration-200">
+      <button id="btnTambahMember" type="button" class="px-4 py-2 bg-[#2563EB] text-white rounded hover:bg-[#1D4ED8] flex items-center gap-2 transition duration-200">
         <i data-lucide="plus" class="w-4 h-4"></i>
         <span>Simpan</span>
       </button>

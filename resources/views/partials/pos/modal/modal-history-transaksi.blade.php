@@ -1,4 +1,4 @@
-<div
+﻿<div
   id="transactionModal"
   class="fixed inset-0 z-50 flex items-center justify-center bg-black bg-opacity-50 hidden"
 >
@@ -71,11 +71,11 @@
       {{-- Bayar & Kembalian --}}
       <div class="flex justify-between text-sm">
         <div class="font-medium">Total Bayar</div>
-        <div id="modalTotalPaid" class="font-medium text-[#3b6b0d]">-</div>
+        <div id="modalTotalPaid" class="font-medium text-[#2563EB]">-</div>
       </div>
       <div class="flex justify-between text-sm">
         <div class="font-medium">Kembalian</div>
-        <div id="modalChange" class="font-medium text-green-600">-</div>
+        <div id="modalChange" class="font-medium text-blue-600">-</div>
       </div>
     </div>
   </div>

@@ -1,11 +1,11 @@
-{{-- partials/menuFavorit/detailMenuFavorit.blade.php --}}
+﻿{{-- partials/menuFavorit/detailMenuFavorit.blade.php --}}
 <!-- Modal Detail Menu Favorit -->
 <div id="detailMenuModal" class="hidden fixed inset-0 z-50 overflow-y-auto bg-black bg-opacity-50 flex items-center justify-center p-4">
     <div class="bg-white rounded-lg shadow-xl max-w-2xl w-full max-h-[90vh] overflow-hidden">
         <!-- Modal Header -->
         <div class="sticky top-0 bg-white border-b px-6 py-4 flex items-center justify-between">
             <div class="flex items-center gap-3">
-                <div class="p-2 rounded-lg bg-[#3b6b0d]">
+                <div class="p-2 rounded-lg bg-[#2563EB]">
                     <i data-lucide="bar-chart-3" class="w-6 h-6 text-white"></i>
                 </div>
                 <div>
@@ -26,7 +26,7 @@
             <!-- Performance Overview -->
             <div class="mb-6">
                 <h4 class="text-lg font-semibold text-gray-800 mb-4 flex items-center gap-2">
-                    <i data-lucide="activity" class="w-5 h-5 text-[#3b6b0d]"></i>
+                    <i data-lucide="activity" class="w-5 h-5 text-[#2563EB]"></i>
                     Performance Overview
                 </h4>
                 <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
@@ -38,13 +38,13 @@
                         <p class="text-2xl font-bold text-blue-900" id="detailActualSales">0</p>
                         <p class="text-xs text-blue-600 mt-1">Total unit terjual</p>
                     </div>
-                    <div class="bg-green-50 border border-green-100 rounded-lg p-4">
+                    <div class="bg-blue-50 border border-blue-100 rounded-lg p-4">
                         <div class="flex items-center gap-2 mb-2">
-                            <i data-lucide="trending-up" class="w-5 h-5 text-green-600"></i>
-                            <span class="font-medium text-green-800">Prediksi Bulan Depan</span>
+                            <i data-lucide="trending-up" class="w-5 h-5 text-blue-600"></i>
+                            <span class="font-medium text-blue-800">Prediksi Bulan Depan</span>
                         </div>
-                        <p class="text-2xl font-bold text-green-900" id="detailPredictedSales">0</p>
-                        <p class="text-xs text-green-600 mt-1">Estimasi berdasarkan tren</p>
+                        <p class="text-2xl font-bold text-blue-900" id="detailPredictedSales">0</p>
+                        <p class="text-xs text-blue-600 mt-1">Estimasi berdasarkan tren</p>
                     </div>
                 </div>
             </div>
@@ -52,7 +52,7 @@
             <!-- Detailed Statistics -->
             <div class="mb-6">
                 <h4 class="text-lg font-semibold text-gray-800 mb-4 flex items-center gap-2">
-                    <i data-lucide="chart-bar" class="w-5 h-5 text-[#3b6b0d]"></i>
+                    <i data-lucide="chart-bar" class="w-5 h-5 text-[#2563EB]"></i>
                     Detailed Statistics
                 </h4>
                 <div class="grid grid-cols-2 md:grid-cols-4 gap-3">
@@ -78,7 +78,7 @@
             <!-- Financial Information -->
             <div class="mb-6">
                 <h4 class="text-lg font-semibold text-gray-800 mb-4 flex items-center gap-2">
-                    <i data-lucide="dollar-sign" class="w-5 h-5 text-[#3b6b0d]"></i>
+                    <i data-lucide="dollar-sign" class="w-5 h-5 text-[#2563EB]"></i>
                     Financial Information
                 </h4>
                 <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
@@ -104,7 +104,7 @@
             <!-- Analysis Period -->
             <div class="mb-6">
                 <h4 class="text-lg font-semibold text-gray-800 mb-4 flex items-center gap-2">
-                    <i data-lucide="calendar" class="w-5 h-5 text-[#3b6b0d]"></i>
+                    <i data-lucide="calendar" class="w-5 h-5 text-[#2563EB]"></i>
                     Analysis Period
                 </h4>
                 <div class="bg-gray-50 border border-gray-200 rounded-lg p-4">
@@ -124,12 +124,12 @@
             <!-- AI Insights -->
             <div>
                 <h4 class="text-lg font-semibold text-gray-800 mb-4 flex items-center gap-2">
-                    <i data-lucide="brain" class="w-5 h-5 text-[#3b6b0d]"></i>
+                    <i data-lucide="brain" class="w-5 h-5 text-[#2563EB]"></i>
                     AI Insights & Recommendations
                 </h4>
-                <div class="bg-[#f0f7e9] border border-[#3b6b0d] border-opacity-30 rounded-lg p-4">
+                <div class="bg-[#f0f7e9] border border-[#2563EB] border-opacity-30 rounded-lg p-4">
                     <div class="flex items-start gap-3">
-                        <div class="p-2 rounded-lg bg-[#3b6b0d]">
+                        <div class="p-2 rounded-lg bg-[#2563EB]">
                             <i data-lucide="lightbulb" class="w-5 h-5 text-white"></i>
                         </div>
                         <div>
@@ -140,7 +140,7 @@
                             <div class="mt-4 grid grid-cols-1 md:grid-cols-2 gap-3">
                                 <div class="bg-white p-3 rounded-lg border">
                                     <div class="flex items-center gap-2 mb-1">
-                                        <i data-lucide="package" class="w-4 h-4 text-green-600"></i>
+                                        <i data-lucide="package" class="w-4 h-4 text-blue-600"></i>
                                         <span class="text-sm font-medium text-gray-700">Rekomendasi Stok</span>
                                     </div>
                                     <p class="text-xs text-gray-600">
@@ -168,7 +168,7 @@
             <button onclick="closeMenuDetail()" class="px-4 py-2 border border-gray-300 text-gray-700 rounded-lg hover:bg-gray-50 transition-colors">
                 Tutup
             </button>
-            <button onclick="generateMenuReport()" class="px-4 py-2 bg-[#3b6b0d] text-white rounded-lg hover:bg-[#2d550a] transition-colors flex items-center gap-2">
+            <button onclick="generateMenuReport()" class="px-4 py-2 bg-[#2563EB] text-white rounded-lg hover:bg-[#2d550a] transition-colors flex items-center gap-2">
                 <i data-lucide="file-text" class="w-4 h-4"></i>
                 Generate Report
             </button>

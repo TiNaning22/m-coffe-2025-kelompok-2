@@ -1,4 +1,4 @@
-@extends('layouts.app')
+﻿@extends('layouts.app')
 
 @section('title', 'Manajemen Outlet')
 
@@ -45,15 +45,15 @@
                     <i data-lucide="search" class="w-5 h-5 text-gray-400"></i>
                 </span>
                 <input type="text" id="searchInput" placeholder="Pencarian...."
-                    class="w-full pl-10 pr-4 py-3 border rounded-lg text-base focus:outline-none focus:ring-2 focus:ring-[#335e0c] focus:border-transparent" />
+                    class="w-full pl-10 pr-4 py-3 border rounded-lg text-base focus:outline-none focus:ring-2 focus:ring-[#1D4ED8] focus:border-transparent" />
             </div>
 
             <!-- Tombol Tambah Outlet -->
             <a href="#" onclick="openModalTambah()"
                 class="px-5 py-3 text-base font-medium text-white rounded-lg shadow transition duration-200"
-                style="background-color: #335e0c;"
-                onmouseover="this.style.backgroundColor='#3b6b0d'"
-                onmouseout="this.style.backgroundColor='#335e0c'">
+                style="background-color: #1D4ED8;"
+                onmouseover="this.style.backgroundColor='#2563EB'"
+                onmouseout="this.style.backgroundColor='#1D4ED8'">
                 + Tambah Outlet
             </a>
         </div>
@@ -66,7 +66,7 @@
         <i data-lucide="store" class="w-5 h-5 text-gray-600 mt-1"></i>
         <div>
             <h2 class="text-lg font-semibold text-gray-800">Manajemen Outlet</h2>
-            <p class="text-sm text-gray-600">Kelola semua outlet M-Coffee di sini.</p>
+            <p class="text-sm text-gray-600">Kelola semua outlet Laris di sini.</p>
         </div>
     </div>
 </div>
@@ -92,7 +92,7 @@
                 <tr id="loadingRow">
                     <td colspan="7" class="py-8 text-center">
                         <div class="flex justify-center items-center">
-                            <div class="animate-spin rounded-full h-8 w-8 border-t-2 border-b-2 border-[#335e0c]"></div>
+                            <div class="animate-spin rounded-full h-8 w-8 border-t-2 border-b-2 border-[#1D4ED8]"></div>
                         </div>
                     </td>
                 </tr>
@@ -182,7 +182,7 @@
                 <tr id="loadingRow" class="hidden">
                     <td colspan="7" class="py-8 text-center">
                         <div class="flex justify-center items-center">
-                            <div class="animate-spin rounded-full h-8 w-8 border-t-2 border-b-2 border-[#335e0c]"></div>
+                            <div class="animate-spin rounded-full h-8 w-8 border-t-2 border-b-2 border-[#1D4ED8]"></div>
                         </div>
                     </td>
                 </tr>
@@ -213,7 +213,7 @@
                     <td class="py-4">
                         <div class="flex items-center gap-4">
                             <div class="bg-[#dbead1] p-2 rounded-full">
-                                <i data-lucide="map-pin" class="w-6 h-6 text-[#335e0c]"></i>
+                                <i data-lucide="map-pin" class="w-6 h-6 text-[#1D4ED8]"></i>
                             </div>
                             <div>
                                 <div class="font-semibold text-base text-gray-900">${outlet.name}</div>
@@ -225,7 +225,7 @@
                     <td class="py-4">${outlet.phone}</td>
                     <td class="py-4">${outlet.tax}%</td>
                     <td class="py-4">
-                        <span class="px-3 py-1.5 text-sm font-medium ${outlet.is_active ? 'bg-green-100 text-green-700' : 'bg-gray-100 text-gray-700'} rounded-full">
+                        <span class="px-3 py-1.5 text-sm font-medium ${outlet.is_active ? 'bg-blue-100 text-blue-700' : 'bg-gray-100 text-gray-700'} rounded-full">
                             ${outlet.is_active ? 'Aktif' : 'Tidak Aktif'}
                         </span>
                     </td>
@@ -273,9 +273,9 @@
                 success: {
                     bgColor: 'bg-[#e6f3da]',
                     borderColor: 'border-[#c8e1b0]',
-                    textColor: 'text-[#335e0c]', 
+                    textColor: 'text-[#1D4ED8]', 
                     icon: 'check-circle',
-                    iconColor: 'text-[#3b6b0d]'   
+                    iconColor: 'text-[#2563EB]'   
                 },
                 error: {
                     bgColor: 'bg-red-50',

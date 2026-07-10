@@ -1,4 +1,4 @@
-<div id="modalTambahOutlet" class="fixed inset-0 bg-black bg-opacity-50 z-50 hidden items-center justify-center" onclick="closeModalTambah()">
+﻿<div id="modalTambahOutlet" class="fixed inset-0 bg-black bg-opacity-50 z-50 hidden items-center justify-center" onclick="closeModalTambah()">
   <div class="bg-white w-full max-w-4xl rounded-xl shadow-lg max-h-screen flex flex-col" onclick="event.stopPropagation()">
     
     <!-- Header -->
@@ -16,17 +16,17 @@
         <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
           <div>
             <label class="block font-medium mb-1">Nama Outlet <span class="text-red-500">*</span></label>
-            <input type="text" id="namaOutlet" class="w-full border rounded-lg px-4 py-2 text-sm focus:ring-1 focus:ring-[#3b6b0d] focus:border-[#3b6b0d] outline-none transition duration-200" placeholder="Masukkan nama outlet" required>
+            <input type="text" id="namaOutlet" class="w-full border rounded-lg px-4 py-2 text-sm focus:ring-1 focus:ring-[#2563EB] focus:border-[#2563EB] outline-none transition duration-200" placeholder="Masukkan nama outlet" required>
             <p id="errorNama" class="text-red-500 text-xs mt-1 hidden">Nama outlet wajib diisi</p>
           </div>
           <div>
             <label class="block font-medium mb-1">Nomor Telepon <span class="text-red-500">*</span></label>
-            <input type="text" id="teleponOutlet" class="w-full border rounded-lg px-4 py-2 text-sm focus:ring-1 focus:ring-[#3b6b0d] focus:border-[#3b6b0d] outline-none transition duration-200" placeholder="Masukkan nomor telepon" required>
+            <input type="text" id="teleponOutlet" class="w-full border rounded-lg px-4 py-2 text-sm focus:ring-1 focus:ring-[#2563EB] focus:border-[#2563EB] outline-none transition duration-200" placeholder="Masukkan nomor telepon" required>
             <p id="errorTelepon" class="text-red-500 text-xs mt-1 hidden">Nomor telepon wajib diisi</p>
           </div>
           <div class="md:col-span-2">
             <label class="block font-medium mb-1">Alamat Lengkap <span class="text-red-500">*</span></label>
-            <textarea id="alamatOutlet" class="w-full border rounded-lg px-4 py-2 text-sm focus:ring-1 focus:ring-[#3b6b0d] focus:border-[#3b6b0d] outline-none transition duration-200" placeholder="Masukkan alamat lengkap" required></textarea>
+            <textarea id="alamatOutlet" class="w-full border rounded-lg px-4 py-2 text-sm focus:ring-1 focus:ring-[#2563EB] focus:border-[#2563EB] outline-none transition duration-200" placeholder="Masukkan alamat lengkap" required></textarea>
             <p id="errorAlamat" class="text-red-500 text-xs mt-1 hidden">Alamat wajib diisi</p>
           </div>
         </div>
@@ -38,12 +38,12 @@
         <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
           <div>
             <label class="block font-medium mb-1">Email <span class="text-red-500">*</span></label>
-            <input type="email" id="emailOutlet" class="w-full border rounded-lg px-4 py-2 text-sm focus:ring-1 focus:ring-[#3b6b0d] focus:border-[#3b6b0d] outline-none transition duration-200" placeholder="Masukkan email (wajib diisi)" required>
+            <input type="email" id="emailOutlet" class="w-full border rounded-lg px-4 py-2 text-sm focus:ring-1 focus:ring-[#2563EB] focus:border-[#2563EB] outline-none transition duration-200" placeholder="Masukkan email (wajib diisi)" required>
             <p id="errorEmail" class="text-red-500 text-xs mt-1 hidden">Format email tidak valid</p>
           </div>
           <div>
             <label class="block font-medium mb-1">Persentase Pajak (%)</label>
-            <input type="number" id="pajakOutlet" class="w-full border rounded-lg px-4 py-2 text-sm focus:ring-1 focus:ring-[#3b6b0d] focus:border-[#3b6b0d] outline-none transition duration-200" placeholder="0%">
+            <input type="number" id="pajakOutlet" class="w-full border rounded-lg px-4 py-2 text-sm focus:ring-1 focus:ring-[#2563EB] focus:border-[#2563EB] outline-none transition duration-200" placeholder="0%">
           </div>
         </div>
       </div>
@@ -54,15 +54,15 @@
         <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
           <div>
             <label class="block font-medium mb-1">Nomor Transaksi Default</label>
-            <input type="text" id="nomorTransaksi" class="w-full border rounded-lg px-4 py-2 text-sm focus:ring-1 focus:ring-[#3b6b0d] focus:border-[#3b6b0d] outline-none transition duration-200" placeholder="Contoh: 001">
+            <input type="text" id="nomorTransaksi" class="w-full border rounded-lg px-4 py-2 text-sm focus:ring-1 focus:ring-[#2563EB] focus:border-[#2563EB] outline-none transition duration-200" placeholder="Contoh: 001">
           </div>
           <div>
             <label class="block font-medium mb-1">Nama Bank</label>
-            <input type="text" id="namaBank" class="w-full border rounded-lg px-4 py-2 text-sm focus:ring-1 focus:ring-[#3b6b0d] focus:border-[#3b6b0d] outline-none transition duration-200" placeholder="Contoh: BCA">
+            <input type="text" id="namaBank" class="w-full border rounded-lg px-4 py-2 text-sm focus:ring-1 focus:ring-[#2563EB] focus:border-[#2563EB] outline-none transition duration-200" placeholder="Contoh: BCA">
           </div>
           <div class="md:col-span-2">
             <label class="block font-medium mb-1">Atas Nama</label>
-            <input type="text" id="atasNama" class="w-full border rounded-lg px-4 py-2 text-sm focus:ring-1 focus:ring-[#3b6b0d] focus:border-[#3b6b0d] outline-none transition duration-200" placeholder="Nama pemilik rekening">
+            <input type="text" id="atasNama" class="w-full border rounded-lg px-4 py-2 text-sm focus:ring-1 focus:ring-[#2563EB] focus:border-[#2563EB] outline-none transition duration-200" placeholder="Nama pemilik rekening">
           </div>
         </div>
       </div>
@@ -83,7 +83,7 @@
           <!-- Upload Foto Baru -->
           <div>
             <label class="block font-medium mb-1">Ganti Foto</label>
-            <input type="file" id="fotoOutlet" class="w-full text-sm border rounded-lg px-4 py-2 focus:ring-1 focus:ring-[#3b6b0d] focus:border-[#3b6b0d] outline-none transition duration-200 file:mr-4 file:py-2 file:px-4 file:rounded-full file:border-0 file:text-sm file:font-semibold file:bg-[#335e0c] file:text-white hover:file:bg-[#3b6b0d]" accept=".jpg,.jpeg,.png" onchange="previewFotoOutlet(this)">
+            <input type="file" id="fotoOutlet" class="w-full text-sm border rounded-lg px-4 py-2 focus:ring-1 focus:ring-[#2563EB] focus:border-[#2563EB] outline-none transition duration-200 file:mr-4 file:py-2 file:px-4 file:rounded-full file:border-0 file:text-sm file:font-semibold file:bg-[#1D4ED8] file:text-white hover:file:bg-[#2563EB]" accept=".jpg,.jpeg,.png" onchange="previewFotoOutlet(this)">
             <p class="text-gray-500 text-xs mt-1">Format: JPG, PNG. Ukuran maksimal: 2MB</p>
             <p id="errorFoto" class="text-red-500 text-xs mt-1 hidden">Ukuran file terlalu besar (maks 2MB)</p>
           </div>
@@ -98,12 +98,12 @@
             <input type="checkbox" class="sr-only peer" id="statusAktif" checked>
             
             <!-- Tombol switch -->
-            <div class="w-11 h-6 bg-gray-300 rounded-full peer peer-checked:bg-[#335e0c] relative transition-all duration-300">
+            <div class="w-11 h-6 bg-gray-300 rounded-full peer peer-checked:bg-[#1D4ED8] relative transition-all duration-300">
               <div class="absolute left-1 top-1 w-4 h-4 bg-white rounded-full shadow-md transform transition-all duration-300 peer-checked:translate-x-5"></div>
             </div>
 
             <!-- Label teks -->
-            <span class="ml-3 text-sm font-medium text-gray-700 peer-checked:text-[#3b6b0d]">Aktif</span>
+            <span class="ml-3 text-sm font-medium text-gray-700 peer-checked:text-[#2563EB]">Aktif</span>
           </label>
 
           <span class="text-sm text-gray-500">Outlet hanya muncul jika status aktif.</span>
@@ -117,9 +117,9 @@
       <button id="btnBatalModalTambah" class="px-4 py-2 border rounded hover:bg-gray-100 transition duration-200">Batal</button>
       <button id="btnTambahOutlet"
         class="px-4 py-2 text-white rounded flex items-center gap-2 transition duration-200 shadow"
-        style="background-color: #335e0c;"
-        onmouseover="this.style.backgroundColor='#3b6b0d'"
-        onmouseout="this.style.backgroundColor='#335e0c'">
+        style="background-color: #1D4ED8;"
+        onmouseover="this.style.backgroundColor='#2563EB'"
+        onmouseout="this.style.backgroundColor='#1D4ED8'">
         <i data-lucide="plus" class="w-4 h-4"></i>
         <span>Tambah Outlet</span>
       </button>

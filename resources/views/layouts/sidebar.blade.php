@@ -1,9 +1,9 @@
-<div class="sidebar bg-white text-gray-800 flex flex-col fixed h-full z-50" id="sidebar">
+﻿<div class="sidebar bg-white text-gray-800 flex flex-col fixed h-full z-50" id="sidebar">
     <!-- Logo & Desktop Collapse Toggle -->
     <div class="flex items-center justify-between px-4 py-4 border-b flex-shrink-0">
         <div class="flex items-center min-w-0">
-            <img src="/images/m-coffe.png" alt="M-Coffee" class="w-9 h-9 object-contain flex-shrink-0" />
-            <span class="ml-2 font-bold text-lg whitespace-nowrap sidebar-text sidebar-logo-text">M-Coffee</span>
+            <img src="/images/m-coffe.png" alt="Laris" class="w-9 h-9 object-contain flex-shrink-0" />
+            <span class="ml-2 font-bold text-lg whitespace-nowrap sidebar-text sidebar-logo-text">Laris</span>
         </div>
         <button data-sidebar-toggle id="toggleSidebarBtn"
             class="hidden md:flex items-center justify-center w-8 h-8 rounded-lg text-gray-400 hover:text-gray-700 hover:bg-gray-100 transition-colors flex-shrink-0 ml-2"
@@ -18,7 +18,7 @@
             <button id="outletDropdownButton"
                 class="w-full flex items-center justify-between px-3 py-2 bg-gray-50 border border-gray-200 rounded-lg hover:bg-gray-100 transition-colors text-left">
                 <div class="flex items-center min-w-0">
-                    <i data-lucide="store" class="w-4 h-4 text-green-700 flex-shrink-0"></i>
+                    <i data-lucide="store" class="w-4 h-4 text-blue-700 flex-shrink-0"></i>
                     <span class="ml-2 text-sm font-medium text-gray-700 truncate sidebar-text">Memuat...</span>
                 </div>
                 <i data-lucide="chevron-down"
@@ -32,7 +32,7 @@
                     <div class="relative">
                         <i data-lucide="search" class="absolute left-2.5 top-2.5 w-3.5 h-3.5 text-gray-400"></i>
                         <input type="text" id="outletSearch" placeholder="Cari outlet..."
-                            class="w-full pl-8 pr-3 py-2 text-sm border border-gray-200 rounded-lg focus:outline-none focus:ring-1 focus:ring-green-600 focus:border-green-600">
+                            class="w-full pl-8 pr-3 py-2 text-sm border border-gray-200 rounded-lg focus:outline-none focus:ring-1 focus:ring-blue-600 focus:border-blue-600">
                     </div>
                 </div>
                 <ul id="outletListContainer" class="overflow-y-auto divide-y divide-gray-50 p-1"></ul>
@@ -47,9 +47,9 @@
             {{-- Dashboard --}}
             <li>
                 <a href="/dashboard"
-                    class="menu-subitem flex items-center px-3 py-2.5 rounded-lg text-gray-700 hover:bg-gray-100 hover:text-green-700 transition-colors group">
+                    class="menu-subitem flex items-center px-3 py-2.5 rounded-lg text-gray-700 hover:bg-gray-100 hover:text-blue-700 transition-colors group">
                     <i data-lucide="layout-dashboard"
-                        class="w-5 h-5 text-gray-500 group-hover:text-green-700 flex-shrink-0 sidebar-icon"></i>
+                        class="w-5 h-5 text-gray-500 group-hover:text-blue-700 flex-shrink-0 sidebar-icon"></i>
                     <span class="ml-3 text-sm font-medium sidebar-text">Dashboard</span>
                 </a>
             </li>
@@ -57,11 +57,11 @@
             @if(auth()->check() && auth()->user()->role !== 'supervisor')
             {{-- Produk --}}
             <li class="menu-item" data-dropdown="productDropdown">
-                <button class="sidebar-dropdown-trigger w-full flex items-center justify-between px-3 py-2.5 rounded-lg text-gray-700 hover:bg-gray-100 hover:text-green-700 transition-colors group"
+                <button class="sidebar-dropdown-trigger w-full flex items-center justify-between px-3 py-2.5 rounded-lg text-gray-700 hover:bg-gray-100 hover:text-blue-700 transition-colors group"
                     aria-expanded="false" aria-controls="productDropdown">
                     <div class="flex items-center min-w-0">
                         <i data-lucide="package"
-                            class="w-5 h-5 text-gray-500 group-hover:text-green-700 flex-shrink-0 sidebar-icon"></i>
+                            class="w-5 h-5 text-gray-500 group-hover:text-blue-700 flex-shrink-0 sidebar-icon"></i>
                         <span class="ml-3 text-sm font-medium sidebar-text">Produk</span>
                     </div>
                     <i data-lucide="chevron-down"
@@ -70,15 +70,15 @@
                 <div id="productDropdown"
                     class="sidebar-dropdown hidden overflow-hidden mt-0.5 ml-4 pl-4 border-l-2 border-gray-100 space-y-0.5">
                     <a href="/list-produk"
-                        class="menu-subitem flex items-center px-3 py-2 rounded-lg text-gray-600 hover:bg-gray-100 hover:text-green-700 transition-colors group">
+                        class="menu-subitem flex items-center px-3 py-2 rounded-lg text-gray-600 hover:bg-gray-100 hover:text-blue-700 transition-colors group">
                         <i data-lucide="list"
-                            class="w-4 h-4 text-gray-400 group-hover:text-green-700 flex-shrink-0 sidebar-icon"></i>
+                            class="w-4 h-4 text-gray-400 group-hover:text-blue-700 flex-shrink-0 sidebar-icon"></i>
                         <span class="ml-2.5 text-sm sidebar-text">Daftar Produk</span>
                     </a>
                     <a href="/kategori"
-                        class="menu-subitem flex items-center px-3 py-2 rounded-lg text-gray-600 hover:bg-gray-100 hover:text-green-700 transition-colors group">
+                        class="menu-subitem flex items-center px-3 py-2 rounded-lg text-gray-600 hover:bg-gray-100 hover:text-blue-700 transition-colors group">
                         <i data-lucide="tag"
-                            class="w-4 h-4 text-gray-400 group-hover:text-green-700 flex-shrink-0 sidebar-icon"></i>
+                            class="w-4 h-4 text-gray-400 group-hover:text-blue-700 flex-shrink-0 sidebar-icon"></i>
                         <span class="ml-2.5 text-sm sidebar-text">Kategori</span>
                     </a>
                 </div>
@@ -86,11 +86,11 @@
 
             {{-- Outlet --}}
             <li class="menu-item" data-dropdown="outletManagementDropdown">
-                <button class="sidebar-dropdown-trigger w-full flex items-center justify-between px-3 py-2.5 rounded-lg text-gray-700 hover:bg-gray-100 hover:text-green-700 transition-colors group"
+                <button class="sidebar-dropdown-trigger w-full flex items-center justify-between px-3 py-2.5 rounded-lg text-gray-700 hover:bg-gray-100 hover:text-blue-700 transition-colors group"
                     aria-expanded="false" aria-controls="outletManagementDropdown">
                     <div class="flex items-center min-w-0">
                         <i data-lucide="building-2"
-                            class="w-5 h-5 text-gray-500 group-hover:text-green-700 flex-shrink-0 sidebar-icon"></i>
+                            class="w-5 h-5 text-gray-500 group-hover:text-blue-700 flex-shrink-0 sidebar-icon"></i>
                         <span class="ml-3 text-sm font-medium sidebar-text">Outlet</span>
                     </div>
                     <i data-lucide="chevron-down"
@@ -99,9 +99,9 @@
                 <div id="outletManagementDropdown"
                     class="sidebar-dropdown hidden overflow-hidden mt-0.5 ml-4 pl-4 border-l-2 border-gray-100 space-y-0.5">
                     <a href="/outlet"
-                        class="menu-subitem flex items-center px-3 py-2 rounded-lg text-gray-600 hover:bg-gray-100 hover:text-green-700 transition-colors group">
+                        class="menu-subitem flex items-center px-3 py-2 rounded-lg text-gray-600 hover:bg-gray-100 hover:text-blue-700 transition-colors group">
                         <i data-lucide="list"
-                            class="w-4 h-4 text-gray-400 group-hover:text-green-700 flex-shrink-0 sidebar-icon"></i>
+                            class="w-4 h-4 text-gray-400 group-hover:text-blue-700 flex-shrink-0 sidebar-icon"></i>
                         <span class="ml-2.5 text-sm sidebar-text">Daftar Outlet</span>
                     </a>
                 </div>
@@ -110,11 +110,11 @@
 
             {{-- Stok --}}
             <li class="menu-item" data-dropdown="stockDropdown">
-                <button class="sidebar-dropdown-trigger w-full flex items-center justify-between px-3 py-2.5 rounded-lg text-gray-700 hover:bg-gray-100 hover:text-green-700 transition-colors group"
+                <button class="sidebar-dropdown-trigger w-full flex items-center justify-between px-3 py-2.5 rounded-lg text-gray-700 hover:bg-gray-100 hover:text-blue-700 transition-colors group"
                     aria-expanded="false" aria-controls="stockDropdown">
                     <div class="flex items-center min-w-0">
                         <i data-lucide="package-open"
-                            class="w-5 h-5 text-gray-500 group-hover:text-green-700 flex-shrink-0 sidebar-icon"></i>
+                            class="w-5 h-5 text-gray-500 group-hover:text-blue-700 flex-shrink-0 sidebar-icon"></i>
                         <span class="ml-3 text-sm font-medium sidebar-text">Stok</span>
                     </div>
                     <i data-lucide="chevron-down"
@@ -123,28 +123,28 @@
                 <div id="stockDropdown"
                     class="sidebar-dropdown hidden overflow-hidden mt-0.5 ml-4 pl-4 border-l-2 border-gray-100 space-y-0.5">
                     <a href="/bahan-baku"
-                        class="menu-subitem flex items-center px-3 py-2 rounded-lg text-gray-600 hover:bg-gray-100 hover:text-green-700 transition-colors group">
+                        class="menu-subitem flex items-center px-3 py-2 rounded-lg text-gray-600 hover:bg-gray-100 hover:text-blue-700 transition-colors group">
                         <i data-lucide="beaker"
-                            class="w-4 h-4 text-gray-400 group-hover:text-green-700 flex-shrink-0 sidebar-icon"></i>
+                            class="w-4 h-4 text-gray-400 group-hover:text-blue-700 flex-shrink-0 sidebar-icon"></i>
                         <span class="ml-2.5 text-sm sidebar-text">Bahan Baku</span>
                     </a>
                     <a href="/riwayat-stok"
-                        class="menu-subitem flex items-center px-3 py-2 rounded-lg text-gray-600 hover:bg-gray-100 hover:text-green-700 transition-colors group">
+                        class="menu-subitem flex items-center px-3 py-2 rounded-lg text-gray-600 hover:bg-gray-100 hover:text-blue-700 transition-colors group">
                         <i data-lucide="history"
-                            class="w-4 h-4 text-gray-400 group-hover:text-green-700 flex-shrink-0 sidebar-icon"></i>
+                            class="w-4 h-4 text-gray-400 group-hover:text-blue-700 flex-shrink-0 sidebar-icon"></i>
                         <span class="ml-2.5 text-sm sidebar-text">Riwayat Stok</span>
                     </a>
                     <a href="/stok-per-tanggal"
-                        class="menu-subitem flex items-center px-3 py-2 rounded-lg text-gray-600 hover:bg-gray-100 hover:text-green-700 transition-colors group">
+                        class="menu-subitem flex items-center px-3 py-2 rounded-lg text-gray-600 hover:bg-gray-100 hover:text-blue-700 transition-colors group">
                         <i data-lucide="calendar"
-                            class="w-4 h-4 text-gray-400 group-hover:text-green-700 flex-shrink-0 sidebar-icon"></i>
+                            class="w-4 h-4 text-gray-400 group-hover:text-blue-700 flex-shrink-0 sidebar-icon"></i>
                         <span class="ml-2.5 text-sm sidebar-text">Stok Pertanggal</span>
                     </a>
                     @if(auth()->check() && auth()->user()->role !== 'supervisor')
                     <a href="/penyesuaian-stok"
-                        class="menu-subitem flex items-center px-3 py-2 rounded-lg text-gray-600 hover:bg-gray-100 hover:text-green-700 transition-colors group">
+                        class="menu-subitem flex items-center px-3 py-2 rounded-lg text-gray-600 hover:bg-gray-100 hover:text-blue-700 transition-colors group">
                         <i data-lucide="edit"
-                            class="w-4 h-4 text-gray-400 group-hover:text-green-700 flex-shrink-0 sidebar-icon"></i>
+                            class="w-4 h-4 text-gray-400 group-hover:text-blue-700 flex-shrink-0 sidebar-icon"></i>
                         <span class="ml-2.5 text-sm sidebar-text">Penyesuaian Stok</span>
                     </a>
                     @endif
@@ -153,11 +153,11 @@
 
             {{-- User --}}
             <li class="menu-item" data-dropdown="userDropdown">
-                <button class="sidebar-dropdown-trigger w-full flex items-center justify-between px-3 py-2.5 rounded-lg text-gray-700 hover:bg-gray-100 hover:text-green-700 transition-colors group"
+                <button class="sidebar-dropdown-trigger w-full flex items-center justify-between px-3 py-2.5 rounded-lg text-gray-700 hover:bg-gray-100 hover:text-blue-700 transition-colors group"
                     aria-expanded="false" aria-controls="userDropdown">
                     <div class="flex items-center min-w-0">
                         <i data-lucide="users"
-                            class="w-5 h-5 text-gray-500 group-hover:text-green-700 flex-shrink-0 sidebar-icon"></i>
+                            class="w-5 h-5 text-gray-500 group-hover:text-blue-700 flex-shrink-0 sidebar-icon"></i>
                         <span class="ml-3 text-sm font-medium sidebar-text">User</span>
                     </div>
                     <i data-lucide="chevron-down"
@@ -166,16 +166,16 @@
                 <div id="userDropdown"
                     class="sidebar-dropdown hidden overflow-hidden mt-0.5 ml-4 pl-4 border-l-2 border-gray-100 space-y-0.5">
                     <a href="/member"
-                        class="menu-subitem flex items-center px-3 py-2 rounded-lg text-gray-600 hover:bg-gray-100 hover:text-green-700 transition-colors group">
+                        class="menu-subitem flex items-center px-3 py-2 rounded-lg text-gray-600 hover:bg-gray-100 hover:text-blue-700 transition-colors group">
                         <i data-lucide="user"
-                            class="w-4 h-4 text-gray-400 group-hover:text-green-700 flex-shrink-0 sidebar-icon"></i>
+                            class="w-4 h-4 text-gray-400 group-hover:text-blue-700 flex-shrink-0 sidebar-icon"></i>
                         <span class="ml-2.5 text-sm sidebar-text">Member</span>
                     </a>
                     @if(auth()->check() && auth()->user()->role !== 'supervisor')
                     <a href="/staff"
-                        class="menu-subitem flex items-center px-3 py-2 rounded-lg text-gray-600 hover:bg-gray-100 hover:text-green-700 transition-colors group">
+                        class="menu-subitem flex items-center px-3 py-2 rounded-lg text-gray-600 hover:bg-gray-100 hover:text-blue-700 transition-colors group">
                         <i data-lucide="users"
-                            class="w-4 h-4 text-gray-400 group-hover:text-green-700 flex-shrink-0 sidebar-icon"></i>
+                            class="w-4 h-4 text-gray-400 group-hover:text-blue-700 flex-shrink-0 sidebar-icon"></i>
                         <span class="ml-2.5 text-sm sidebar-text">Staff</span>
                     </a>
                     @endif
@@ -184,11 +184,11 @@
 
             {{-- Closing --}}
             <li class="menu-item" data-dropdown="closingDropdown">
-                <button class="sidebar-dropdown-trigger w-full flex items-center justify-between px-3 py-2.5 rounded-lg text-gray-700 hover:bg-gray-100 hover:text-green-700 transition-colors group"
+                <button class="sidebar-dropdown-trigger w-full flex items-center justify-between px-3 py-2.5 rounded-lg text-gray-700 hover:bg-gray-100 hover:text-blue-700 transition-colors group"
                     aria-expanded="false" aria-controls="closingDropdown">
                     <div class="flex items-center min-w-0">
                         <i data-lucide="clock"
-                            class="w-5 h-5 text-gray-500 group-hover:text-green-700 flex-shrink-0 sidebar-icon"></i>
+                            class="w-5 h-5 text-gray-500 group-hover:text-blue-700 flex-shrink-0 sidebar-icon"></i>
                         <span class="ml-3 text-sm font-medium sidebar-text">Closing</span>
                     </div>
                     <i data-lucide="chevron-down"
@@ -197,15 +197,15 @@
                 <div id="closingDropdown"
                     class="sidebar-dropdown hidden overflow-hidden mt-0.5 ml-4 pl-4 border-l-2 border-gray-100 space-y-0.5">
                     <a href="/riwayat-kas"
-                        class="menu-subitem flex items-center px-3 py-2 rounded-lg text-gray-600 hover:bg-gray-100 hover:text-green-700 transition-colors group">
+                        class="menu-subitem flex items-center px-3 py-2 rounded-lg text-gray-600 hover:bg-gray-100 hover:text-blue-700 transition-colors group">
                         <i data-lucide="wallet"
-                            class="w-4 h-4 text-gray-400 group-hover:text-green-700 flex-shrink-0 sidebar-icon"></i>
+                            class="w-4 h-4 text-gray-400 group-hover:text-blue-700 flex-shrink-0 sidebar-icon"></i>
                         <span class="ml-2.5 text-sm sidebar-text">Riwayat Kas</span>
                     </a>
                     <a href="/riwayat-transaksi"
-                        class="menu-subitem flex items-center px-3 py-2 rounded-lg text-gray-600 hover:bg-gray-100 hover:text-green-700 transition-colors group">
+                        class="menu-subitem flex items-center px-3 py-2 rounded-lg text-gray-600 hover:bg-gray-100 hover:text-blue-700 transition-colors group">
                         <i data-lucide="receipt"
-                            class="w-4 h-4 text-gray-400 group-hover:text-green-700 flex-shrink-0 sidebar-icon"></i>
+                            class="w-4 h-4 text-gray-400 group-hover:text-blue-700 flex-shrink-0 sidebar-icon"></i>
                         <span class="ml-2.5 text-sm sidebar-text">Riwayat Transaksi</span>
                     </a>
                 </div>
@@ -213,11 +213,11 @@
 
             {{-- Insight Penjualan --}}
             {{-- <li class="menu-item" data-dropdown="insightSalesDropdown">
-                <button class="sidebar-dropdown-trigger w-full flex items-center justify-between px-3 py-2.5 rounded-lg text-gray-700 hover:bg-gray-100 hover:text-green-700 transition-colors group"
+                <button class="sidebar-dropdown-trigger w-full flex items-center justify-between px-3 py-2.5 rounded-lg text-gray-700 hover:bg-gray-100 hover:text-blue-700 transition-colors group"
                     aria-expanded="false" aria-controls="insightSalesDropdown">
                     <div class="flex items-center min-w-0">
                         <i data-lucide="brain"
-                            class="w-5 h-5 text-gray-500 group-hover:text-green-700 flex-shrink-0 sidebar-icon"></i>
+                            class="w-5 h-5 text-gray-500 group-hover:text-blue-700 flex-shrink-0 sidebar-icon"></i>
                         <span class="ml-3 text-sm font-medium sidebar-text">Insight Penjualan</span>
                     </div>
                     <i data-lucide="chevron-down"
@@ -226,21 +226,21 @@
                 <div id="insightSalesDropdown"
                     class="sidebar-dropdown hidden overflow-hidden mt-0.5 ml-4 pl-4 border-l-2 border-gray-100 space-y-0.5">
                     <a href="/menu-favorit"
-                        class="menu-subitem flex items-center px-3 py-2 rounded-lg text-gray-600 hover:bg-gray-100 hover:text-green-700 transition-colors group">
+                        class="menu-subitem flex items-center px-3 py-2 rounded-lg text-gray-600 hover:bg-gray-100 hover:text-blue-700 transition-colors group">
                         <i data-lucide="trending-up"
-                            class="w-4 h-4 text-gray-400 group-hover:text-green-700 flex-shrink-0 sidebar-icon"></i>
+                            class="w-4 h-4 text-gray-400 group-hover:text-blue-700 flex-shrink-0 sidebar-icon"></i>
                         <span class="ml-2.5 text-sm sidebar-text">Prediksi Menu Favorit</span>
                     </a>
                     <a href="/prediksi-penjualan"
-                        class="menu-subitem flex items-center px-3 py-2 rounded-lg text-gray-600 hover:bg-gray-100 hover:text-green-700 transition-colors group">
+                        class="menu-subitem flex items-center px-3 py-2 rounded-lg text-gray-600 hover:bg-gray-100 hover:text-blue-700 transition-colors group">
                         <i data-lucide="bar-chart-3"
-                            class="w-4 h-4 text-gray-400 group-hover:text-green-700 flex-shrink-0 sidebar-icon"></i>
+                            class="w-4 h-4 text-gray-400 group-hover:text-blue-700 flex-shrink-0 sidebar-icon"></i>
                         <span class="ml-2.5 text-sm sidebar-text">Prediksi Penjualan</span>
                     </a>
                     <a href="/analisis-pembelian"
-                        class="menu-subitem flex items-center px-3 py-2 rounded-lg text-gray-600 hover:bg-gray-100 hover:text-green-700 transition-colors group">
+                        class="menu-subitem flex items-center px-3 py-2 rounded-lg text-gray-600 hover:bg-gray-100 hover:text-blue-700 transition-colors group">
                         <i data-lucide="shopping-cart"
-                            class="w-4 h-4 text-gray-400 group-hover:text-green-700 flex-shrink-0 sidebar-icon"></i>
+                            class="w-4 h-4 text-gray-400 group-hover:text-blue-700 flex-shrink-0 sidebar-icon"></i>
                         <span class="ml-2.5 text-sm sidebar-text">Analisis Pembelian</span>
                     </a>
                 </div>
@@ -248,11 +248,11 @@
 
             {{-- Laporan --}}
             <li class="menu-item" data-dropdown="reportDropdown">
-                <button class="sidebar-dropdown-trigger w-full flex items-center justify-between px-3 py-2.5 rounded-lg text-gray-700 hover:bg-gray-100 hover:text-green-700 transition-colors group"
+                <button class="sidebar-dropdown-trigger w-full flex items-center justify-between px-3 py-2.5 rounded-lg text-gray-700 hover:bg-gray-100 hover:text-blue-700 transition-colors group"
                     aria-expanded="false" aria-controls="reportDropdown">
                     <div class="flex items-center min-w-0">
                         <i data-lucide="file-text"
-                            class="w-5 h-5 text-gray-500 group-hover:text-green-700 flex-shrink-0 sidebar-icon"></i>
+                            class="w-5 h-5 text-gray-500 group-hover:text-blue-700 flex-shrink-0 sidebar-icon"></i>
                         <span class="ml-3 text-sm font-medium sidebar-text">Laporan</span>
                     </div>
                     <i data-lucide="chevron-down"
@@ -261,39 +261,39 @@
                 <div id="reportDropdown"
                     class="sidebar-dropdown hidden overflow-hidden mt-0.5 ml-4 pl-4 border-l-2 border-gray-100 space-y-0.5">
                     <a href="/perhari"
-                        class="menu-subitem flex items-center px-3 py-2 rounded-lg text-gray-600 hover:bg-gray-100 hover:text-green-700 transition-colors group">
+                        class="menu-subitem flex items-center px-3 py-2 rounded-lg text-gray-600 hover:bg-gray-100 hover:text-blue-700 transition-colors group">
                         <i data-lucide="calendar"
-                            class="w-4 h-4 text-gray-400 group-hover:text-green-700 flex-shrink-0 sidebar-icon"></i>
+                            class="w-4 h-4 text-gray-400 group-hover:text-blue-700 flex-shrink-0 sidebar-icon"></i>
                         <span class="ml-2.5 text-sm sidebar-text">Perhari</span>
                     </a>
                     <a href="/per-item"
-                        class="menu-subitem flex items-center px-3 py-2 rounded-lg text-gray-600 hover:bg-gray-100 hover:text-green-700 transition-colors group">
+                        class="menu-subitem flex items-center px-3 py-2 rounded-lg text-gray-600 hover:bg-gray-100 hover:text-blue-700 transition-colors group">
                         <i data-lucide="box"
-                            class="w-4 h-4 text-gray-400 group-hover:text-green-700 flex-shrink-0 sidebar-icon"></i>
+                            class="w-4 h-4 text-gray-400 group-hover:text-blue-700 flex-shrink-0 sidebar-icon"></i>
                         <span class="ml-2.5 text-sm sidebar-text">Per Item</span>
                     </a>
                     <a href="/per-kategori"
-                        class="menu-subitem flex items-center px-3 py-2 rounded-lg text-gray-600 hover:bg-gray-100 hover:text-green-700 transition-colors group">
+                        class="menu-subitem flex items-center px-3 py-2 rounded-lg text-gray-600 hover:bg-gray-100 hover:text-blue-700 transition-colors group">
                         <i data-lucide="tag"
-                            class="w-4 h-4 text-gray-400 group-hover:text-green-700 flex-shrink-0 sidebar-icon"></i>
+                            class="w-4 h-4 text-gray-400 group-hover:text-blue-700 flex-shrink-0 sidebar-icon"></i>
                         <span class="ml-2.5 text-sm sidebar-text">Per Kategori</span>
                     </a>
                     <a href="/per-member"
-                        class="menu-subitem flex items-center px-3 py-2 rounded-lg text-gray-600 hover:bg-gray-100 hover:text-green-700 transition-colors group">
+                        class="menu-subitem flex items-center px-3 py-2 rounded-lg text-gray-600 hover:bg-gray-100 hover:text-blue-700 transition-colors group">
                         <i data-lucide="user"
-                            class="w-4 h-4 text-gray-400 group-hover:text-green-700 flex-shrink-0 sidebar-icon"></i>
+                            class="w-4 h-4 text-gray-400 group-hover:text-blue-700 flex-shrink-0 sidebar-icon"></i>
                         <span class="ml-2.5 text-sm sidebar-text">Per Member</span>
                     </a>
                     <a href="/laporan-laba"
-                        class="menu-subitem flex items-center px-3 py-2 rounded-lg text-gray-600 hover:bg-gray-100 hover:text-green-700 transition-colors group">
+                        class="menu-subitem flex items-center px-3 py-2 rounded-lg text-gray-600 hover:bg-gray-100 hover:text-blue-700 transition-colors group">
                         <i data-lucide="trending-up"
-                            class="w-4 h-4 text-gray-400 group-hover:text-green-700 flex-shrink-0 sidebar-icon"></i>
+                            class="w-4 h-4 text-gray-400 group-hover:text-blue-700 flex-shrink-0 sidebar-icon"></i>
                         <span class="ml-2.5 text-sm sidebar-text">Laba</span>
                     </a>
                     <a href="/laporan-bahan-baku"
-                        class="menu-subitem flex items-center px-3 py-2 rounded-lg text-gray-600 hover:bg-gray-100 hover:text-green-700 transition-colors group">
+                        class="menu-subitem flex items-center px-3 py-2 rounded-lg text-gray-600 hover:bg-gray-100 hover:text-blue-700 transition-colors group">
                         <i data-lucide="beaker"
-                            class="w-4 h-4 text-gray-400 group-hover:text-green-700 flex-shrink-0 sidebar-icon"></i>
+                            class="w-4 h-4 text-gray-400 group-hover:text-blue-700 flex-shrink-0 sidebar-icon"></i>
                         <span class="ml-2.5 text-sm sidebar-text">Bahan Baku</span>
                     </a>
                 </div>
@@ -302,11 +302,11 @@
             @if(auth()->check() && auth()->user()->role !== 'supervisor')
             {{-- Pengaturan --}}
             <li class="menu-item" data-dropdown="settingsDropdown">
-                <button class="sidebar-dropdown-trigger w-full flex items-center justify-between px-3 py-2.5 rounded-lg text-gray-700 hover:bg-gray-100 hover:text-green-700 transition-colors group"
+                <button class="sidebar-dropdown-trigger w-full flex items-center justify-between px-3 py-2.5 rounded-lg text-gray-700 hover:bg-gray-100 hover:text-blue-700 transition-colors group"
                     aria-expanded="false" aria-controls="settingsDropdown">
                     <div class="flex items-center min-w-0">
                         <i data-lucide="settings"
-                            class="w-5 h-5 text-gray-500 group-hover:text-green-700 flex-shrink-0 sidebar-icon"></i>
+                            class="w-5 h-5 text-gray-500 group-hover:text-blue-700 flex-shrink-0 sidebar-icon"></i>
                         <span class="ml-3 text-sm font-medium sidebar-text">Pengaturan</span>
                     </div>
                     <i data-lucide="chevron-down"
@@ -315,9 +315,9 @@
                 <div id="settingsDropdown"
                     class="sidebar-dropdown hidden overflow-hidden mt-0.5 ml-4 pl-4 border-l-2 border-gray-100 space-y-0.5">
                     <a href="/template-print"
-                        class="menu-subitem flex items-center px-3 py-2 rounded-lg text-gray-600 hover:bg-gray-100 hover:text-green-700 transition-colors group">
+                        class="menu-subitem flex items-center px-3 py-2 rounded-lg text-gray-600 hover:bg-gray-100 hover:text-blue-700 transition-colors group">
                         <i data-lucide="printer"
-                            class="w-4 h-4 text-gray-400 group-hover:text-green-700 flex-shrink-0 sidebar-icon"></i>
+                            class="w-4 h-4 text-gray-400 group-hover:text-blue-700 flex-shrink-0 sidebar-icon"></i>
                         <span class="ml-2.5 text-sm sidebar-text">Template Print</span>
                     </a>
                 </div>
@@ -497,22 +497,22 @@
    MENU — Active States
    =========================================== */
 .menu-subitem.active {
-    background-color: #f0fdf4 !important;
+    background-color: #eff6ff !important;
 }
 
 .menu-subitem.active i,
 .menu-subitem.active span {
-    color: #16a34a !important;
+    color: #2563EB !important;
     font-weight: 600;
 }
 
 .menu-item.active-parent > .sidebar-dropdown-trigger {
-    background-color: #f0fdf4;
+    background-color: #eff6ff;
 }
 
 .menu-item.active-parent > .sidebar-dropdown-trigger i,
 .menu-item.active-parent > .sidebar-dropdown-trigger span {
-    color: #16a34a;
+    color: #2563EB;
     font-weight: 600;
 }
 
@@ -782,8 +782,8 @@ class SidebarManager {
                 // Multi-outlet user
                 active.forEach(o => {
                     const li = document.createElement('li');
-                    li.className = 'px-3 py-2 hover:bg-green-50 cursor-pointer text-sm flex items-center gap-2 rounded-md transition-colors';
-                    li.innerHTML = `<i data-lucide="store" class="w-4 h-4 text-green-600 flex-shrink-0"></i><span>${this._esc(o.name)}</span>`;
+                    li.className = 'px-3 py-2 hover:bg-blue-50 cursor-pointer text-sm flex items-center gap-2 rounded-md transition-colors';
+                    li.innerHTML = `<i data-lucide="store" class="w-4 h-4 text-blue-600 flex-shrink-0"></i><span>${this._esc(o.name)}</span>`;
                     li.addEventListener('click', (e) => { e.stopPropagation(); this._selectOutlet(o, display); });
                     container.appendChild(li);
                 });

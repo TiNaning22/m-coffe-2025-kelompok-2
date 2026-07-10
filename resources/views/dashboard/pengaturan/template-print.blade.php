@@ -1,4 +1,4 @@
-@extends('layouts.app')
+﻿@extends('layouts.app')
 
 @section('title', 'Atur Template Print')
 
@@ -48,15 +48,15 @@
                 <!-- Nama Perusahaan -->
                 <div class="mb-4">
                     <label for="companyName" class="block text-sm font-medium text-gray-700 mb-2">Nama Perusahaan</label>
-                    <input type="text" id="companyName" value="M-Coffe"
-                        class="w-full px-4 py-2 border rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-[#3b6b0d]">
+                    <input type="text" id="companyName" value="Laris"
+                        class="w-full px-4 py-2 border rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-[#2563EB]">
                 </div>
                 
                 <!-- Slogan Perusahaan -->
                 <div>
                     <label for="companySlogan" class="block text-sm font-medium text-gray-700 mb-2">Slogan Perusahaan</label>
                     <input type="text" id="companySlogan" value="Rajanya Roti Hajatan"
-                        class="w-full px-4 py-2 border rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-[#3b6b0d]">
+                        class="w-full px-4 py-2 border rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-[#2563EB]">
                 </div>
             </div>
 
@@ -71,7 +71,7 @@
                     <p class="text-xs text-gray-500 mt-2 mb-4">Format: PNG/JPG (Maks. 10MB)</p>
                     
                     <div class="flex gap-3">
-                        <label for="logoUpload" class="px-4 py-2 bg-white text-green-500 border border-green-500 rounded-lg hover:bg-green-50 flex items-center gap-2 cursor-pointer">
+                        <label for="logoUpload" class="px-4 py-2 bg-white text-blue-500 border border-blue-500 rounded-lg hover:bg-blue-50 flex items-center gap-2 cursor-pointer">
                             <i data-lucide="upload" class="w-5 h-5"></i>
                             Unggah
                             <input type="file" id="logoUpload" accept="image/png,image/jpeg" class="hidden">
@@ -89,7 +89,7 @@
         <div class="mb-8">
             <label for="footerMessage" class="block text-sm font-medium text-gray-700 mb-2">Pesan Footer</label>
             <textarea id="footerMessage" rows="3"
-                class="w-full px-4 py-2 border rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-[#3b6b0d]">Terima kasih sudah berbelanja</textarea>
+                class="w-full px-4 py-2 border rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-[#2563EB]">Terima kasih sudah berbelanja</textarea>
         </div>
         
         <!-- Preview Section -->
@@ -99,7 +99,7 @@
                 <!-- Header -->
                 <div class="text-center mb-4">
                     <img id="printLogoPreview" src="https://via.placeholder.com/160" alt="Logo" class="w-16 h-16 mx-auto mb-2">
-                    <h3 id="printCompanyName" class="text-lg font-bold">M-Coffee</h3>
+                    <h3 id="printCompanyName" class="text-lg font-bold">Laris</h3>
                     <p id="printCompanySlogan" class="text-sm text-gray-600">Teman Produktifku</p>
                 </div>
                 
@@ -172,7 +172,7 @@
                 <i data-lucide="rotate-ccw" class="w-5 h-5"></i>
                 Reset
             </button>
-            <button type="button" onclick="saveTemplate()" class="px-6 py-2 bg-[#3b6b0d] text-white rounded-lg hover:bg-[#335e0c] flex items-center gap-2">
+            <button type="button" onclick="saveTemplate()" class="px-6 py-2 bg-[#2563EB] text-white rounded-lg hover:bg-[#1D4ED8] flex items-center gap-2">
                 <i data-lucide="save" class="w-5 h-5"></i>
                 Simpan
             </button>
@@ -331,8 +331,8 @@
             if (data && data.data) {
                 const template = data.data;
                 
-                document.getElementById('companyName').value = template.company_name || 'M-Coffe';
-                document.getElementById('printCompanyName').textContent = template.company_name || 'M-Coffe';
+                document.getElementById('companyName').value = template.company_name || 'Laris';
+                document.getElementById('printCompanyName').textContent = template.company_name || 'Laris';
                 
                 document.getElementById('companySlogan').value = template.company_slogan || 'Teman Produktifku';
                 document.getElementById('printCompanySlogan').textContent = template.company_slogan || 'Teman Produktifku';
@@ -465,7 +465,7 @@
         const alertContainer = document.getElementById('alertContainer');
         const alert = document.createElement('div');
         alert.className = `px-4 py-3 rounded-lg shadow-md ${type === 'error' ? 'bg-red-100 text-red-700' : 
-                         type === 'success' ? 'bg-green-100 text-green-700' : 'bg-blue-100 text-blue-700'}`;
+                         type === 'success' ? 'bg-blue-100 text-blue-700' : 'bg-blue-100 text-blue-700'}`;
         alert.innerHTML = `
             <div class="flex items-center justify-between">
                 <div class="flex items-center gap-2">

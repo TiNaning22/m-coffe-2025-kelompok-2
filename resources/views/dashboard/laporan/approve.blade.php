@@ -1,4 +1,4 @@
-@extends('layouts.app')
+﻿@extends('layouts.app')
 
 @section('title', 'Laporan Persetujuan Penyesuaian Stok')
 
@@ -14,11 +14,11 @@
     <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-3">
        <h1 class="text-4xl font-bold text-gray-800">Laporan Persetujuan Penyesuaian Stok</h1>
         <div class="flex gap-2">
-            <button onclick="printReport()" class="px-4 py-2 bg-white text-orange-500 border border-orange-500 rounded-lg hover:bg-orange-50 flex items-center gap-2">
+            <button onclick="printReport()" class="px-4 py-2 bg-white text-blue-500 border border-blue-500 rounded-lg hover:bg-blue-50 flex items-center gap-2">
                 <i data-lucide="printer" class="w-5 h-5"></i>
                 Cetak
             </button>
-            <button onclick="exportReport()" class="px-4 py-2 bg-white text-green-500 border border-green-500 rounded-lg hover:bg-green-50 flex items-center gap-2">
+            <button onclick="exportReport()" class="px-4 py-2 bg-white text-blue-500 border border-blue-500 rounded-lg hover:bg-blue-50 flex items-center gap-2">
                 <i data-lucide="file-text" class="w-5 h-5"></i>
                 Ekspor
             </button>
@@ -54,7 +54,7 @@
                             <i data-lucide="calendar" class="w-5 h-5 text-gray-400"></i>
                         </span>
                         <input type="text" id="dateRange" placeholder="Pilih rentang tanggal"
-                            class="w-full pl-10 pr-4 py-2 border rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-[#3b6b0d]" />
+                            class="w-full pl-10 pr-4 py-2 border rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-[#2563EB]" />
                     </div>
                 </div>
             </div>
@@ -66,13 +66,13 @@
                         <i data-lucide="search" class="w-5 h-5 text-gray-400"></i>
                     </span>
                     <input type="text" id="searchInput" placeholder="Cari produk..."
-                        class="w-full pl-10 pr-4 py-2 border rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-[#3b6b0d]" />
+                        class="w-full pl-10 pr-4 py-2 border rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-[#2563EB]" />
                 </div>
             </div>
             <!-- Filter Status -->
             <div class="flex-1">
                 <h2 class="text-sm font-medium text-gray-800 mb-1">Status</h2>
-                <select id="statusFilter" class="w-full pl-3 pr-4 py-2 border rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-[#3b6b0d]">
+                <select id="statusFilter" class="w-full pl-3 pr-4 py-2 border rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-[#2563EB]">
                     <option value="all">Semua Status</option>
                     <option value="approved">Disetujui</option>
                     <option value="rejected">Ditolak</option>
@@ -90,8 +90,8 @@
                     <p class="text-sm font-medium text-gray-600">Disetujui</p>
                     <h3 class="text-2xl font-bold text-gray-800">14 penyesuaian</h3>
                 </div>
-                <div class="p-3 bg-green-50 rounded-full">
-                    <i data-lucide="check-circle" class="w-6 h-6 text-green-500"></i>
+                <div class="p-3 bg-blue-50 rounded-full">
+                    <i data-lucide="check-circle" class="w-6 h-6 text-blue-500"></i>
                 </div>
             </div>
         </div>
@@ -383,7 +383,7 @@
         } else {
             filteredData.forEach(item => {
                 const change = item.quantity_change > 0 ? '+' + item.quantity_change : item.quantity_change;
-                const changeColor = item.quantity_change >= 0 ? 'text-green-500' : 'text-red-500';
+                const changeColor = item.quantity_change >= 0 ? 'text-blue-500' : 'text-red-500';
                 const formattedDate = formatISODate(item.created_at);
                 
                 adjustmentTable.innerHTML += `
@@ -453,7 +453,7 @@
                         th, td { border: 1px solid #ddd; padding: 8px; text-align: left; }
                         th { background-color: #f2f2f2; }
                         .text-right { text-align: right; }
-                        .text-green-500 { color: green; }
+                        .text-blue-500 { color: green; }
                         .text-red-500 { color: red; }
                         .report-header {
                             display: flex;
@@ -474,7 +474,7 @@
                 </head>
                 <body>
                     <div class="report-header">
-                        <img src="/images/m-coffe.png" alt="Logo M-Coffe" class="logo">
+                        <img src="/images/m-coffe.png" alt="Logo Laris" class="logo">
                         <div>
                             <h1>LAPORAN PERSETUJUAN PENYESUAIAN STOK</h1>
                             <div class="header-info">
@@ -507,7 +507,7 @@
 
             allData.forEach(item => {
                 const change = item.quantity_change > 0 ? '+' + item.quantity_change : item.quantity_change;
-                const colorClass = item.quantity_change >= 0 ? 'text-green-500' : 'text-red-500';
+                const colorClass = item.quantity_change >= 0 ? 'text-blue-500' : 'text-red-500';
                 const formattedDate = formatISODate(item.created_at);
                 const notes = item.notes || '-';
 
@@ -529,7 +529,7 @@
                     </table>
                     <div class="footer">
                         Laporan ini dicetak secara otomatis oleh sistem.<br>
-                        © ${new Date().getFullYear()} M-Coffe.
+                        © ${new Date().getFullYear()} Laris.
                     </div>
                 </body>
                 </html>
@@ -590,7 +590,7 @@
         const alert = document.createElement('div');
         alert.className = `px-4 py-3 rounded-lg shadow-md ${
             type === 'error' ? 'bg-red-100 text-red-700' : 
-            type === 'success' ? 'bg-green-100 text-[#3b6b0d]' : 'bg-orange-100 text-orange-700'
+            type === 'success' ? 'bg-blue-100 text-[#2563EB]' : 'bg-blue-100 text-blue-700'
         }`;
         alert.innerHTML = `
             <div class="flex items-center justify-between">
@@ -624,41 +624,41 @@
     .flatpickr-day.selected,
     .flatpickr-day.startRange,
     .flatpickr-day.endRange {
-        background-color: #f97316; /* Tailwind orange-500 */
+        background-color: #3b82f6; /* Tailwind blue-500 */
         color: white;
-        border-color: #f97316;
+        border-color: #3b82f6;
     }
 
     .flatpickr-day.selected:hover,
     .flatpickr-day.startRange:hover,
     .flatpickr-day.endRange:hover {
-        background-color: #fb923c; /* Tailwind orange-400 */
+        background-color: #60a5fa; /* Tailwind blue-400 */
         color: white;
-        border-color: #fb923c;
+        border-color: #60a5fa;
     }
 
     /* Tanggal di antara range */
     .flatpickr-day.inRange {
-        background-color: #fed7aa; /* Tailwind orange-200 */
-        color: #78350f; /* Tailwind orange-800 */
+        background-color: #bfdbfe; /* Tailwind blue-200 */
+        color: #1e40af; /* Tailwind blue-800 */
     }
 
     /* Hover efek pada hari */
     .flatpickr-day:hover {
-        background-color: #fdba74; /* Tailwind orange-300 */
+        background-color: #93c5fd; /* Tailwind blue-300 */
         color: black;
     }
 
     /* Hilangkan outline biru saat klik/tap */
     .flatpickr-day:focus {
         outline: none;
-        box-shadow: 0 0 0 2px #fdba74; /* Tailwind orange-300 glow */
+        box-shadow: 0 0 0 2px #93c5fd; /* Tailwind blue-300 glow */
     }
 
     /* Hari ini */
     .flatpickr-day.today:not(.selected):not(.inRange) {
-        border: 1px solid #fb923c; /* Tailwind orange-400 */
-        background-color: #fff7ed; /* Tailwind orange-50 */
+        border: 1px solid #60a5fa; /* Tailwind blue-400 */
+        background-color: #eff6ff; /* Tailwind blue-50 */
     }
 </style>
 

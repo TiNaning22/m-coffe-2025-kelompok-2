@@ -1,4 +1,4 @@
-<div id="modalRiwayatStok" class="fixed inset-0 bg-black/50 z-50 hidden flex items-center justify-center p-4">
+﻿<div id="modalRiwayatStok" class="fixed inset-0 bg-black/50 z-50 hidden flex items-center justify-center p-4">
     <div class="bg-white w-full max-w-4xl rounded-2xl shadow-2xl max-h-[90vh] flex flex-col mx-auto" onclick="event.stopPropagation()">
 
         <div class="p-6 border-b flex items-center justify-between shrink-0">
@@ -28,15 +28,15 @@
                         <p class="text-lg font-bold text-blue-800" id="riwayatTotalNilai">Rp 0</p>
                     </div>
                 </div>
-                <div class="bg-green-50 border border-green-100 rounded-xl p-4 flex items-center gap-3">
-                    <div class="w-10 h-10 bg-green-100 rounded-lg flex items-center justify-center shrink-0">
-                        <svg class="w-5 h-5 text-green-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <div class="bg-blue-50 border border-blue-100 rounded-xl p-4 flex items-center gap-3">
+                    <div class="w-10 h-10 bg-blue-100 rounded-lg flex items-center justify-center shrink-0">
+                        <svg class="w-5 h-5 text-blue-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/>
                         </svg>
                     </div>
                     <div>
-                        <p class="text-xs text-green-600">Harga Rata-rata (AVCO)</p>
-                        <p class="text-lg font-bold text-green-800" id="riwayatHargaRata">Rp 0</p>
+                        <p class="text-xs text-blue-600">Harga Rata-rata (AVCO)</p>
+                        <p class="text-lg font-bold text-blue-800" id="riwayatHargaRata">Rp 0</p>
                     </div>
                 </div>
             </div>

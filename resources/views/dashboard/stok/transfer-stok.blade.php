@@ -1,4 +1,4 @@
-@extends('layouts.app')
+﻿@extends('layouts.app')
 
 @section('title', 'Manajemen Stok')
 
@@ -21,7 +21,7 @@
             <i data-lucide="search" class="w-5 h-5 text-gray-400"></i>
         </span>
         <input type="text" id="searchInput" placeholder="Pencarian..."
-            class="w-full pl-10 pr-4 py-3 border rounded-lg text-base font-medium focus:outline-none focus:ring-2 focus:ring[##3b6b0d] focus:border-transparent" />
+            class="w-full pl-10 pr-4 py-3 border rounded-lg text-base font-medium focus:outline-none focus:ring-2 focus:ring[##2563EB] focus:border-transparent" />
     </div>
     </div>
 </div>
@@ -33,7 +33,7 @@
         <i data-lucide="package" class="w-5 h-5 text-gray-600 mt-1"></i>
         <div>
             <h2 class="text-lg font-semibold text-gray-800">Daftar Stok Produk</h2>
-            <p class="text-sm text-gray-600">Kelola stok produk di semua outlet M-Coffee.</p>
+            <p class="text-sm text-gray-600">Kelola stok produk di semua outlet Laris.</p>
         </div>
     </div>
 </div>
@@ -59,7 +59,7 @@
                         <div class="flex flex-col items-center justify-center gap-2">
                             <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none"
                                  stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
-                                 class="animate-spin text-[#3b6b0d]">
+                                 class="animate-spin text-[#2563EB]">
                                 <path d="M21 12a9 9 0 1 1-6.219-8.56"/>
                             </svg>
                             <span class="text-gray-500">Memuat data...</span>
@@ -76,7 +76,7 @@
 <script>
     // Mapping style untuk status stok
     const stockStyles = {
-        'normal': { bg: 'bg-green-100', text: 'text-green-700' },
+        'normal': { bg: 'bg-blue-100', text: 'text-blue-700' },
         'low': { bg: 'bg-yellow-100', text: 'text-yellow-700' },
         'critical': { bg: 'bg-red-100', text: 'text-red-700' }
     };
@@ -89,11 +89,11 @@
         // Warna dan ikon berdasarkan jenis alert
         const alertConfig = {
             success: {
-                bgColor: 'bg-green-50',
-                borderColor: 'border-green-200',
-                textColor: 'text-green-800',
+                bgColor: 'bg-blue-50',
+                borderColor: 'border-blue-200',
+                textColor: 'text-blue-800',
                 icon: 'check-circle',
-                iconColor: 'text-green-500'
+                iconColor: 'text-blue-500'
             },
             error: {
                 bgColor: 'bg-red-50',
@@ -349,7 +349,7 @@
                         <div class="flex flex-col items-center justify-center gap-2">
                             <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none"
                                 stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
-                                class="animate-spin text-[#3b6b0d]">
+                                class="animate-spin text-[#2563EB]">
                                 <path d="M21 12a9 9 0 1 1-6.219-8.56"/>
                             </svg>
                             <span class="text-gray-500">Memuat data...</span>
@@ -405,7 +405,7 @@
                         <div class="flex flex-col items-center justify-center gap-2">
                             <i data-lucide="alert-triangle" class="w-8 h-8"></i>
                             <span>Gagal memuat data. ${error.message}</span>
-                            <button onclick="retryLoadData()" class="mt-2 px-4 py-2 bg-orange-500 text-white rounded-md hover:bg-orange-600">
+                            <button onclick="retryLoadData()" class="mt-2 px-4 py-2 bg-blue-500 text-white rounded-md hover:bg-blue-600">
                                 Coba Lagi
                             </button>
                         </div>
@@ -473,8 +473,8 @@
                     <td class="py-4 font-medium">${product.sku}</td>
                     <td class="py-4">
                         <div class="flex items-center gap-3">
-                            <div class="w-10 h-10 rounded-md bg-green-100 flex items-center justify-center">
-                                <i data-lucide="${categoryIcon}" class="w-5 h-5 text-[#3b6b0d]"></i>
+                            <div class="w-10 h-10 rounded-md bg-blue-100 flex items-center justify-center">
+                                <i data-lucide="${categoryIcon}" class="w-5 h-5 text-[#2563EB]"></i>
                             </div>
                             <span>${product.name}</span>
                         </div>

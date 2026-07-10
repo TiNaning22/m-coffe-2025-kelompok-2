@@ -1,4 +1,4 @@
-<!-- Alert Container -->
+﻿<!-- Alert Container -->
 <div id="alertContainer" class="fixed top-5 right-5 z-[9999] space-y-3"></div>
 <script src="https://unpkg.com/lucide@latest"></script>
 
@@ -8,16 +8,16 @@
     <div class="modal-container bg-white w-11/12 md:max-w-sm mx-auto rounded-lg shadow-lg z-50 overflow-y-auto relative top-1/2 transform -translate-y-1/2">
         <div class="modal-content py-6 px-6 text-center">
             <p class="text-sm text-gray-500 font-semibold mb-1">Kas Kasir</p>
-            <div id="kasTotal" class="text-3xl font-bold text-[#3b6b0d] mb-4">Rp 0</div>
+            <div id="kasTotal" class="text-3xl font-bold text-[#2563EB] mb-4">Rp 0</div>
             <div id="cashRegisterName" class="text-sm text-gray-500 mb-4"></div>
-            <hr class="mb-4 border-green-200">
+            <hr class="mb-4 border-blue-200">
 
             <div class="flex justify-center gap-3">
-                <button onclick="openModal('tambahKasModal')" class="flex items-center gap-1 border border-[#335e0c] text-[#3b6b0d] px-4 py-2 rounded hover:bg-green-50 transition">
-                    <span class="text-green-500 font-bold">+</span>
+                <button onclick="openModal('tambahKasModal')" class="flex items-center gap-1 border border-[#1D4ED8] text-[#2563EB] px-4 py-2 rounded hover:bg-blue-50 transition">
+                    <span class="text-blue-500 font-bold">+</span>
                     Tambah Kas
                 </button>
-                <button onclick="openModal('withdrawModal')" class="flex items-center gap-1 border border-[#335e0c] text-[#3b6b0d] px-4 py-2 rounded hover:bg-green-50 transition">
+                <button onclick="openModal('withdrawModal')" class="flex items-center gap-1 border border-[#1D4ED8] text-[#2563EB] px-4 py-2 rounded hover:bg-blue-50 transition">
                     <span class="text-red-500 font-bold">−</span>
                     Ambil Kas
                 </button>
@@ -42,15 +42,15 @@
             <form onsubmit="submitTambahKas(event)">
                 <div class="mb-4 text-left">
                     <label class="block text-sm mb-1 font-medium">Jumlah</label>
-                    <input type="number" id="inputJumlah" class="w-full border border-[#335e0c] rounded px-3 py-2 focus:outline-none focus:ring focus:border-[#3b6b0d] focus:ring-[#3b6b0d]" placeholder="Masukkan jumlah" required>
+                    <input type="number" id="inputJumlah" class="w-full border border-[#1D4ED8] rounded px-3 py-2 focus:outline-none focus:ring focus:border-[#2563EB] focus:ring-[#2563EB]" placeholder="Masukkan jumlah" required>
                 </div>
                 <div class="mb-4 text-left">
                     <label class="block text-sm mb-1 font-medium">Catatan</label>
-                    <input type="text" id="inputCatatan" class="w-full border border-[#335e0c] rounded px-3 py-2 focus:outline-none focus:ring focus:border-[#3b6b0d] focus:ring-[#3b6b0d]" placeholder="Tambahkan catatan">
+                    <input type="text" id="inputCatatan" class="w-full border border-[#1D4ED8] rounded px-3 py-2 focus:outline-none focus:ring focus:border-[#2563EB] focus:ring-[#2563EB]" placeholder="Tambahkan catatan">
                 </div>
                 <div class="flex justify-end gap-2">
-                    <button type="button" onclick="closeModal('tambahKasModal')" class="px-4 py-2 border border-[#335e0c] text-[#3b6b0d] rounded hover:bg-green-50">Batal</button>
-                    <button type="submit" class="px-4 py-2 bg-[#3b6b0d] text-white rounded hover:bg-[#335e0c]">Tambah Kas</button>
+                    <button type="button" onclick="closeModal('tambahKasModal')" class="px-4 py-2 border border-[#1D4ED8] text-[#2563EB] rounded hover:bg-blue-50">Batal</button>
+                    <button type="submit" class="px-4 py-2 bg-[#2563EB] text-white rounded hover:bg-[#1D4ED8]">Tambah Kas</button>
                 </div>
             </form>
         </div>
@@ -74,15 +74,15 @@
             <form id="withdrawForm" onsubmit="submitWithdrawKas(event)">
                 <div class="mb-4">
                     <label class="block text-gray-700 text-sm font-bold mb-2" for="withdrawAmount">Jumlah</label>
-                    <input id="withdrawAmount" name="withdrawAmount" type="number" placeholder="Masukkan jumlah" class="w-full px-4 py-2 border border-[#335e0c] rounded-lg focus:outline-none focus:ring focus:border-[#3b6b0d] focus:ring-[#3b6b0d]" required>
+                    <input id="withdrawAmount" name="withdrawAmount" type="number" placeholder="Masukkan jumlah" class="w-full px-4 py-2 border border-[#1D4ED8] rounded-lg focus:outline-none focus:ring focus:border-[#2563EB] focus:ring-[#2563EB]" required>
                 </div>
                 <div class="mb-4">
                     <label class="block text-gray-700 text-sm font-bold mb-2" for="withdrawNote">Catatan</label>
-                    <input id="withdrawNote" name="withdrawNote" type="text" placeholder="Tambahkan catatan" class="w-full px-4 py-2 border border-[#335e0c] rounded-lg focus:outline-none focus:ring focus:border-[#3b6b0d] focus:ring-[#3b6b0d]">
+                    <input id="withdrawNote" name="withdrawNote" type="text" placeholder="Tambahkan catatan" class="w-full px-4 py-2 border border-[#1D4ED8] rounded-lg focus:outline-none focus:ring focus:border-[#2563EB] focus:ring-[#2563EB]">
                 </div>
                 <div class="flex justify-end gap-2">
-                    <button type="button" onclick="closeModal('withdrawModal')" class="px-4 py-2 border border-[#335e0c] text-[#3b6b0d] rounded-lg hover:bg-green-50">Batal</button>
-                    <button type="submit" class="px-4 py-2 bg-[#3b6b0d] text-white rounded-lg hover:bg-[#335e0c]">Ambil Kas</button>
+                    <button type="button" onclick="closeModal('withdrawModal')" class="px-4 py-2 border border-[#1D4ED8] text-[#2563EB] rounded-lg hover:bg-blue-50">Batal</button>
+                    <button type="submit" class="px-4 py-2 bg-[#2563EB] text-white rounded-lg hover:bg-[#1D4ED8]">Ambil Kas</button>
                 </div>
             </form>
         </div>
@@ -356,7 +356,7 @@
         
         const alert = document.createElement("div");
         alert.className = `relative flex items-start p-4 pr-12 rounded-lg shadow-md overflow-hidden ${ 
-            type === 'success' ? 'bg-green-50 border border-green-100' : 
+            type === 'success' ? 'bg-blue-50 border border-blue-100' : 
             type === 'error' ? 'bg-red-50 border border-red-100' :
             'bg-blue-50 border border-blue-100'
         }`;
@@ -364,7 +364,7 @@
         // Icon container
         const iconContainer = document.createElement("div");
         iconContainer.className = `flex-shrink-0 p-2 rounded-full ${
-            type === 'success' ? 'bg-green-100 text-green-600' : 
+            type === 'success' ? 'bg-blue-100 text-blue-600' : 
             type === 'error' ? 'bg-red-100 text-red-600' :
             'bg-blue-100 text-blue-600'
         }`;
@@ -383,7 +383,7 @@
         
         const titleElement = document.createElement("h3");
         titleElement.className = `text-sm font-medium ${
-            type === 'success' ? 'text-green-800' : 
+            type === 'success' ? 'text-blue-800' : 
             type === 'error' ? 'text-red-800' :
             'text-blue-800'
         }`;
@@ -391,7 +391,7 @@
         
         const messageElement = document.createElement("div");
         messageElement.className = `mt-1 text-sm ${
-            type === 'success' ? 'text-green-700' : 
+            type === 'success' ? 'text-blue-700' : 
             type === 'error' ? 'text-red-700' :
             'text-blue-700'
         }`;
@@ -409,7 +409,7 @@
         // Progress bar
         const progressBar = document.createElement("div");
         progressBar.className = `absolute bottom-0 left-0 h-1 ${
-            type === 'success' ? 'bg-green-500' : 
+            type === 'success' ? 'bg-blue-500' : 
             type === 'error' ? 'bg-red-500' :
             'bg-blue-500'
         }`;

@@ -1,4 +1,4 @@
-@extends('layouts.app')
+﻿@extends('layouts.app')
 
 @section('title', 'Manajemen Produk')
 
@@ -22,7 +22,7 @@
     <button
         onclick="ProductManager.openModal('modalTambahProduk')"
         class="inline-flex items-center gap-2 px-5 py-2.5 text-sm font-semibold text-white
-               bg-[#3b6b0d] hover:bg-[#2f5609] active:bg-[#274a07]
+               bg-[#2563EB] hover:bg-[#2f5609] active:bg-[#274a07]
                rounded-lg shadow transition-colors">
         <i data-lucide="plus" class="w-4 h-4"></i>
         Tambah Produk
@@ -33,13 +33,13 @@
 <div class="bg-white rounded-xl border border-gray-100 shadow-sm p-4 mb-5
             flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
     <div class="flex items-start gap-3">
-        <div class="p-2 bg-orange-50 rounded-lg shrink-0">
-            <i data-lucide="store" class="w-5 h-5 text-orange-500"></i>
+        <div class="p-2 bg-blue-50 rounded-lg shrink-0">
+            <i data-lucide="store" class="w-5 h-5 text-blue-500"></i>
         </div>
         <div>
             <p class="text-sm font-semibold text-gray-800">
                 Outlet Aktif:
-                <span id="currentOutletName" class="text-orange-600">Memuat&hellip;</span>
+                <span id="currentOutletName" class="text-blue-600">Memuat&hellip;</span>
             </p>
             <p class="text-xs text-gray-500 mt-0.5">
                 Menampilkan produk untuk outlet
@@ -82,14 +82,14 @@
                 id="searchProduk"
                 placeholder="Cari nama produk, SKU, atau barcode&hellip;"
                 class="w-full pl-9 pr-9 py-2 border border-gray-200 rounded-lg text-sm
-                       focus:outline-none focus:ring-2 focus:ring-orange-200 focus:border-orange-400
+                       focus:outline-none focus:ring-2 focus:ring-blue-200 focus:border-blue-400
                        transition placeholder:text-gray-400"
                 autocomplete="off"
             />
             {{-- Spinner shown while debounce is active (set via JS) --}}
             <span id="searchSpinner"
                   class="hidden absolute right-3 top-1/2 -translate-y-1/2 pointer-events-none">
-                <svg class="animate-spin w-4 h-4 text-orange-400"
+                <svg class="animate-spin w-4 h-4 text-blue-400"
                      xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
                     <circle class="opacity-25" cx="12" cy="12" r="10"
                             stroke="currentColor" stroke-width="4"></circle>
@@ -112,7 +112,7 @@
                     flex items-center justify-center">
             <div class="inline-flex items-center gap-2.5 bg-white border border-gray-200
                         rounded-xl px-5 py-3 shadow-lg">
-                <svg class="animate-spin w-5 h-5 text-orange-500 shrink-0"
+                <svg class="animate-spin w-5 h-5 text-blue-500 shrink-0"
                      xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
                     <circle class="opacity-25" cx="12" cy="12" r="10"
                             stroke="currentColor" stroke-width="4"></circle>
