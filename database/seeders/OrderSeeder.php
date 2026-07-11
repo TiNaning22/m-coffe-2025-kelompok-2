@@ -112,7 +112,13 @@ class OrderSeeder extends Seeder
         foreach (array_chunk($orderItems, 500) as $chunk) {
             DB::table('order_items')->insert($chunk);
         }
-        
+
+        // Orders dibuat dengan id eksplisit, jadi sequence Postgres perlu disamakan
+        // manual agar insert berikutnya (mis. via API) tidak bentrok dengan id yang sudah dipakai.
+        if (DB::connection()->getDriverName() === 'pgsql') {
+            DB::statement("select setval('orders_id_seq', (select max(id) from orders))");
+        }
+
         $this->command->info("Selesai! 500 orders dengan " . count($orderItems) . " items telah dibuat.");
     }
 }
